@@ -16,19 +16,29 @@ superpowers v5.1.0 プラグインに基づく 3 段階:
 2. `writing-plans` — 25 タスクの bite-sized 実装計画（コード/コマンド完備、合計 2403 LOC）
 3. `executing-plans` — TDD による計算カーネル先行、UI 後続
 
+初期 4 タブ MVP 完成後、ユーザーフィードバックで Tab 4 (スケジュール) と OAR 表示精度の追加対応を即時実施。
+
 ## 工数サマリ
 | 指標 | 実測値 |
 |---|---|
-| 総コミット数（実装 + ドキュメント） | 4 |
+| 総コミット数（実装 + ドキュメント） | 8 |
 | 仕様書 LOC | 322 |
 | 実装計画書 LOC | 2403 |
-| Swift 実装 LOC | 945 |
-| Swift テスト LOC | 195 |
+| Swift 実装 LOC | 1,647（20 ファイル）|
+| Swift テスト LOC | 359（2 ファイル）|
 | プロジェクト設定 (project.yml) LOC | 41 |
-| 単体テストケース数 | 19（6 スイート: BED / EQD2 / cumulative / convert × 2 mode / boundary）|
-| テスト全通過 | ✅ 19/19 PASS |
+| 単体テストケース数 | 32（8 スイート）|
+| テスト全通過 | ✅ 32/32 PASS |
 | Build 結果 | ✅ BUILD SUCCEEDED on iPhone 17 / iOS 26.3 Simulator |
-| 動作確認スクリーンショット | 4 枚（Disclaimer + 3 タブ）|
+| 動作確認スクリーンショット | 6 枚（Disclaimer + 4 タブ + Schedule 進捗）|
+
+### 実装機能（Tab 単位）
+| Tab | 機能 | 主要ファイル |
+|---|---|---|
+| 1 計算 | BED / EQD2 単純計算 + プリセット適用 + 計算式表示 | SimpleCalcView + ViewModel |
+| 2 合算 | 最大 3 コースの BED/EQD2 累積、再照射注意喚起 | MultiCourseView + ViewModel |
+| 3 換算 | OAR 制約の分割数換算（分割数指定 / 1回線量指定 2モード） | OARConversionView + ViewModel |
+| 4 予定 | 線量分割 + 開始日 → 終了予定日・今日進捗・直近14日スケジュール、日本祝日対応、個別オーバーライド可 | ScheduleView + ViewModel + ScheduleCalculator + HolidayProvider |
 
 ## コミット履歴
 ```
@@ -36,9 +46,13 @@ fa89369d  docs: design spec + 4-day implementation plan (2725 LOC)
 904e77f8  feat: scaffold + LQCore TDD 19 tests + 23 presets
 82656343  feat: TabView app + 3 tabs + Disclaimer + Shared components
 a74e4bb2  docs: screenshots for JRS abstract submission
+43db3f50  docs: dev-log metrics and JRS autumn 2026 abstract draft
+b3a959ec  fix: OAR conversion total dose to 2 decimal places
+6670f5dc  feat: HolidayProvider + ScheduleCalculator (TDD 13 cases)
+0b367379  feat: Schedule tab (Tab 4) — treatment scheduling
 ```
 
-## 計算カーネル検証
+## 計算カーネル検証（32 テストケース、6 スイート + 2 スイート）
 | 機能 | テストケース数 | 検証根拠 |
 |---|---|---|
 | BED (LQ model) | 4 | 60Gy/30Fr → 72.0、78Gy/39Fr/α1.5 → 182.0、JCOG0403 SBRT → 105.6、骨転移単回 8Gy → 14.4 |
@@ -47,6 +61,8 @@ a74e4bb2  docs: screenshots for JRS abstract submission
 | OAR制約換算 (分割数指定) | 2 | 50/25/α3 → 10Fr ≈ 37.2、28/10/α3 → 3Fr ≈ 18.0 |
 | OAR制約換算 (1回線量指定) | 2 | 50/25/α3 → d=3 で n=14 D=42、28/10/α3 → d=8 で n=2 D=16 |
 | 境界・ガード | 4 | n=0、α/β=0、最大入力、最小入力 |
+| JapaneseHolidaysProvider | 5 | 元日・平日・振替休日・国民の休日・カバー範囲外 |
+| ScheduleCalculator | 8 | 平日のみ 5Fr / 30Fr、週末ON、祝日休止、overrideOn/overrideOff、進捗判定、0Fr |
 
 ## 収載した日本のガイドライン準拠プリセット
 - **通常分割 5 件**: 頭頸部 70/35、前立腺癌 78/39、食道癌 60/30 (JCOG0303/0909)、乳癌 50/25、GBM 60/30
@@ -57,23 +73,32 @@ a74e4bb2  docs: screenshots for JRS abstract submission
 
 α/β プリセット 8 件: 腫瘍 10、前立腺 1.5、乳癌 4、晩期反応 3、脊髄 2、脳幹 2、皮膚急性 10、皮膚晩期 3
 
+## 祝日データ
+- 内閣府 syukujitsu.csv 準拠の **2024-2030 約140件** をハードコード（振替休日・国民の休日・春分/秋分含む）
+- `HolidayProvider` プロトコルで抽象化、Phase 2 で holidays-jp.github.io API / EventKit に差し替え可能な設計
+
 ## Claude Code 開発の所見
 
 ### 効率的だった点
-- **計算カーネルの TDD が高速**: 19 ケース分のテスト + 実装を 1 サイクルで生成し、本物のシミュレータビルドで全通過
+- **計算カーネルの TDD が高速**: 32 ケース分のテスト + 実装を数サイクルで生成し、本物のシミュレータビルドで全通過
 - **UI と ViewModel の分離が自然**: spec を渡すと SwiftUI のレイアウト + `@Observable` ViewModel をペアで一貫実装
 - **依存ライブラリ追加判断を阻止**: 「依存ゼロ」を最初に宣言した結果、外部 lib に頼らない実装パターンで完結
 - **Xcode プロジェクトの自動生成**: xcodegen + project.yml で .pbxproj 直接編集を回避、AI による安定生成
+- **フィードバック反映が即時**: 「OAR は小数2桁」「Schedule 機能追加」など追加要望に対し brainstorming → 実装 → 検証 → コミットを数往復で完了
+- **ハイブリッド抽象化**: HolidayProvider プロトコル化により MVP は ハードコード、Phase 2 で API 実装に差し替え可能な設計を初期実装で確保
 
 ### 想定外だった点
 - **iOS Runtime ダウンロードが必須**: Xcode 26.3 でも `xcrun simctl list runtimes` が空、`xcodebuild -downloadPlatform iOS` の事前実行が必要
 - **SourceKit の偽陽性が大量**: スタンドアロン .swift 編集時に「Cannot find type」「No such module 'Testing'」等の大量診断が出るが、実ビルドでは全て解消（信号として無視）
-- **進行速度**: 計画 4 日を実質 1 セッション（数時間）で完走。当初の Day 別タスク分割は AI 開発では過剰な粒度だった可能性
+- **進行速度**: 計画 4 日を実質 1 セッション（数時間）で完走、追加機能 2 件も同セッションで吸収。当初の Day 別タスク分割は AI 開発では過剰な粒度だった可能性
+- **upcomingEntries の off-by-one**: 累積カウンタ式で実装したため今日の Fr 番号が +1 ずれた。日付ごとに `fractionsCompleted` を直接呼ぶ形にリファクタして解消（シミュレータ目視で発見、テスト未追加）
 
 ### 手作業介入が必要だった点
 - iOS Runtime のダウンロード起動（5〜10 分の待機）
-- シミュレータ上でのタブ切替（computer-use MCP 経由で代替）
+- シミュレータ上でのタブ切替・スクロール（computer-use MCP 経由で代替）
 - スクリーンショットの取得タイミング判断
+- 通知センター overlay が click をブロックする問題への対処（`killall NotificationCenter` で回避）
+- Disclaimer モーダルのバイパス（`PlistBuddy` で `@AppStorage` の値を直接設定）
 
 ### 今後の改善余地
 - Apple Developer Program 登録 → TestFlight 配布
@@ -83,3 +108,5 @@ a74e4bb2  docs: screenshots for JRS abstract submission
 - 英語ローカライズ
 - Apple Watch / Lock Screen ウィジェット
 - JASTRO/JSMP との非公式連携（プリセット出典の協議）
+- スケジュール機能の Phase 2: holidays-jp.github.io API / EventKit 差し替え、月表示カレンダー UI、PDF/CSV 出力
+- upcomingEntries の単体テスト追加（現在は目視検証のみ）
