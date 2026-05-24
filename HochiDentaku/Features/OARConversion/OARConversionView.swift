@@ -43,7 +43,7 @@ struct OARConversionView: View {
                                 HStack {
                                     Text("総線量")
                                     Spacer()
-                                    Text(String(format: "%.1f Gy", r.totalDose)).font(.body.monospacedDigit())
+                                    Text(String(format: "%.2f Gy", r.totalDose)).font(.body.monospacedDigit())
                                 }
                                 HStack {
                                     Text("1回線量")
