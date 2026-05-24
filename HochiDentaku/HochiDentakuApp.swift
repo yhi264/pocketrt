@@ -15,6 +15,9 @@ struct HochiDentakuApp: App {
 
                 OARConversionView()
                     .tabItem { Label("換算", systemImage: "arrow.left.arrow.right") }
+
+                ScheduleView()
+                    .tabItem { Label("予定", systemImage: "calendar") }
             }
             .fullScreenCover(isPresented: Binding(
                 get: { !hasAcceptedDisclaimer },

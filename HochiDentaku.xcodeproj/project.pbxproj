@@ -10,6 +10,8 @@
 		04061BD64C0597B117F1778D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3D0A7959BAB85BA00C3B2E38 /* Assets.xcassets */; };
 		0A880E54998220C8E6EFDA1A /* HochiDentakuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9437C2F37F7D04F6E50B0D71 /* HochiDentakuApp.swift */; };
 		0D6806F3BD0E559B48EEC9AC /* SimpleCalcView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1ECAEC95D995D6C3C58688 /* SimpleCalcView.swift */; };
+		0FBC5CD9915546A20F611622 /* ScheduleCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033B9844F3D19137F9548DEF /* ScheduleCalculatorTests.swift */; };
+		1ADD2323A033C1FB40501074 /* ScheduleCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3299E17A36A19013CE11582 /* ScheduleCalculator.swift */; };
 		3D336F99EB146DACFDB30CCF /* MultiCourseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07155CC6918A3C791234554 /* MultiCourseViewModel.swift */; };
 		44FD2F81B2A19F47BD315D2B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCCF2E47C13C6674E64867C /* Models.swift */; };
 		5DE0D3F0AA1A95C39D3D8EDC /* AlphaBetaPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DA2E487879617F6181DF504 /* AlphaBetaPicker.swift */; };
@@ -19,11 +21,14 @@
 		90B97D4920BF0AF678362D34 /* GySubscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C88E410E29F0EA2E31F4F11 /* GySubscript.swift */; };
 		9E812EA4D7804805BB98C940 /* PresetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3719C24776D9B32FE460A39 /* PresetSheet.swift */; };
 		B4190F1CD1923738C0BBDCFB /* MultiCourseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24FA8C5324CCEEF0422D09ED /* MultiCourseView.swift */; };
+		B5AA8B975484500F3F6FDED0 /* HolidayProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669EEF5AE1ADE3D987F7A142 /* HolidayProvider.swift */; };
 		BD97C78076216F39A0AFDC1D /* Presets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F5139F76E203E9BD08B733 /* Presets.swift */; };
 		C5BE25F9A04EAF572F5F0A7B /* LQCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1518CFCED576EE81001DC528 /* LQCoreTests.swift */; };
+		D1912264472DF2F8A77D7291 /* ScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ED11AFDC7DFC22BE80BAAAD /* ScheduleViewModel.swift */; };
 		D838D1BB0949A216BA812983 /* OARConversionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB39574ECEDF1208FA41C46A /* OARConversionViewModel.swift */; };
 		DB2004AE115CD74382096651 /* DisclaimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA9AD8D040D694B393843A2 /* DisclaimerView.swift */; };
 		DB2079946FD05B81900239D4 /* NumberField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15F4FD81D7775A81F98FADF4 /* NumberField.swift */; };
+		E5A44DEA259B26926E9A8A06 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9798D7DB22266CC2D78AE5D5 /* ScheduleView.swift */; };
 		F3D10BBBD29E5920C16631F3 /* LQCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 554B8C4C631E28612E8CDAA8 /* LQCore.swift */; };
 /* End PBXBuildFile section */
 
@@ -38,6 +43,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		033B9844F3D19137F9548DEF /* ScheduleCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculatorTests.swift; sourceTree = "<group>"; };
+		0ED11AFDC7DFC22BE80BAAAD /* ScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModel.swift; sourceTree = "<group>"; };
 		1518CFCED576EE81001DC528 /* LQCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LQCoreTests.swift; sourceTree = "<group>"; };
 		15F4FD81D7775A81F98FADF4 /* NumberField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberField.swift; sourceTree = "<group>"; };
 		1CA9AD8D040D694B393843A2 /* DisclaimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisclaimerView.swift; sourceTree = "<group>"; };
@@ -48,9 +55,11 @@
 		4642536C828F1874D4D42E8D /* HochiDentakuTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HochiDentakuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4C88E410E29F0EA2E31F4F11 /* GySubscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GySubscript.swift; sourceTree = "<group>"; };
 		554B8C4C631E28612E8CDAA8 /* LQCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LQCore.swift; sourceTree = "<group>"; };
+		669EEF5AE1ADE3D987F7A142 /* HolidayProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayProvider.swift; sourceTree = "<group>"; };
 		6A755B438205BEDCBE0439AD /* ResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultCard.swift; sourceTree = "<group>"; };
 		93F5139F76E203E9BD08B733 /* Presets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presets.swift; sourceTree = "<group>"; };
 		9437C2F37F7D04F6E50B0D71 /* HochiDentakuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HochiDentakuApp.swift; sourceTree = "<group>"; };
+		9798D7DB22266CC2D78AE5D5 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
 		9F1ECAEC95D995D6C3C58688 /* SimpleCalcView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleCalcView.swift; sourceTree = "<group>"; };
 		ACE46738B92BDAA19878D43F /* SimpleCalcViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleCalcViewModel.swift; sourceTree = "<group>"; };
 		BBF74A4A7421AEB341EC609A /* OARConversionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OARConversionView.swift; sourceTree = "<group>"; };
@@ -59,6 +68,7 @@
 		CB39574ECEDF1208FA41C46A /* OARConversionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OARConversionViewModel.swift; sourceTree = "<group>"; };
 		D3719C24776D9B32FE460A39 /* PresetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetSheet.swift; sourceTree = "<group>"; };
 		D4EDCC25B99A3E506A97A732 /* HochiDentaku.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HochiDentaku.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3299E17A36A19013CE11582 /* ScheduleCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculator.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -66,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				1518CFCED576EE81001DC528 /* LQCoreTests.swift */,
+				033B9844F3D19137F9548DEF /* ScheduleCalculatorTests.swift */,
 			);
 			path = HochiDentakuTests;
 			sourceTree = "<group>";
@@ -73,9 +84,11 @@
 		0F01021A6B28DB3BA78A8929 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				669EEF5AE1ADE3D987F7A142 /* HolidayProvider.swift */,
 				554B8C4C631E28612E8CDAA8 /* LQCore.swift */,
 				BFCCF2E47C13C6674E64867C /* Models.swift */,
 				93F5139F76E203E9BD08B733 /* Presets.swift */,
+				F3299E17A36A19013CE11582 /* ScheduleCalculator.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -86,6 +99,15 @@
 				3D0A7959BAB85BA00C3B2E38 /* Assets.xcassets */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		5CCC10D17AD296B3A8BA12F9 /* Schedule */ = {
+			isa = PBXGroup;
+			children = (
+				9798D7DB22266CC2D78AE5D5 /* ScheduleView.swift */,
+				0ED11AFDC7DFC22BE80BAAAD /* ScheduleViewModel.swift */,
+			);
+			path = Schedule;
 			sourceTree = "<group>";
 		};
 		5EDDC84EE4C8839E643B61CB /* OARConversion */ = {
@@ -133,6 +155,7 @@
 			children = (
 				B437D3E11970220CDBB2E483 /* MultiCourse */,
 				5EDDC84EE4C8839E643B61CB /* OARConversion */,
+				5CCC10D17AD296B3A8BA12F9 /* Schedule */,
 				A406D3EB3415BA297001BD4B /* SimpleCalc */,
 			);
 			path = Features;
@@ -267,6 +290,7 @@
 				DB2004AE115CD74382096651 /* DisclaimerView.swift in Sources */,
 				90B97D4920BF0AF678362D34 /* GySubscript.swift in Sources */,
 				0A880E54998220C8E6EFDA1A /* HochiDentakuApp.swift in Sources */,
+				B5AA8B975484500F3F6FDED0 /* HolidayProvider.swift in Sources */,
 				F3D10BBBD29E5920C16631F3 /* LQCore.swift in Sources */,
 				44FD2F81B2A19F47BD315D2B /* Models.swift in Sources */,
 				B4190F1CD1923738C0BBDCFB /* MultiCourseView.swift in Sources */,
@@ -277,6 +301,9 @@
 				9E812EA4D7804805BB98C940 /* PresetSheet.swift in Sources */,
 				BD97C78076216F39A0AFDC1D /* Presets.swift in Sources */,
 				74F22D05D51A9848459ED508 /* ResultCard.swift in Sources */,
+				1ADD2323A033C1FB40501074 /* ScheduleCalculator.swift in Sources */,
+				E5A44DEA259B26926E9A8A06 /* ScheduleView.swift in Sources */,
+				D1912264472DF2F8A77D7291 /* ScheduleViewModel.swift in Sources */,
 				0D6806F3BD0E559B48EEC9AC /* SimpleCalcView.swift in Sources */,
 				6A67C6A103765811E8AE2FF6 /* SimpleCalcViewModel.swift in Sources */,
 			);
@@ -287,6 +314,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C5BE25F9A04EAF572F5F0A7B /* LQCoreTests.swift in Sources */,
+				0FBC5CD9915546A20F611622 /* ScheduleCalculatorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
