@@ -5,8 +5,12 @@
 |---|---|
 | 2026-05-24 | プロジェクト開始、spec / plan 作成 |
 | 2026-05-25 | MVP 4 タブ実装完了、テスト 32/32 通過、JRS 抄録投稿、論文初稿 + 整合性検証 |
-| (待機中) | JRS 採否通知 |
-| 2026-07-31 | アプリ名を PocketRT に確定・全リネーム（JRS ポスター採択を受けた配布準備） |
+| 2026-07-31 | JRS 秋季臨床大会 2026 演題採択（ポスター、2026-09-11〜13 旭川）を受け、開発再開 |
+| 2026-07-31 | アプリ名を PocketRT に確定・全リネーム |
+| 2026-07-31 | `upcomingEntries` の off-by-one 回帰テストを追加、テスト 32 → 38 件（9 スイート）全通過 |
+| 2026-07-31 | Apple Developer Program 登録、App Store Connect にアプリ登録 |
+| 2026-07-31 | プライバシーポリシー公開（https://yhi264.github.io/pocketrt/ ） |
+| 2026-07-31 | **G1 達成**: TestFlight 内部テストで開発者本人の iPhone に配布完了 |
 
 > 投稿後の続行手順は `../playbooks/resume-development.md`、`../STATUS.md`、`../ROADMAP.md` を参照。
 
@@ -37,8 +41,8 @@ superpowers v5.1.0 プラグインに基づく 3 段階:
 | Swift 実装 LOC | 1,647（20 ファイル）|
 | Swift テスト LOC | 359（2 ファイル）|
 | プロジェクト設定 (project.yml) LOC | 41 |
-| 単体テストケース数 | 32（8 スイート）|
-| テスト全通過 | ✅ 32/32 PASS |
+| 単体テストケース数 | 32（8 スイート、2026-05-25 時点）→ 38（9 スイート、2026-07-31 時点。upcomingEntries 回帰テスト追加）|
+| テスト全通過 | ✅ 38/38 PASS（2026-07-31 時点）|
 | Build 結果 | ✅ BUILD SUCCEEDED on iPhone 17 / iOS 26.3 Simulator |
 | 動作確認スクリーンショット | 6 枚（Disclaimer + 4 タブ + Schedule 進捗）|
 
@@ -62,7 +66,7 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 0b367379  feat: Schedule tab (Tab 4) — treatment scheduling
 ```
 
-## 計算カーネル検証（32 テストケース、6 スイート + 2 スイート）
+## 計算カーネル検証（38 テストケース、6 スイート + 2 スイート + 1 スイート）
 | 機能 | テストケース数 | 検証根拠 |
 |---|---|---|
 | BED (LQ model) | 4 | 60Gy/30Fr → 72.0、78Gy/39Fr/α1.5 → 182.0、JCOG0403 SBRT → 105.6、骨転移単回 8Gy → 14.4 |
@@ -73,6 +77,7 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 | 境界・ガード | 4 | n=0、α/β=0、最大入力、最小入力 |
 | JapaneseHolidaysProvider | 5 | 元日・平日・振替休日・国民の休日・カバー範囲外 |
 | ScheduleCalculator | 8 | 平日のみ 5Fr / 30Fr、週末ON、祝日休止、overrideOn/overrideOff、進捗判定、0Fr |
+| ScheduleViewModel.upcomingEntries（2026-07-31 追加） | 6 | 初日 Fr1、3日目開始の off-by-one 回帰、土日休止、祝日休止、未来開始日、clock 注入による startDate 初期値 |
 
 ## 収載した日本のガイドライン準拠プリセット
 - **通常分割 5 件**: 頭頸部 70/35、前立腺癌 78/39、食道癌 60/30 (JCOG0303/0909)、乳癌 50/25、GBM 60/30
@@ -111,7 +116,6 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 - Disclaimer モーダルのバイパス（`PlistBuddy` で `@AppStorage` の値を直接設定）
 
 ### 今後の改善余地
-- Apple Developer Program 登録 → TestFlight 配布
 - 履歴機能（SwiftData）
 - 教育コンテンツの統合
 - van Herk マージン、SBRT 品質指標、TCP/NTCP、治療中断補正
