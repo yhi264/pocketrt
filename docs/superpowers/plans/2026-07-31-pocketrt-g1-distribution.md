@@ -605,9 +605,17 @@ xcodebuild -project PocketRT.xcodeproj -scheme PocketRT \
 
 Expected: `Test run with 37 tests in 9 suites passed`
 
-- [ ] **Step 5: 実機向けビルドが署名込みで通ることを確認する**
+- [ ] **Step 5: ~~実機向けビルドが署名込みで通ることを確認する~~ → 実施しない（2026-07-31 決定）**
 
-シミュレータではなく実機向け（`generic/platform=iOS`）でビルドし、署名が機能することを確認する。ここで失敗すると Task 6 の Archive も失敗する。
+> **本ステップは削除する。** 当初は署名の動作確認として `generic/platform=iOS` での**開発（Development）ビルド**を置いていたが、これは G1 に不要な経路を検証していた。
+>
+> 開発用プロビジョニングプロファイルは**登録済みデバイスが最低 1 台必要**で、デバイス 0 台のチームでは生成できない（実際に `Your team has no devices from which to generate a provisioning profile` で失敗した）。一方 **TestFlight 配布に必要なのは App Store 配布用プロファイルであり、デバイス登録を必要としない。**
+>
+> デバイスを登録すれば Xcode から実機へ直接インストールでき反復が速くなるが、開発機（Hackintosh）と iPhone が同一 LAN 上に揃う機会がほとんどない運用実態のため、この利点は得られない（Xcode の無線インストールは Bonjour/mDNS に依存し、Tailscale 経由では機能しない）。
+>
+> **署名の検証は Task 6 Step 2 の Archive で行う。** そこが本来必要な経路であり、失敗すればその時点で判明する。
+
+以下は削除された旧手順（記録として残す）。
 
 ```bash
 cd /Users/yoshiki/SynologyDrive/Claude_code/clinical/projects/rtcalc-ios/app
