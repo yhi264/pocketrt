@@ -72,4 +72,11 @@ struct ScheduleViewModelUpcomingEntriesTests {
         #expect(DateKey(from: entries.first!.date) == DateKey(year: 2026, month: 8, day: 10))
         #expect(entries.first?.fractionNumber == 1)
     }
+
+    @Test("startDate の初期値は注入した clock の日付になる")
+    func startDateUsesInjectedClock() {
+        let today = date(2026, 8, 5)
+        let vm = ScheduleViewModel(clock: { today })
+        #expect(DateKey(from: vm.startDate) == DateKey(year: 2026, month: 8, day: 5))
+    }
 }

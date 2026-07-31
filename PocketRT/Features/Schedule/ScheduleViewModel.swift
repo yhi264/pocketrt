@@ -7,11 +7,12 @@ final class ScheduleViewModel {
 
     init(clock: @escaping () -> Date = { Date() }) {
         self.clock = clock
+        self.startDate = Calendar.jstGregorian.startOfDay(for: clock())
     }
 
     var totalDoseText: String = "60"
     var fractionsText: String = "30"
-    var startDate: Date = Calendar.jstGregorian.startOfDay(for: Date())
+    var startDate: Date
     var includeWeekends: Bool = false
     var includeHolidays: Bool = false
     var overrideOn: Set<DateKey> = []
