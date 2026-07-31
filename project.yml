@@ -1,4 +1,4 @@
-name: HochiDentaku
+name: PocketRT
 options:
   bundleIdPrefix: jp.yoshiki
   deploymentTarget:
@@ -11,31 +11,29 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
-    CODE_SIGNING_REQUIRED: NO
-    CODE_SIGNING_ALLOWED: NO
 targets:
-  HochiDentaku:
+  PocketRT:
     type: application
     platform: iOS
     sources:
-      - HochiDentaku
+      - PocketRT
     info:
-      path: HochiDentaku/Info.plist
+      path: PocketRT/Info.plist
       properties:
         UILaunchScreen: {}
-        CFBundleDisplayName: 放治電卓
+        CFBundleDisplayName: PocketRT
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: jp.yoshiki.HochiDentaku
+        PRODUCT_BUNDLE_IDENTIFIER: jp.yoshiki.PocketRT
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-  HochiDentakuTests:
+  PocketRTTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - HochiDentakuTests
+      - PocketRTTests
     dependencies:
-      - target: HochiDentaku
+      - target: PocketRT

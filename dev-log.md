@@ -6,6 +6,7 @@
 | 2026-05-24 | プロジェクト開始、spec / plan 作成 |
 | 2026-05-25 | MVP 4 タブ実装完了、テスト 32/32 通過、JRS 抄録投稿、論文初稿 + 整合性検証 |
 | (待機中) | JRS 採否通知 |
+| 2026-07-31 | アプリ名を PocketRT に確定・全リネーム（JRS ポスター採択を受けた配布準備） |
 
 > 投稿後の続行手順は `../playbooks/resume-development.md`、`../STATUS.md`、`../ROADMAP.md` を参照。
 
@@ -119,3 +120,12 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 - JASTRO/JSMP との非公式連携（プリセット出典の協議）
 - スケジュール機能の Phase 2: holidays-jp.github.io API / EventKit 差し替え、月表示カレンダー UI、PDF/CSV 出力
 - upcomingEntries の単体テスト追加（現在は目視検証のみ）
+
+## 改名の経緯（2026-07-31）
+
+開発時の仮称「放治電卓」から `PocketRT` へ変更した。理由は 2 点。
+
+1. 「電卓」が単機能を示唆し、スケジュール機能や今後の拡張と整合しない
+2. 「放治」は放射線治療科の外（技師・看護師・他科）に通じない内輪の略語であり、他施設への配布と英文誌投稿に適さない
+
+命名候補の重複確認により RTKit（Apple の組み込み RTOS と同名）、Radikit（Cisco RADKit および Berkeley Lab の放射線データ解析ソフト Radkit と衝突）、DoseKit（App Store に同名アプリが実在）を却下した。詳細は `docs/superpowers/specs/2026-07-31-pocketrt-phase2-design.md` §4.1 を参照。

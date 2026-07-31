@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import HochiDentaku
+@testable import PocketRT
 
 // MARK: - JapaneseHolidaysProvider
 
