@@ -38,6 +38,34 @@ Task 1 完了前は `PocketRT` を `HochiDentaku` に読み替える。
 
 ---
 
+## 実行順序の変更（2026-07-31 決定）
+
+計画作成後に 2 点の運用を変更した。
+
+### 1. ASC でのアプリ名登録を前倒しする
+
+当初は Task 6 Step 1 に置いていたが、**Task 2 と並行して先に実施する**。
+
+理由は、ASC のアプリ名が App Store 全体で一意である必要があり、`PocketRT` が取得できるかどうかが計画全体の前提を左右するため。取得できなかった場合、既に完了した Task 1 のリネームをやり直すか、コード名と App Store 表示名の不一致を受け入れるかの判断が必要になる。この判断は早いほど手戻りが小さい。
+
+一意性の要求が実際にあるのは ASC のアプリ名のみである。Bundle ID は逆ドメインで名前空間化されており、Xcode のターゲット名とディレクトリ名にはそもそも一意性の要求がない。
+
+前倒しの結果、Task 5（プライバシーポリシー公開）で作る GitHub リポジトリ名も、確定したアプリ名に合わせられる。
+
+### 2. マージ直前に Codex レビューを 1 回行う
+
+`feature/pocketrt-g1` を `main` にマージする前、Task 6 の実機 smoke を通した後の完成 diff に対して Codex レビューを 1 回実施する。
+
+運用は `homelab/stacknest/CLAUDE.md` の「Codex レビューの実行ポリシー」に準拠する。
+
+- **起動前に必ず人間に実行可否を確認する**（ChatGPT Plus の利用枠を消費する別モデル呼び出しのため、無確認で自動実行しない）
+- 実機 smoke を通した後の完成 diff に対して 1 回。TDD の赤→緑の反復中やマージ後には回さない
+- レビューゲート（stop 前の自動レビュー）は有効化しない
+
+タスクごとのコミット前には実施しない。本計画の 6 タスクで毎回実施すると利用枠の消費が 6 倍になる一方、リネーム・ビルド設定・アイコン生成が中心の本計画では、完成 diff を 1 回見れば同等の指摘が得られる。
+
+---
+
 ## ファイル構成
 
 | ファイル | 責務 | Task |
@@ -966,6 +994,8 @@ G1 の達成タスク。ここまでのタスクが完了していれば、Archi
 
 - [ ] **Step 1: App Store Connect でアプリを登録する（手作業）**
 
+> **実行順序の変更**: 本ステップは Task 2 と並行して前倒しで実施する（本計画「実行順序の変更」節を参照）。Task 6 に到達した時点で完了しているはずなので、その場合は Step 2 へ進む。
+
 GUI 操作のため人間が実行する。
 
 1. [App Store Connect](https://appstoreconnect.apple.com/) にサインインする
@@ -1089,6 +1119,35 @@ EOF
 
 ---
 
+## Task 7: マージ前の Codex レビュー
+
+Task 6 の実機 smoke まで完了した後、`feature/pocketrt-g1` の完成 diff に対して Codex レビューを 1 回実施する。
+
+- [ ] **Step 1: 人間に実行可否を確認する**
+
+`homelab/stacknest/CLAUDE.md` の運用に従い、**起動前に必ず確認する**。ChatGPT Plus の利用枠を消費する別モデル呼び出しであるため、無確認で自動実行しない。
+
+- [ ] **Step 2: 完成 diff に対して Codex レビューを実行する**
+
+対象は `main`（マージ元）から `feature/pocketrt-g1` の HEAD までの全差分。
+
+```bash
+cd /Users/yoshiki/SynologyDrive/Claude_code/clinical/projects/rtcalc-ios
+git merge-base main HEAD
+```
+
+上記で得た commit から HEAD までを対象範囲として `/codex:review` を起動する。
+
+- [ ] **Step 3: 指摘に対応する**
+
+Critical / Important の指摘があれば修正し、テスト 37 件の再通過を確認してからコミットする。Minor は台帳に記録し、対応するかどうかを人間が判断する。
+
+- [ ] **Step 4: main にマージする**
+
+`superpowers:finishing-a-development-branch` に従って統合方法を決める。
+
+---
+
 ## 完了条件
 
 以下がすべて満たされたとき G1 達成とする。
@@ -1098,6 +1157,8 @@ EOF
 - [ ] アプリ名・Bundle ID・アイコンが PocketRT で統一されている
 - [ ] プライバシーポリシーが公開 URL で参照できる
 - [ ] `STATUS.md` が現状を反映している
+- [ ] `playbooks/resume-development.md` のビルドコマンドが PocketRT を参照している（Task 1 のリネーム後、13 箇所が旧名のまま残っており、次回再開時にビルドコマンドが失敗する）
+- [ ] Codex レビューを 1 回実施し、Critical / Important の指摘に対応済み
 
 ## 次の計画
 
