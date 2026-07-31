@@ -101,7 +101,7 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 - **iOS Runtime ダウンロードが必須**: Xcode 26.3 でも `xcrun simctl list runtimes` が空、`xcodebuild -downloadPlatform iOS` の事前実行が必要
 - **SourceKit の偽陽性が大量**: スタンドアロン .swift 編集時に「Cannot find type」「No such module 'Testing'」等の大量診断が出るが、実ビルドでは全て解消（信号として無視）
 - **進行速度**: 計画 4 日を実質 1 セッション（数時間）で完走、追加機能 2 件も同セッションで吸収。当初の Day 別タスク分割は AI 開発では過剰な粒度だった可能性
-- **upcomingEntries の off-by-one**: 累積カウンタ式で実装したため今日の Fr 番号が +1 ずれた。日付ごとに `fractionsCompleted` を直接呼ぶ形にリファクタして解消（シミュレータ目視で発見、テスト未追加）
+- **upcomingEntries の off-by-one**: 累積カウンタ式で実装したため今日の Fr 番号が +1 ずれた。日付ごとに `fractionsCompleted` を直接呼ぶ形にリファクタして解消（シミュレータ目視で発見）。2026-07-31 に時刻注入を導入して単体テスト 5 件を追加し、回帰を検出できる状態にした
 
 ### 手作業介入が必要だった点
 - iOS Runtime のダウンロード起動（5〜10 分の待機）
@@ -119,7 +119,6 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 - Apple Watch / Lock Screen ウィジェット
 - JASTRO/JSMP との非公式連携（プリセット出典の協議）
 - スケジュール機能の Phase 2: holidays-jp.github.io API / EventKit 差し替え、月表示カレンダー UI、PDF/CSV 出力
-- upcomingEntries の単体テスト追加（現在は目視検証のみ）
 
 ## 改名の経緯（2026-07-31）
 
