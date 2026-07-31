@@ -23,6 +23,8 @@ targets:
         UILaunchScreen: {}
         CFBundleDisplayName: PocketRT
         ITSAppUsesNonExemptEncryption: false
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     settings:
