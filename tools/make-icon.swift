@@ -10,18 +10,50 @@
 // 該当する定数（fabricColor, collarCenterX, pocketCenterX 等）を編集して
 // 再生成する。
 //
+// 再現性についての注記: 文字描画に NSFont.systemFont のメトリクスを使用し、
+// PNG エンコードは AppKit（NSBitmapImageRep）に委ねている。どちらも OS の
+// バージョンに依存するため、別のマシンや別の macOS バージョンで再生成すると
+// レイアウトは同じでもバイト単位で同一の PNG になる保証はない。生成物は
+// リポジトリにコミット済みで通常は再生成不要なため、これは許容している設計
+// 判断である。差分に驚いた場合は「壊れた」のではなく環境差によるものと理解
+// すること。
+//
 // 使い方: swift tools/make-icon.swift <出力先パス>
 //   例: swift tools/make-icon.swift PocketRT/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
 import AppKit
 import Foundation
 
 let size = 1024
+
+// 出力先パスの決定。
+// `swift tools/make-icon.swift <path>` では Swift ドライバ/フロントエンドが
+// ユーザー引数の直前に `--` を挿入するため、セパレータ以降を見ればよい。
+// 一方、引数を渡さず `swift tools/make-icon.swift` だけを実行した場合は `--` が
+// 挿入されず、CommandLine.arguments は `-frontend` `-interpret` `-sdk` <SDKパス>
+// のようなフロントエンド内部フラグで埋まる（実測で確認済み）。これらは `.swift`
+// で終わらないため、素朴に「`.swift` で終わらない最初の引数」を出力先とみなすと
+// 内部フラグを誤って出力先と解釈し、黙って的外れな場所に書き込んでしまう
+// （実際に `-frontend` という名前のファイルが作られる事故を確認済み）。
+// これを避けるため、`-interpret` が含まれる=インタプリタモードで `--` が無い
+// 場合はユーザー引数なしと判定する。コンパイル済みバイナリとして実行された
+// 場合は `--` も `-interpret` も現れないため、dropFirst() がそのままユーザー
+// 引数になる。いずれの経路でも指定が無ければ黙ってフォールバックせず異常終了する。
 let allArgs = CommandLine.arguments
-var scriptArgs: [String] = []
+let candidates: [String]
 if let sepIndex = allArgs.lastIndex(of: "--") {
-    scriptArgs = Array(allArgs[(sepIndex + 1)...])
+    candidates = Array(allArgs[(sepIndex + 1)...])
+} else if allArgs.contains("-interpret") {
+    candidates = []
+} else {
+    candidates = Array(allArgs.dropFirst())
 }
-let outputPath = scriptArgs.first ?? "icon-w-1024.png"
+guard let outputPath = candidates.first(where: { !$0.hasSuffix(".swift") }) else {
+    FileHandle.standardError.write(Data("""
+        使い方: swift tools/make-icon.swift <出力先パス>
+          例: swift tools/make-icon.swift PocketRT/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+        """.utf8))
+    exit(1)
+}
 
 guard let rep = NSBitmapImageRep(
     bitmapDataPlanes: nil,
@@ -170,6 +202,14 @@ ctx.addPath(pocketOutline)
 ctx.strokePath()
 
 NSGraphicsContext.restoreGraphicsState()
-guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("PNG 変換に失敗") }
-try png.write(to: URL(fileURLWithPath: outputPath))
+guard let png = rep.representation(using: .png, properties: [:]) else {
+    FileHandle.standardError.write(Data("PNG 変換に失敗しました\n".utf8))
+    exit(1)
+}
+do {
+    try png.write(to: URL(fileURLWithPath: outputPath))
+} catch {
+    FileHandle.standardError.write(Data("書き込みに失敗しました: \(outputPath) (\(error.localizedDescription))\n".utf8))
+    exit(1)
+}
 print("生成: \(outputPath)")

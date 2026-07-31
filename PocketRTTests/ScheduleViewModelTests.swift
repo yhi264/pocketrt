@@ -59,6 +59,20 @@ struct ScheduleViewModelUpcomingEntriesTests {
         #expect(entries[8].restReason == "山の日")
     }
 
+    @Test("休止日をまたいだ後の Fr 番号がずれない（土日を挟んで 8/10 は Fr 6、祝日を挟んで 8/12 は Fr 7）")
+    func fractionNumberIsCorrectAfterRestDays() {
+        let vm = makeVM(today: date(2026, 8, 3))
+        let entries = vm.upcomingEntries()
+        // index 7 = 8/10(月): 8/8(土)・8/9(日)の休止を挟んだ6回目の照射
+        #expect(DateKey(from: entries[7].date) == DateKey(year: 2026, month: 8, day: 10))
+        #expect(entries[7].isTreatment == true)
+        #expect(entries[7].fractionNumber == 6)
+        // index 9 = 8/12(水): 8/11(火・山の日)の休止を挟んだ7回目の照射
+        #expect(DateKey(from: entries[9].date) == DateKey(year: 2026, month: 8, day: 12))
+        #expect(entries[9].isTreatment == true)
+        #expect(entries[9].fractionNumber == 7)
+    }
+
     @Test("開始日が未来なら先頭エントリは開始日で Fr 1")
     func futureStartBeginsAtStartDate() {
         let today = date(2026, 8, 3)

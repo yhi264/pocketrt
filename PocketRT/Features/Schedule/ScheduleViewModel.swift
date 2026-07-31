@@ -70,6 +70,7 @@ final class ScheduleViewModel {
 
     /// 今日を含む直近 14 日のスケジュールエントリ
     func upcomingEntries(maxCount: Int = 14) -> [ScheduleEntry] {
+        guard maxCount > 0 else { return [] }
         guard let schedule else { return [] }
         let cal = Calendar.jstGregorian
         let today = cal.startOfDay(for: clock())
