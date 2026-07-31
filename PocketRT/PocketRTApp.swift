@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct HochiDentakuApp: App {
+struct PocketRTApp: App {
     @AppStorage("hasAcceptedDisclaimer") private var hasAcceptedDisclaimer = false
 
     var body: some Scene {

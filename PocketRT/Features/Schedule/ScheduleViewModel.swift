@@ -2,9 +2,17 @@ import Foundation
 
 @Observable
 final class ScheduleViewModel {
+    /// 「今日」を返すクロージャ。テストで固定日を注入するために外から差し替えられる。
+    @ObservationIgnored private let clock: () -> Date
+
+    init(clock: @escaping () -> Date = { Date() }) {
+        self.clock = clock
+        self.startDate = Calendar.jstGregorian.startOfDay(for: clock())
+    }
+
     var totalDoseText: String = "60"
     var fractionsText: String = "30"
-    var startDate: Date = Calendar.jstGregorian.startOfDay(for: Date())
+    var startDate: Date
     var includeWeekends: Bool = false
     var includeHolidays: Bool = false
     var overrideOn: Set<DateKey> = []
@@ -49,7 +57,7 @@ final class ScheduleViewModel {
     }
 
     var todayCompletedFractions: Int {
-        schedule?.fractionsCompleted(by: Date()) ?? 0
+        schedule?.fractionsCompleted(by: clock()) ?? 0
     }
     var todayCompletedDose: Double? {
         guard let d = dosePerFraction else { return nil }
@@ -62,9 +70,10 @@ final class ScheduleViewModel {
 
     /// 今日を含む直近 14 日のスケジュールエントリ
     func upcomingEntries(maxCount: Int = 14) -> [ScheduleEntry] {
+        guard maxCount > 0 else { return [] }
         guard let schedule else { return [] }
         let cal = Calendar.jstGregorian
-        let today = cal.startOfDay(for: Date())
+        let today = cal.startOfDay(for: clock())
         var start = today
         // 開始日が今日より先なら、開始日から
         if cal.startOfDay(for: schedule.startDate) > today {

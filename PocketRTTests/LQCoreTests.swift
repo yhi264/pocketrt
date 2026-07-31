@@ -1,5 +1,5 @@
 import Testing
-@testable import HochiDentaku
+@testable import PocketRT
 
 // MARK: - BED
 

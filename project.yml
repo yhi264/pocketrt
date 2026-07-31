@@ -1,4 +1,4 @@
-name: HochiDentaku
+name: PocketRT
 options:
   bundleIdPrefix: jp.yoshiki
   deploymentTarget:
@@ -7,35 +7,42 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.9.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
-    CODE_SIGNING_REQUIRED: NO
-    CODE_SIGNING_ALLOWED: NO
 targets:
-  HochiDentaku:
+  PocketRT:
     type: application
     platform: iOS
     sources:
-      - HochiDentaku
+      - PocketRT
     info:
-      path: HochiDentaku/Info.plist
+      path: PocketRT/Info.plist
       properties:
         UILaunchScreen: {}
-        CFBundleDisplayName: 放治電卓
+        CFBundleDisplayName: PocketRT
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: jp.yoshiki.HochiDentaku
+        PRODUCT_BUNDLE_IDENTIFIER: jp.yoshiki.PocketRT
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-  HochiDentakuTests:
+        # iPhone 専用（1 = iPhone, 2 = iPad）。
+        # 指定しないと iPhone + iPad の両対応になり、iPad マルチタスキングの要件として
+        # 4 方向すべての画面向きが必須となる。本アプリは縦向き固定で設計されており、
+        # iPad レイアウトも未検証のため iPhone 専用とする。
+        # iPhone 専用アプリは iPad でも互換モードでインストール・実行できる。
+        TARGETED_DEVICE_FAMILY: "1"
+  PocketRTTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - HochiDentakuTests
+      - PocketRTTests
     dependencies:
-      - target: HochiDentaku
+      - target: PocketRT

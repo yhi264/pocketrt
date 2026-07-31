@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 放射線治療領域の BED/EQD2 + 多コース合算 + OAR制約換算を行う iOS アプリ MVP を 4 日間で構築し、JRS 秋期臨床大会の演題抄録（2026-05-28 締切）に組み込む。
+**Goal:** 放射線治療領域の BED/EQD2 + 多コース合算 + OAR制約換算を行う iOS アプリ MVP を 4 日間で構築し、JRS 秋季臨床大会の演題抄録（2026-05-28 締切）に組み込む。
 
 **Architecture:** SwiftUI / iOS 18+ の TabView をルートとする 3 タブ構成。共通の `LQCore` 純粋関数モジュール（Swift Testing で TDD）が3画面の計算ロジックを担い、各タブは ViewModel + View のペア。永続化は Disclaimer 同意フラグ（`@AppStorage`）のみ。
 
@@ -2265,7 +2265,7 @@ git add projects/rtcalc-ios/dev-log.md && git commit -m "docs(rtcalc-ios): add d
 
 Create `abstract/2026-jrs-autumn-abstract.md`:
 ```markdown
-# JRS 秋期臨床大会 演題抄録ドラフト
+# JRS 秋季臨床大会 演題抄録ドラフト
 
 ## 演題名（仮）
 臨床医による AI コーディング支援を用いた放射線治療補助計算アプリのゼロコード開発実証 — 放治電卓 (HochiDentaku) を題材として

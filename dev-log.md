@@ -5,7 +5,12 @@
 |---|---|
 | 2026-05-24 | プロジェクト開始、spec / plan 作成 |
 | 2026-05-25 | MVP 4 タブ実装完了、テスト 32/32 通過、JRS 抄録投稿、論文初稿 + 整合性検証 |
-| (待機中) | JRS 採否通知 |
+| 2026-07-31 | JRS 秋季臨床大会 2026 演題採択（ポスター、2026-09-11〜13 旭川）を受け、開発再開 |
+| 2026-07-31 | アプリ名を PocketRT に確定・全リネーム |
+| 2026-07-31 | `upcomingEntries` の off-by-one 回帰テストを追加、テスト 32 → 38 件（9 スイート）全通過 |
+| 2026-07-31 | Apple Developer Program 登録、App Store Connect にアプリ登録 |
+| 2026-07-31 | プライバシーポリシー公開（https://yhi264.github.io/pocketrt/ ） |
+| 2026-07-31 | **G1 達成**: TestFlight 内部テストで開発者本人の iPhone に配布完了 |
 
 > 投稿後の続行手順は `../playbooks/resume-development.md`、`../STATUS.md`、`../ROADMAP.md` を参照。
 
@@ -36,8 +41,8 @@ superpowers v5.1.0 プラグインに基づく 3 段階:
 | Swift 実装 LOC | 1,647（20 ファイル）|
 | Swift テスト LOC | 359（2 ファイル）|
 | プロジェクト設定 (project.yml) LOC | 41 |
-| 単体テストケース数 | 32（8 スイート）|
-| テスト全通過 | ✅ 32/32 PASS |
+| 単体テストケース数 | 32（8 スイート、2026-05-25 時点）→ 38（9 スイート、2026-07-31 時点。upcomingEntries 回帰テスト追加）|
+| テスト全通過 | ✅ 38/38 PASS（2026-07-31 時点）|
 | Build 結果 | ✅ BUILD SUCCEEDED on iPhone 17 / iOS 26.3 Simulator |
 | 動作確認スクリーンショット | 6 枚（Disclaimer + 4 タブ + Schedule 進捗）|
 
@@ -61,7 +66,7 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 0b367379  feat: Schedule tab (Tab 4) — treatment scheduling
 ```
 
-## 計算カーネル検証（32 テストケース、6 スイート + 2 スイート）
+## 計算カーネル検証（38 テストケース、6 スイート + 2 スイート + 1 スイート）
 | 機能 | テストケース数 | 検証根拠 |
 |---|---|---|
 | BED (LQ model) | 4 | 60Gy/30Fr → 72.0、78Gy/39Fr/α1.5 → 182.0、JCOG0403 SBRT → 105.6、骨転移単回 8Gy → 14.4 |
@@ -72,6 +77,7 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 | 境界・ガード | 4 | n=0、α/β=0、最大入力、最小入力 |
 | JapaneseHolidaysProvider | 5 | 元日・平日・振替休日・国民の休日・カバー範囲外 |
 | ScheduleCalculator | 8 | 平日のみ 5Fr / 30Fr、週末ON、祝日休止、overrideOn/overrideOff、進捗判定、0Fr |
+| ScheduleViewModel.upcomingEntries（2026-07-31 追加） | 6 | 初日 Fr1、3日目開始の off-by-one 回帰、土日休止、祝日休止、未来開始日、clock 注入による startDate 初期値 |
 
 ## 収載した日本のガイドライン準拠プリセット
 - **通常分割 5 件**: 頭頸部 70/35、前立腺癌 78/39、食道癌 60/30 (JCOG0303/0909)、乳癌 50/25、GBM 60/30
@@ -100,7 +106,7 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 - **iOS Runtime ダウンロードが必須**: Xcode 26.3 でも `xcrun simctl list runtimes` が空、`xcodebuild -downloadPlatform iOS` の事前実行が必要
 - **SourceKit の偽陽性が大量**: スタンドアロン .swift 編集時に「Cannot find type」「No such module 'Testing'」等の大量診断が出るが、実ビルドでは全て解消（信号として無視）
 - **進行速度**: 計画 4 日を実質 1 セッション（数時間）で完走、追加機能 2 件も同セッションで吸収。当初の Day 別タスク分割は AI 開発では過剰な粒度だった可能性
-- **upcomingEntries の off-by-one**: 累積カウンタ式で実装したため今日の Fr 番号が +1 ずれた。日付ごとに `fractionsCompleted` を直接呼ぶ形にリファクタして解消（シミュレータ目視で発見、テスト未追加）
+- **upcomingEntries の off-by-one**: 累積カウンタ式で実装したため今日の Fr 番号が +1 ずれた。日付ごとに `fractionsCompleted` を直接呼ぶ形にリファクタして解消（シミュレータ目視で発見）。2026-07-31 に時刻注入を導入して単体テスト 5 件を追加し、回帰を検出できる状態にした
 
 ### 手作業介入が必要だった点
 - iOS Runtime のダウンロード起動（5〜10 分の待機）
@@ -110,7 +116,6 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 - Disclaimer モーダルのバイパス（`PlistBuddy` で `@AppStorage` の値を直接設定）
 
 ### 今後の改善余地
-- Apple Developer Program 登録 → TestFlight 配布
 - 履歴機能（SwiftData）
 - 教育コンテンツの統合
 - van Herk マージン、SBRT 品質指標、TCP/NTCP、治療中断補正
@@ -118,4 +123,12 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 - Apple Watch / Lock Screen ウィジェット
 - JASTRO/JSMP との非公式連携（プリセット出典の協議）
 - スケジュール機能の Phase 2: holidays-jp.github.io API / EventKit 差し替え、月表示カレンダー UI、PDF/CSV 出力
-- upcomingEntries の単体テスト追加（現在は目視検証のみ）
+
+## 改名の経緯（2026-07-31）
+
+開発時の仮称「放治電卓」から `PocketRT` へ変更した。理由は 2 点。
+
+1. 「電卓」が単機能を示唆し、スケジュール機能や今後の拡張と整合しない
+2. 「放治」は放射線治療科の外（技師・看護師・他科）に通じない内輪の略語であり、他施設への配布と英文誌投稿に適さない
+
+命名候補の重複確認により RTKit（Apple の組み込み RTOS と同名）、Radikit（Cisco RADKit および Berkeley Lab の放射線データ解析ソフト Radkit と衝突）、DoseKit（App Store に同名アプリが実在）を却下した。詳細は `docs/superpowers/specs/2026-07-31-pocketrt-phase2-design.md` §4.1 を参照。
