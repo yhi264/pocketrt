@@ -62,7 +62,7 @@ PocketRT は、放射線治療に従事する医療従事者向けの教育お�
 | `app/screenshots/` | 論文・ポスターの図として使用 |
 | `playbooks/`, `STATUS.md`, `ROADMAP.md` | 内部の運用手順・計画 |
 
-### 公開の手順（ソース追加時）
+### 公開の手順（ソース更新時）
 
 既存リポジトリを push すると `academic/` が履歴に載るため、**絶対に行わない**。
 公開用リポジトリへは、対象ファイルのみをコピーして commit する。
@@ -72,9 +72,39 @@ PocketRT は、放射線治療に従事する医療従事者向けの教育お�
 cp -R <rtcalc-ios>/app/PocketRT       ./PocketRT
 cp -R <rtcalc-ios>/app/PocketRTTests  ./PocketRTTests
 cp    <rtcalc-ios>/app/project.yml    ./project.yml
-# docs/superpowers が混入していないことを確認してから commit
-find . -path ./.git -prune -o -name "superpowers" -print
+
+# 【必須】Team ID を空にする（下記参照）
+# project.yml の DEVELOPMENT_TEAM を "" に書き換える
+
+# 混入チェック（すべて 0 件であること）
+grep -ril "draft01\|integrity-check\|submission-record\|抄録\|superpowers\|ROADMAP\|dev-log" . --exclude-dir=.git
+grep -rniE "api[_-]?key|secret|password|token|Bearer " . --exclude-dir=.git
+grep -n "DEVELOPMENT_TEAM" project.yml   # "" であること
+
+# 公開版が単体でビルド・テストできることを確認してから commit
+xcodegen generate
+xcodebuild -project PocketRT.xcodeproj -scheme PocketRT \
+           -destination 'platform=iOS Simulator,name=iPhone-17-test' \
+           CODE_SIGNING_ALLOWED=NO test
 ```
+
+### Team ID の扱い（2026-08-01 決定）
+
+**公開版の `project.yml` では `DEVELOPMENT_TEAM` を空文字列にする。**
+
+ローカルの `project.yml` は署名に必要なため Team ID (``) を保持するが、
+公開時は毎回これを空に書き換えること。理由は 2 点。
+
+1. 他者がクローンしてビルドする際、どのみち自分の Team ID に差し替える必要がある。
+   空の方が「ここを設定する」と分かりやすい
+2. Team ID 自体は秘密情報ではない（配布バイナリから読み取れる公開識別子）が、
+   不要な情報を公開リポジトリに置く必要はない
+
+`DEVELOPMENT_TEAM: ""` でもシミュレータでのビルドとテストは通る
+（`CODE_SIGNING_ALLOWED=NO` を指定する）。検証済み。
+
+初回公開（2026-08-01）では Team ID を含めたまま push してしまい、
+コミットを amend して force push で除去した。同じ手戻りを繰り返さないこと。
 
 ### GitHub アカウント
 
