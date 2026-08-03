@@ -68,6 +68,20 @@ struct PlanQualityViewModelTests {
         #expect(vm.judgementBlockedReason != nil)
     }
 
+    @Test("PTV 体積が表の範囲外は「公表プロトコルの適用範囲外」に分類される")
+    func ptvVolumeOutsideTableRangeIsOutsideProtocolScope() {
+        let vm = makeBaselineVM()
+        vm.tvText = "200"
+        #expect(vm.judgementBlockKind == .outsideProtocolScope)
+    }
+
+    @Test("プロトコル未選択は「入力が足りない」に分類される")
+    func noProtocolSelectedIsIncompleteInput() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .none
+        #expect(vm.judgementBlockKind == .incompleteInput)
+    }
+
     @Test("PTV∩PIV が PTV を超える矛盾入力は issues を報告し判定を止める")
     func tvPIVExceedsTVBlocksJudgement() {
         let vm = makeBaselineVM()

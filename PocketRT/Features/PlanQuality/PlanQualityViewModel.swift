@@ -107,6 +107,17 @@ final class PlanQualityViewModel {
 
     // MARK: - 逸脱判定
 
+    /// 判定を出せない理由の種別。
+    ///
+    /// 「入力が足りない」と「公表プロトコルがこの計画を扱っていない」は
+    /// 臨床的に別のことなので、同じ見え方にしない。
+    enum JudgementBlockKind: Sendable {
+        /// 入力を足せば解決する
+        case incompleteInput
+        /// 入力を足しても解決しない。公表プロトコルの適用範囲外
+        case outsideProtocolScope
+    }
+
     /// 判定が適用できない理由。nil なら適用できる。
     var judgementBlockedReason: String? {
         if selectedProtocol == .none {
@@ -116,7 +127,9 @@ final class PlanQualityViewModel {
             return String(localized: "PTV 体積が未入力です")
         }
         guard ConformityCriteria.limits(ptvVolume: tv) != nil else {
-            return String(localized: "PTV 体積が表の範囲（1.8〜163.0 cc）外のため判定できません")
+            let lower = ConformityCriteria.table.first?.ptvVolume ?? 0
+            let upper = ConformityCriteria.table.last?.ptvVolume ?? 0
+            return String(localized: "PTV 体積が表の範囲（\(lower, specifier: "%.1f")〜\(upper, specifier: "%.1f") cc）外のため判定できません")
         }
         if let expected = selectedProtocol.expectedFractions, let n = fractions, !expected.contains(n) {
             return String(localized: "選択したプロトコルの分割数と一致しません")
@@ -126,6 +139,29 @@ final class PlanQualityViewModel {
         }
         if !issues.isEmpty {
             return String(localized: "入力に矛盾があるため判定できません")
+        }
+        return nil
+    }
+
+    /// `judgementBlockedReason` の種別。両者はブロックの有無について必ず一致する。
+    var judgementBlockKind: JudgementBlockKind? {
+        if selectedProtocol == .none {
+            return .incompleteInput
+        }
+        guard let tv else {
+            return .incompleteInput
+        }
+        guard ConformityCriteria.limits(ptvVolume: tv) != nil else {
+            return .outsideProtocolScope
+        }
+        if let expected = selectedProtocol.expectedFractions, let n = fractions, !expected.contains(n) {
+            return .outsideProtocolScope
+        }
+        if fractions == nil {
+            return .incompleteInput
+        }
+        if !issues.isEmpty {
+            return .incompleteInput
         }
         return nil
     }

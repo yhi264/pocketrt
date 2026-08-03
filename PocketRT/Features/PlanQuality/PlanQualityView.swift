@@ -88,9 +88,15 @@ struct PlanQualityView: View {
                     ResultCard(title: "判定", isDisabled: vm.judgementBlockedReason != nil) {
                         VStack(alignment: .leading, spacing: 8) {
                             if let reason = vm.judgementBlockedReason {
-                                Text(reason)
-                                    .font(.callout)
-                                    .foregroundStyle(.secondary)
+                                if vm.judgementBlockKind == .outsideProtocolScope {
+                                    Label(reason, systemImage: "exclamationmark.circle")
+                                        .font(.callout)
+                                        .foregroundStyle(.primary)
+                                } else {
+                                    Text(reason)
+                                        .font(.callout)
+                                        .foregroundStyle(.secondary)
+                                }
                             } else {
                                 deviationRow("R100% (= CI RTOG)", vm.r100Deviation)
                                 deviationRow("R50%", vm.r50Deviation)
