@@ -98,6 +98,16 @@ struct ScheduleView: View {
                                     Text("\(s.totalCalendarDays) 日（照射 \(s.treatmentDays.count) + 休止 \(s.restDays)）")
                                         .font(.body.monospacedDigit())
                                 }
+                                if !vm.activeCitations.isEmpty {
+                                    Divider()
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "text.book.closed")
+                                            .font(.caption2)
+                                        Text("出典: " + vm.activeCitations.map(\.shortLabel).joined(separator: " / "))
+                                            .font(.caption2)
+                                    }
+                                    .foregroundStyle(.secondary)
+                                }
                             }
                         } else {
                             Text("入力を確認してください").font(.caption).foregroundStyle(.secondary)

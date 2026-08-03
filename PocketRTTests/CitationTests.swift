@@ -66,3 +66,60 @@ struct CitationDataTests {
         }
     }
 }
+
+@Suite("計算結果への出典併記")
+struct ActiveCitationTests {
+
+    private var jcog0403Preset: FractionationPreset {
+        FractionationPresets.all.first { $0.citations.contains { $0.id == "jcog0403" } }!
+    }
+
+    @Test("プリセット適用直後は出典を返す")
+    func citationAfterApply() {
+        let vm = SimpleCalcViewModel()
+        vm.apply(preset: jcog0403Preset)
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
+    }
+
+    @Test("何も適用していなければ nil")
+    func noCitationInitially() {
+        let vm = SimpleCalcViewModel()
+        #expect(vm.activeCitations.isEmpty)
+    }
+
+    @Test("総線量を編集すると出典が外れる（誤帰属を防ぐ）")
+    func citationClearedOnDoseEdit() {
+        let vm = SimpleCalcViewModel()
+        vm.apply(preset: jcog0403Preset)
+        vm.totalDoseText = "50"
+        #expect(vm.activeCitations.isEmpty)
+    }
+
+    @Test("分割数を編集すると出典が外れる")
+    func citationClearedOnFractionsEdit() {
+        let vm = SimpleCalcViewModel()
+        vm.apply(preset: jcog0403Preset)
+        vm.fractionsText = "5"
+        #expect(vm.activeCitations.isEmpty)
+    }
+
+    @Test("編集して元の値に戻せば出典が復活する")
+    func citationRestoredWhenValuesMatchAgain() {
+        let vm = SimpleCalcViewModel()
+        let p = jcog0403Preset
+        vm.apply(preset: p)
+        vm.totalDoseText = "50"
+        #expect(vm.activeCitations.isEmpty)
+        vm.totalDoseText = "48"
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
+    }
+
+    @Test("ScheduleViewModel も同じ挙動")
+    func scheduleViewModelBehavesSame() {
+        let vm = ScheduleViewModel()
+        vm.apply(preset: jcog0403Preset)
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
+        vm.fractionsText = "30"
+        #expect(vm.activeCitations.isEmpty)
+    }
+}

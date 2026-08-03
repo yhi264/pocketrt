@@ -114,11 +114,26 @@ final class ScheduleViewModel {
         return "—"
     }
 
+    @ObservationIgnored private var appliedPreset: FractionationPreset?
+
+    /// 現在の入力がプリセットと一致する場合のみ出典を返す。
+    ///
+    /// プリセット適用後にユーザーが数値を編集した場合、その結果はもはや
+    /// プリセットの出典に帰属しない。誤った帰属を表示しないための判定。
+    var activeCitations: [Citation] {
+        guard let p = appliedPreset,
+              let d = totalDose, let n = fractions,
+              abs(d - p.totalDose) < 0.001, n == p.fractions
+        else { return [] }
+        return p.citations
+    }
+
     func apply(preset: FractionationPreset) {
         totalDoseText = preset.totalDose == preset.totalDose.rounded()
             ? "\(Int(preset.totalDose))"
             : String(format: "%.2f", preset.totalDose)
         fractionsText = "\(preset.fractions)"
+        appliedPreset = preset
     }
 
     func addOverrideOn(_ date: Date) {
