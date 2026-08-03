@@ -85,7 +85,7 @@ struct PlanQualityView: View {
                         .pickerStyle(.menu)
                     }
 
-                    ResultCard(title: "判定", isDisabled: vm.judgementBlockedReason != nil) {
+                    ResultCard(title: "判定", isDisabled: vm.judgementBlockKind == .incompleteInput) {
                         VStack(alignment: .leading, spacing: 8) {
                             if let reason = vm.judgementBlockedReason {
                                 if vm.judgementBlockKind == .outsideProtocolScope {
