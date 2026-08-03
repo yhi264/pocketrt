@@ -77,6 +77,13 @@ xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT \
 
 ## Task 1: 文献データ型とプリセットへの紐づけ
 
+> **⚠️ 実装後の修正（2026-08-03、fix round 1）**
+> 本タスクのレビューで、`jcog0303_0909` が **2 つの別試験を 1 つの `Citation` に押し込んでおり、JCOG0303 の PMID/DOI がアプリ内のどこにも存在しない**という指摘を受けた（`shortLabel` は両方を示すのにリンク先は JCOG0909 のみ）。これは以下の Step 4・Step 5 の設計上の欠陥である。
+>
+> **修正内容（ユーザー承認済み）**: `jcog0303_0909` を `jcog0303` / `jcog0909` の 2 件に分割し、**`FractionationPreset.citation: Citation` を `citations: [Citation]` に変更**した。食道癌 60/30 は 2 件、他は 1 件の配列を持つ。表示は `shortLabel` を " / " で連結する。
+>
+> **以下の Step 4〜8 のコードは修正前のものである。**現在のソースが正。Task 2・11 の記述は修正後の型に更新済み。
+
 **Files:**
 - Create: `PocketRT/Core/Citation.swift`
 - Create: `PocketRT/Core/Citations.swift`
@@ -574,7 +581,12 @@ struct CitationListView: View {
                                     .font(.callout.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
-                            CitationRow(citation: p.citation)
+                            // 1 つのレジメンが複数の試験に依拠することがある
+                            // （例: 食道癌 60/30 は JCOG0303 と JCOG0909）。
+                            // それぞれに書誌情報とリンクを出す。
+                            ForEach(p.citations) { c in
+                                CitationRow(citation: c)
+                            }
                         }
                         .padding(.vertical, 2)
                     }
@@ -2440,7 +2452,7 @@ git commit -m "feat: 予定タブに3ヶ月カレンダーを追加
 
 **Interfaces:**
 - Consumes: `Citation`、`FractionationPreset`（Task 1）
-- Produces: `SimpleCalcViewModel.activeCitation: Citation?`、`ScheduleViewModel.activeCitation: Citation?`
+- Produces: `SimpleCalcViewModel.activeCitations: [Citation]`、`ScheduleViewModel.activeCitations: [Citation]`（プリセットが複数の試験に依拠しうるため配列。空配列＝出典を出さない）
 
 **プリセットから入力した場合にのみ、計算結果カードに出典を併記する（spec §4.4.1）。**
 
@@ -2464,13 +2476,13 @@ struct ActiveCitationTests {
     func citationAfterApply() {
         let vm = SimpleCalcViewModel()
         vm.apply(preset: jcog0403Preset)
-        #expect(vm.activeCitation?.id == "jcog0403")
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
     }
 
     @Test("何も適用していなければ nil")
     func noCitationInitially() {
         let vm = SimpleCalcViewModel()
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 
     @Test("総線量を編集すると出典が外れる（誤帰属を防ぐ）")
@@ -2478,7 +2490,7 @@ struct ActiveCitationTests {
         let vm = SimpleCalcViewModel()
         vm.apply(preset: jcog0403Preset)
         vm.totalDoseText = "50"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 
     @Test("分割数を編集すると出典が外れる")
@@ -2486,7 +2498,7 @@ struct ActiveCitationTests {
         let vm = SimpleCalcViewModel()
         vm.apply(preset: jcog0403Preset)
         vm.fractionsText = "5"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 
     @Test("編集して元の値に戻せば出典が復活する")
@@ -2495,18 +2507,18 @@ struct ActiveCitationTests {
         let p = jcog0403Preset
         vm.apply(preset: p)
         vm.totalDoseText = "50"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
         vm.totalDoseText = "48"
-        #expect(vm.activeCitation?.id == "jcog0403")
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
     }
 
     @Test("ScheduleViewModel も同じ挙動")
     func scheduleViewModelBehavesSame() {
         let vm = ScheduleViewModel()
         vm.apply(preset: jcog0403Preset)
-        #expect(vm.activeCitation?.id == "jcog0403")
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
         vm.fractionsText = "30"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 }
 ```
@@ -2514,7 +2526,7 @@ struct ActiveCitationTests {
 - [ ] **Step 2: テストが失敗することを確認**
 
 Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
-Expected: コンパイルエラー（`activeCitation` が未定義）
+Expected: コンパイルエラー（`activeCitations` が未定義）
 
 - [ ] **Step 3: `SimpleCalcViewModel` に実装**
 
@@ -2522,19 +2534,19 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 
 ```swift
     /// 直近に適用したプリセット。入力が編集されても保持し、
-    /// 出典を出すかどうかは `activeCitation` が値の一致で判定する。
+    /// 出典を出すかどうかは `activeCitations` が値の一致で判定する。
     @ObservationIgnored private var appliedPreset: FractionationPreset?
 
     /// 現在の入力がプリセットと一致する場合のみ出典を返す。
     ///
     /// プリセット適用後にユーザーが数値を編集した場合、その結果はもはや
     /// プリセットの出典に帰属しない。誤った帰属を表示しないための判定。
-    var activeCitation: Citation? {
+    var activeCitations: [Citation] {
         guard let p = appliedPreset,
               let d = totalDose, let n = fractions,
               abs(d - p.totalDose) < 0.001, n == p.fractions
-        else { return nil }
-        return p.citation
+        else { return [] }
+        return p.citations
     }
 
     func apply(preset: FractionationPreset) {
@@ -2556,12 +2568,12 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 ```swift
     @ObservationIgnored private var appliedPreset: FractionationPreset?
 
-    var activeCitation: Citation? {
+    var activeCitations: [Citation] {
         guard let p = appliedPreset,
               let d = totalDose, let n = fractions,
               abs(d - p.totalDose) < 0.001, n == p.fractions
-        else { return nil }
-        return p.citation
+        else { return [] }
+        return p.citations
     }
 ```
 
@@ -2572,12 +2584,12 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 `SimpleCalcView.swift` の結果 `ResultCard` の内容の末尾、および `ScheduleView.swift` の「予測」`ResultCard` の内容の末尾に追加する:
 
 ```swift
-                            if let c = vm.activeCitation {
+                            if !vm.activeCitations.isEmpty {
                                 Divider()
                                 HStack(spacing: 4) {
                                     Image(systemName: "text.book.closed")
                                         .font(.caption2)
-                                    Text("出典: \(c.shortLabel)")
+                                    Text("出典: " + vm.activeCitations.map(\.shortLabel).joined(separator: " / "))
                                         .font(.caption2)
                                 }
                                 .foregroundStyle(.secondary)
