@@ -46,3 +46,10 @@ targets:
       - PocketRTTests
     dependencies:
       - target: PocketRT
+    settings:
+      base:
+        # これがないと xcodebuild test が
+        # "Cannot code sign because the target does not have an Info.plist file" で
+        # ビルドに失敗する。アプリ本体は明示的な Info.plist を使うが
+        # （GENERATE_INFOPLIST_FILE: NO）、テストバンドルは自動生成でよい。
+        GENERATE_INFOPLIST_FILE: YES

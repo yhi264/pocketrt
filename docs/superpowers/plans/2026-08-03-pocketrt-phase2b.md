@@ -29,7 +29,7 @@
 cd /Users/yoshiki/SynologyDrive/Claude_code/clinical/projects/rtcalc-ios/app
 xcodegen generate
 xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT \
-  -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20
+  -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20
 ```
 
 ---
@@ -150,7 +150,7 @@ struct CitationDataTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`Citation` / `Citations` が未定義）
 
 - [ ] **Step 3: `Citation` 型を実装**
@@ -469,7 +469,7 @@ enum FractionationPresets {
 
 - [ ] **Step 8: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（既存 39 + 新規 6 = 45 件）
 
 - [ ] **Step 9: コミット**
@@ -714,7 +714,7 @@ extension View {
 
 - [ ] **Step 6: ビルドと既存テストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（45 件、件数は Task 1 から変わらない）
 
 - [ ] **Step 7: コミット**
@@ -888,7 +888,7 @@ struct ReferenceView: View {
 
 - [ ] **Step 3: ビルドと既存テストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（45 件）
 
 - [ ] **Step 4: コミット**
@@ -955,7 +955,7 @@ struct LocalizationStructureTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: FAIL（`id` が "通常分割" 等の日本語を返す）
 
 - [ ] **Step 3: `PresetCategory` を書き換える**
@@ -995,7 +995,7 @@ enum PresetCategory: String, CaseIterable, Identifiable, Sendable {
 
 - [ ] **Step 5: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（48 件）
 
 - [ ] **Step 6: コミット**
@@ -1115,7 +1115,7 @@ Expected: 出力なし（すべて `String(localized:)` で包まれている）
 
 - [ ] **Step 5: 既存テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（48 件）
 
 `ScheduleViewModelTests` は `Calendar.jstGregorian` を使っておりロケール変更の影響を受けないため、日付関連のテストは通り続けるはず。落ちた場合はテストがロケールに依存していたことになるので、テスト側を `Calendar.jstGregorian` 基準に修正する。
@@ -1281,7 +1281,7 @@ struct PlanQualityValidationTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`PlanQualityIndices` が未定義）
 
 - [ ] **Step 3: 指標計算を実装**
@@ -1386,7 +1386,7 @@ enum PlanQualityIndices {
 
 - [ ] **Step 4: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（63 件）
 
 - [ ] **Step 5: コミット**
@@ -1528,7 +1528,7 @@ struct DeviationJudgementTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`ConformityCriteria` が未定義）
 
 - [ ] **Step 3: 判定表を実装**
@@ -1647,7 +1647,7 @@ enum ConformityCriteria {
 
 - [ ] **Step 4: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（74 件）
 
 - [ ] **Step 5: コミット**
@@ -2015,7 +2015,7 @@ struct PlanQualityView: View {
 
 - [ ] **Step 4: ビルドとテストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（74 件）
 
 - [ ] **Step 5: シミュレータで動作確認**
@@ -2162,7 +2162,7 @@ struct MonthGridTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`monthGrids` が未定義）
 
 - [ ] **Step 3: `MonthGrid` を追加**
@@ -2216,7 +2216,7 @@ struct MonthGrid: Identifiable, Hashable {
 
 - [ ] **Step 5: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（82 件）
 
 - [ ] **Step 6: コミット**
@@ -2406,7 +2406,7 @@ struct TreatmentCalendarView: View {
 
 - [ ] **Step 3: ビルドとテストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（82 件）
 
 - [ ] **Step 4: シミュレータで動作確認**
@@ -2513,7 +2513,7 @@ struct ActiveCitationTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`activeCitation` が未定義）
 
 - [ ] **Step 3: `SimpleCalcViewModel` に実装**
@@ -2586,7 +2586,7 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 
 - [ ] **Step 6: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（88 件）
 
 - [ ] **Step 7: シミュレータで動作確認**
@@ -2623,7 +2623,7 @@ MultiCourse は合算が複数の出典にまたがるため対象外とした�
 ```bash
 xcodegen generate
 xcodebuild build -project PocketRT.xcodeproj -scheme PocketRT \
-  -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -5
+  -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -5
 ```
 
 抽出された件数を確認する:
@@ -2709,7 +2709,7 @@ for m in missing[:20]: print(' -', m)
 
 - [ ] **Step 5: テストの確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（88 件）
 
 - [ ] **Step 6: コミット**
