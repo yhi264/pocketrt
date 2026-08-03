@@ -81,7 +81,7 @@ struct ActiveCitationTests {
         #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
     }
 
-    @Test("何も適用していなければ nil")
+    @Test("何も適用していなければ空配列")
     func noCitationInitially() {
         let vm = SimpleCalcViewModel()
         #expect(vm.activeCitations.isEmpty)
@@ -121,5 +121,15 @@ struct ActiveCitationTests {
         #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
         vm.fractionsText = "30"
         #expect(vm.activeCitations.isEmpty)
+    }
+
+    @Test("複数出典のプリセットは両方の出典を返す")
+    func multipleCitationsSurviveApply() {
+        let esophagealPreset = FractionationPresets.all.first {
+            $0.category == .conventional && $0.totalDose == 60.0 && $0.fractions == 30
+        }!
+        let vm = SimpleCalcViewModel()
+        vm.apply(preset: esophagealPreset)
+        #expect(vm.activeCitations.map(\.id) == ["jcog0303", "jcog0909"])
     }
 }
