@@ -1073,7 +1073,19 @@ options:
   knownRegions: [ja, en, Base]
 ```
 
-- [ ] **Step 3: `ScheduleView` のロケール固定を除去**
+- [ ] **Step 3: `ScheduleView` の**表示用**ロケール固定を除去（`Core` のものは残す）**
+
+> **⚠️ 最重要**: `ja_JP` の指定はリポジトリ内に **5 箇所**あり、**うち 1 箇所は絶対に削除してはならない。**
+>
+> | 箇所 | 用途 | 対応 |
+> |---|---|---|
+> | **`PocketRT/Core/ScheduleCalculator.swift:55`** | **`Calendar.jstGregorian` の定義**。祝日データとスケジュール計算が日本の暦・タイムゾーンを前提とすることの根拠 | **絶対に触らない。** 削除するとスケジュール計算が利用者の地域設定で変わり、既存テストが壊れる |
+> | `ScheduleView.swift:14` | 表示用 `DateFormatter` | 除去 |
+> | `ScheduleView.swift:20` | 表示用 `DateFormatter` | 除去 |
+> | `ScheduleView.swift:56` | `DatePicker`（開始日）の表示ロケール | 除去 |
+> | `ScheduleView.swift:217` | `DatePicker`（個別日追加シート内）の表示ロケール | 除去 |
+>
+> **英語化するのは「表示」であって「暦の計算基準」ではない。** 日本の祝日を収録したアプリが、利用者の言語設定によって週の начало や暦体系を変えるのは誤りである。
 
 `PocketRT/Features/Schedule/ScheduleView.swift:11-22` の 2 つの `DateFormatter` を差し替える。`dateFormat` による固定書式は `setLocalizedDateFormatFromTemplate` にし、`locale` の固定は削除する:
 
@@ -1090,7 +1102,15 @@ options:
     }()
 ```
 
-`ScheduleView.swift:55` の `DatePicker` から `.environment(\.locale, Locale(identifier: "ja_JP"))` の行を削除する。
+`ScheduleView.swift:56` と `ScheduleView.swift:217` から `.environment(\.locale, Locale(identifier: "ja_JP"))` の行を削除する（2 箇所とも）。
+
+完了後の確認:
+
+```bash
+grep -rn 'ja_JP' PocketRT/
+```
+
+Expected: `PocketRT/Core/ScheduleCalculator.swift:55` の 1 件のみが残る。
 
 - [ ] **Step 4: ViewModel のエラー文字列を `String(localized:)` にする**
 
@@ -1111,19 +1131,43 @@ options:
     }
 ```
 
-残る 3 つの ViewModel も同様にする。対象箇所は以下で全部である（リテラルの内容は変更しない）。
+残る ViewModel も同様にする。**対象は全 12 箇所で、以下が全部である**（リテラルの内容は変更しない）。
 
-| ファイル | 行 | 対象リテラル |
-|---|---|---|
-| `SimpleCalcViewModel.swift` | 14 | `"数値を入力"` |
-| | 18 | `"整数を入力"` |
-| | 22 | `"数値を入力"` |
-| `OARConversionViewModel.swift` | 24 | `"数値を入力"` |
-| | 28 | `"整数を入力"` |
-| | 32 | `"数値を入力"` |
-| | 39 | `"整数を入力"` |
-| | 42 | `"数値を入力"` |
-| `MultiCourseViewModel.swift` | — | `String?` を返すプロパティ内の日本語リテラル（grep で確認したところ該当なし。変更不要） |
+| ファイル | 行 | 対象リテラル | 備考 |
+|---|---|---|---|
+| `SimpleCalcViewModel.swift` | 14 | `"数値を入力"` | |
+| | 18 | `"整数を入力"` | |
+| | 22 | `"数値を入力"` | |
+| `OARConversionViewModel.swift` | 24 | `"数値を入力"` | |
+| | 28 | `"整数を入力"` | |
+| | 32 | `"数値を入力"` | |
+| | 39 | `"整数を入力"` | |
+| | 42 | `"数値を入力"` | |
+| `ScheduleViewModel.swift` | 31 | `"数値を入力"` | Step 4 冒頭で差し替え済み |
+| | 35 | `"整数を入力"` | 同上 |
+| | **110** | **`"個別休止"`** | **`restReason()` 内。休止理由として UI に出る** |
+| | **113** | **`"日曜"` / `"土曜"`** | **同上。1 行に 2 リテラル** |
+| `MultiCourseViewModel.swift` | — | 該当なし（grep 済み） | 変更不要 |
+
+`ScheduleViewModel.swift:107-115` の `restReason()` は次のようにする:
+
+```swift
+    private func restReason(date: Date) -> String {
+        let cal = Calendar.jstGregorian
+        let key = DateKey(from: date, calendar: cal)
+        if overrideOff.contains(key) { return String(localized: "個別休止") }
+        if let name = holidays.holidayName(date), !includeHolidays { return name }
+        let wd = cal.component(.weekday, from: date)
+        if (wd == 1 || wd == 7) {
+            return wd == 1 ? String(localized: "日曜") : String(localized: "土曜")
+        }
+        return "—"
+    }
+```
+
+> **注**: 元の実装は `(wd == 1 || wd == 7) && !includeWeekends` という条件だった。**`&& !includeWeekends` を落とさないこと。**上記は可読性のために条件を分けて書いてあるが、`includeWeekends` が true のときに土日を休止扱いしない挙動を変えてはならない。実装時は元の条件をそのまま保ち、リテラルだけを包むこと。
+>
+> `holidays.holidayName(date)` が返す祝日名はデータ由来（内閣府 syukujitsu.csv 準拠）であり、**UI リテラルではないので `String(localized:)` で包まない。** 祝日名の英語化は本タスクの範囲外。
 
 確認コマンド:
 

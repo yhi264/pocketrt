@@ -35,6 +35,7 @@
 		C9CB8AF4411DDB6F3D9EC954 /* ScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33096B0335514B423485C65D /* ScheduleViewModel.swift */; };
 		CD291C16BF7D369468D3FAEF /* ReferenceContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00EF99F7806C52731EEE647 /* ReferenceContent.swift */; };
 		D986CF1DFB34BB7F01183F26 /* InfoToolbarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436D704BEEB2AAFFD7698239 /* InfoToolbarButton.swift */; };
+		DC92B6CD3A1AC5E2359C8A86 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15BDCBF5C827C3B1C09A70FA /* LocalizationTests.swift */; };
 		DFB226C86F21355E1353C545 /* ReferenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A36758EC46469624DB014F /* ReferenceView.swift */; };
 		E13368F03AF95A61C2CFE458 /* LQCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F0AD235D29186DB0D3A9FEC /* LQCoreTests.swift */; };
 		E556201E0F228F2E15E51663 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 931AC1AF5706E320C402A645 /* ScheduleView.swift */; };
@@ -57,6 +58,7 @@
 		128EC3F6B0A27A400FEFEF8A /* Presets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presets.swift; sourceTree = "<group>"; };
 		12D4DF12B36F50FC3190AAF3 /* DisclaimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisclaimerView.swift; sourceTree = "<group>"; };
 		1461D6A6F0B305F751B19A13 /* LQCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LQCore.swift; sourceTree = "<group>"; };
+		15BDCBF5C827C3B1C09A70FA /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		16B061CC324D06CAE8ACBBE7 /* ScheduleCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculator.swift; sourceTree = "<group>"; };
 		33096B0335514B423485C65D /* ScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModel.swift; sourceTree = "<group>"; };
 		372E72E2AE301DE230F3A266 /* MultiCourseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCourseView.swift; sourceTree = "<group>"; };
@@ -208,6 +210,7 @@
 			isa = PBXGroup;
 			children = (
 				C67E9C5ECB7442F50D2FAF9A /* CitationTests.swift */,
+				15BDCBF5C827C3B1C09A70FA /* LocalizationTests.swift */,
 				0F0AD235D29186DB0D3A9FEC /* LQCoreTests.swift */,
 				A409AA6DEFE32AF5155C5974 /* ScheduleCalculatorTests.swift */,
 				EE21F212D8B701631793A156 /* ScheduleViewModelTests.swift */,
@@ -357,6 +360,7 @@
 			files = (
 				F689CA742AC5D737415939FA /* CitationTests.swift in Sources */,
 				E13368F03AF95A61C2CFE458 /* LQCoreTests.swift in Sources */,
+				DC92B6CD3A1AC5E2359C8A86 /* LocalizationTests.swift in Sources */,
 				3E51B2E2A0C5F2A9FA670158 /* ScheduleCalculatorTests.swift in Sources */,
 				1DD0C530B2B0F5613BF5AC75 /* ScheduleViewModelTests.swift in Sources */,
 			);

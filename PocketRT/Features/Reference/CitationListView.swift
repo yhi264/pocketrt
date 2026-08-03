@@ -4,7 +4,7 @@ struct CitationListView: View {
     var body: some View {
         List {
             ForEach(PresetCategory.allCases) { cat in
-                Section(cat.rawValue) {
+                Section(cat.displayName) {
                     ForEach(FractionationPresets.byCategory(cat)) { p in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {

@@ -50,14 +50,27 @@ struct AlphaBetaPreset: Identifiable, Hashable {
 }
 
 /// 線量分割プリセットのカテゴリ
-enum PresetCategory: String, CaseIterable, Identifiable {
-    case conventional      = "通常分割"
-    case hypofractionation = "中等度寡分割"
-    case srt               = "SRT（頭蓋内）"
-    case sbrt              = "SBRT（体幹部）"
-    case palliative        = "緩和"
+///
+/// rawValue は**言語非依存の安定キー**。表示名は `displayName` を使う。
+/// rawValue を表示に使うと、ローカライズ時に id が言語設定で変わってしまう。
+enum PresetCategory: String, CaseIterable, Identifiable, Sendable {
+    case conventional
+    case hypofractionation
+    case srt
+    case sbrt
+    case palliative
 
     var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .conventional:      String(localized: "通常分割")
+        case .hypofractionation: String(localized: "中等度寡分割")
+        case .srt:               String(localized: "SRT（頭蓋内）")
+        case .sbrt:               String(localized: "SBRT（体幹部）")
+        case .palliative:        String(localized: "緩和")
+        }
+    }
 }
 
 /// 線量分割プリセット

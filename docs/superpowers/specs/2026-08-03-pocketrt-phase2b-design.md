@@ -189,7 +189,7 @@ struct Citation: Hashable, Identifiable, Sendable {
 
 - `.xcstrings` も `.lproj` も存在しない（完全な未着手）
 - 全 UI 文字列が Swift ソースに直書き
-- `Features/Schedule/ScheduleView.swift:14, 20, 55` に `Locale(identifier: "ja_JP")` のハードコードが 3 箇所
+- `Features/Schedule/ScheduleView.swift:14, 20, 56, 217` に表示用の `Locale(identifier: "ja_JP")` が **4 箇所**（`Core/ScheduleCalculator.swift:55` にもあるが、こちらは `Calendar.jstGregorian` の定義であり**削除してはならない**）
 
 ### 5.2 作業内容
 

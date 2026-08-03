@@ -8,7 +8,7 @@ struct PresetSheet: View {
         NavigationStack {
             List {
                 ForEach(PresetCategory.allCases) { cat in
-                    Section(cat.rawValue) {
+                    Section(cat.displayName) {
                         ForEach(FractionationPresets.byCategory(cat)) { p in
                             Button {
                                 onSelect(p)
