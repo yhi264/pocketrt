@@ -745,6 +745,14 @@ git commit -m "feat: 情報画面を新設し各タブから ⓘ で開けるよ
 
 ## Task 3: 計算式の解説画面
 
+> **⚠️ 実装状況（2026-08-03）: Task 2 と同時に実装済み（commit `96e9288`）**
+>
+> **計画の欠陥**: Task 2 の `InfoView` は `ReferenceView` へ `NavigationLink` するため、**Task 2 は Task 3 なしにコンパイルできない**。タスク分割時にこの依存を見落としていた。
+>
+> Task 2 の実装者が本タスクの Step 1・2（`ReferenceContent.swift`・`ReferenceView.swift`）を逐語実装し、同一コミットに含めた。レビューは Task 2 と合同で実施した。
+>
+> **教訓**: 新規画面へ遷移する導線を作るタスクは、その遷移先を作るタスクと同一タスクにするか、遷移先を先に置くこと。
+
 **Files:**
 - Create: `PocketRT/Features/Reference/ReferenceContent.swift`
 - Create: `PocketRT/Features/Reference/ReferenceView.swift`
