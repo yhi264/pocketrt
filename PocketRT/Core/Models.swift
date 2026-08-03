@@ -61,14 +61,14 @@ enum PresetCategory: String, CaseIterable, Identifiable {
 }
 
 /// 線量分割プリセット
-struct FractionationPreset: Identifiable, Hashable {
+struct FractionationPreset: Identifiable {
     let id: UUID
     let category: PresetCategory
     let site: String           // "頭頸部根治"
     let totalDose: Double
     let fractions: Int
     let recommendedAlphaBeta: Double
-    let source: String         // "JCOG0403"
+    let citation: Citation
     let note: String?
 
     init(
@@ -78,7 +78,7 @@ struct FractionationPreset: Identifiable, Hashable {
         totalDose: Double,
         fractions: Int,
         recommendedAlphaBeta: Double,
-        source: String,
+        citation: Citation,
         note: String? = nil
     ) {
         self.id = id
@@ -87,7 +87,7 @@ struct FractionationPreset: Identifiable, Hashable {
         self.totalDose = totalDose
         self.fractions = fractions
         self.recommendedAlphaBeta = recommendedAlphaBeta
-        self.source = source
+        self.citation = citation
         self.note = note
     }
 
@@ -96,4 +96,9 @@ struct FractionationPreset: Identifiable, Hashable {
         let doseStr = totalDose == totalDose.rounded() ? "\(Int(totalDose))" : String(format: "%.2f", totalDose)
         return "\(doseStr) Gy / \(fractions) Fr"
     }
+}
+
+extension FractionationPreset: Hashable {
+    static func == (lhs: FractionationPreset, rhs: FractionationPreset) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }

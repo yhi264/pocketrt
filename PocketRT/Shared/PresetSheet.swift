@@ -23,9 +23,14 @@ struct PresetSheet: View {
                                             .font(.callout.monospacedDigit())
                                             .foregroundStyle(.secondary)
                                     }
-                                    Text("出典: \(p.source) / α/β \(String(format: "%.1f", p.recommendedAlphaBeta))")
+                                    Text("出典: \(p.citation.shortLabel) / α/β \(String(format: "%.1f", p.recommendedAlphaBeta))")
                                         .font(.caption2)
                                         .foregroundStyle(.tertiary)
+                                    if let note = p.note {
+                                        Text(note)
+                                            .font(.caption2)
+                                            .foregroundStyle(.tertiary)
+                                    }
                                 }
                             }
                         }
