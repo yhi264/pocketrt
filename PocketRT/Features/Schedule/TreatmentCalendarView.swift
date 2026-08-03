@@ -26,6 +26,7 @@ struct TreatmentCalendarView: View {
 
     private var monthFormatter: DateFormatter {
         let f = DateFormatter()
+        f.timeZone = calendar.timeZone
         f.setLocalizedDateFormatFromTemplate("yMMMM")
         return f
     }
@@ -68,9 +69,13 @@ struct TreatmentCalendarView: View {
         return end
     }
 
+    private var weekdaySymbols: [String] {
+        DateFormatter().shortWeekdaySymbols
+    }
+
     private var weekdayHeader: some View {
         HStack(spacing: 2) {
-            ForEach(Array(calendar.shortWeekdaySymbols.enumerated()), id: \.offset) { i, symbol in
+            ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { i, symbol in
                 Text(symbol)
                     .font(.caption2)
                     .frame(maxWidth: .infinity)
