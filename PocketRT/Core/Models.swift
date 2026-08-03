@@ -115,3 +115,15 @@ extension FractionationPreset: Hashable {
     static func == (lhs: FractionationPreset, rhs: FractionationPreset) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
+
+/// カレンダー表示用の 1 ヶ月ぶんのグリッド情報
+struct MonthGrid: Identifiable, Hashable {
+    /// 月初（その月の 1 日 0:00）
+    let firstDay: Date
+    /// 日曜始まりのグリッドで月初の前に置く空セル数（日曜=0 … 土曜=6）
+    let leadingBlanks: Int
+    /// その月の日数
+    let dayCount: Int
+
+    var id: Date { firstDay }
+}
