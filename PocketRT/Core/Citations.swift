@@ -49,11 +49,18 @@ enum Citations {
         journal: "Int J Clin Oncol", year: 2017,
         pmid: "28466183", doi: "10.1007/s10147-017-1125-y")
 
-    static let jcog0303_0909 = Citation(
-        id: "jcog0303_0909", shortLabel: "JCOG0303 / JCOG0909",
-        authors: "Shinoda M, et al. (JCOG0303); Ito Y, et al. (JCOG0909)",
-        title: "Randomized study of low-dose versus standard-dose chemoradiotherapy for unresectable esophageal squamous cell carcinoma (JCOG0303) / A single-arm confirmatory study of definitive chemoradiation therapy including salvage treatment for clinical stage II/III esophageal squamous cell carcinoma (JCOG0909).",
-        journal: "Cancer Sci / Int J Radiat Oncol Biol Phys", year: 2022,
+    static let jcog0303 = Citation(
+        id: "jcog0303", shortLabel: "JCOG0303",
+        authors: "Shinoda M, Ando N, Kato K, et al.",
+        title: "Randomized study of low-dose versus standard-dose chemoradiotherapy for unresectable esophageal squamous cell carcinoma (JCOG0303).",
+        journal: "Cancer Sci", year: 2015,
+        pmid: "25640628", doi: "10.1111/cas.12622")
+
+    static let jcog0909 = Citation(
+        id: "jcog0909", shortLabel: "JCOG0909",
+        authors: "Ito Y, Takeuchi H, Ogawa G, et al.",
+        title: "A single-arm confirmatory study of definitive chemoradiation therapy including salvage treatment for clinical stage II/III esophageal squamous cell carcinoma (JCOG0909).",
+        journal: "Int J Radiat Oncol Biol Phys", year: 2022,
         pmid: "35932949", doi: "10.1016/j.ijrobp.2022.05.054")
 
     static let jlgk0901 = Citation(
@@ -116,7 +123,7 @@ enum Citations {
         unsourcedNote: "広く用いられる慣用レジメン。特定の一次文献に基づかない")
 
     static let all: [Citation] = [
-        chhip, startB, fastForward, whelan, jcog0403, jrosg10_1, jcog0303_0909,
+        chhip, startB, fastForward, whelan, jcog0403, jrosg10_1, jcog0303, jcog0909,
         jlgk0901, rtog9005, paceB, boneMetsMeta,
         nccnHeadNeck, jastroProstate, breastConventional, stupp, bonePainTrial,
         conventionalRegimen

@@ -68,7 +68,7 @@ struct FractionationPreset: Identifiable {
     let totalDose: Double
     let fractions: Int
     let recommendedAlphaBeta: Double
-    let citation: Citation
+    let citations: [Citation]
     let note: String?
 
     init(
@@ -78,7 +78,7 @@ struct FractionationPreset: Identifiable {
         totalDose: Double,
         fractions: Int,
         recommendedAlphaBeta: Double,
-        citation: Citation,
+        citations: [Citation],
         note: String? = nil
     ) {
         self.id = id
@@ -87,7 +87,7 @@ struct FractionationPreset: Identifiable {
         self.totalDose = totalDose
         self.fractions = fractions
         self.recommendedAlphaBeta = recommendedAlphaBeta
-        self.citation = citation
+        self.citations = citations
         self.note = note
     }
 
