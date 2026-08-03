@@ -367,7 +367,7 @@ enum PresetCategory: String, CaseIterable, Identifiable, Sendable {
 | SBRT 指標計算 | 8〜12 |
 | SBRT 判定表 | 6〜10 |
 | カレンダー | 3〜5 |
-| **合計見込み** | **61〜74** |
+| **合計見込み** | **88（実装計画で確定）** |
 
 先行 spec §5.5 の見込み（治療中断補正の見送りを反映した 42〜44 件）を上方修正する。
 

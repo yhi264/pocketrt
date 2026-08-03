@@ -74,7 +74,7 @@
 | プリセット | 出典 | 状態 |
 |---|---|---|
 | 前立腺 60/20 | CHHiP: Dearnaley D, et al. *Lancet Oncol.* 2016;17(8):1047-60. PMID 27339115 | bibliography [10] |
-| 前立腺SBRT 36.25/5 | PACE-B | bibliography [11]。**掲載誌が未確定**（IJROBP 2023 抄録 / NEJM 2024）。論文側の未解決事項でもある |
+| 前立腺SBRT 36.25/5 | PACE-B: van As N, Griffin C, Tree A, et al. *N Engl J Med.* 2024;391(15):1413-25. PMID 39413377 | **掲載誌を確定（2026-08-03）。**下記参照 |
 | 乳癌 START-B 40.05/15 | START Trialists' Group. *Lancet.* 2008;371(9618):1098-107. PMID 18355913 | bibliography [12] |
 | 乳癌 FAST-Forward 26/5 | Murray Brunt A, et al. *Lancet.* 2020;395(10237):1613-26. PMID 32580883 | bibliography [13] |
 | 乳癌 Whelan 42.56/16 | Whelan TJ, et al. *N Engl J Med.* 2010;362(6):513-20. PMID 20147717 | bibliography [14] |
@@ -104,7 +104,17 @@
 
 **処方点に注意**: JROSG10-1 は**アイソセンタ処方**。同ガイドラインは「アイソセンタ処方で 48 Gy は PTV D95% 処方で 42 Gy とほぼ同等」とも述べており、処方点の違いは BED 計算に影響する。**プリセットの注記に処方点を明示する。**
 
-#### 2. `bibliography.md` [16] の著者名が誤り
+#### 2. PACE-B の掲載誌を確定（`bibliography.md` [11] の未解決事項を解消）
+
+`bibliography.md` [11] は掲載誌を「IJROBP 2023 抄録 / NEJM 2024 のいずれか未確定」としていた。PubMed で確認し確定した。
+
+- **主要有効性論文（プリセットが依拠すべきもの）**: van As N, Griffin C, Tree A, et al. "Phase 3 Trial of Stereotactic Body Radiotherapy in Localized Prostate Cancer." *N Engl J Med.* 2024;391(15):1413-25. **PMID 39413377. DOI 10.1056/NEJMoa2403365**
+  抄録に **"SBRT (36.25 Gy in 5 fractions over a period of 1 or 2 weeks)"** とあり、プリセットと完全一致。5 年 FFBCF 95.8% vs 94.6%（HR 0.73、非劣性 p=0.004）
+- **急性期毒性の別報**（混同しやすいので併記）: Brand DH, Tree AC, Ostler P, et al. *Lancet Oncol.* 2019;20(11):1531-43. PMID 31540791. DOI 10.1016/S1470-2045(19)30569-8
+
+**STATUS.md の未解決事項「PACE-B [11] の引用情報の最終確認」はこれで解消する。**
+
+#### 3. `bibliography.md` [16] の著者名が誤り
 
 同エントリは JCOG0702 の著者を「Hamamoto Y, Kataoka M, Nogami N, Yamamoto N, Doi Y, Saito M, et al.」としているが、**PubMed の PMID 30277519 の著者は Onimaru R, Onishi H, Ogawa G, Hiraoka M, Ishikura S, Karasawa K, Matsuo Y, Kokubo M, Shioyama Y, Matsushita H, Ito Y, Shirato H** である。
 
