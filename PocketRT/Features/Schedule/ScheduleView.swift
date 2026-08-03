@@ -135,6 +135,17 @@ struct ScheduleView: View {
                         }
                     }
 
+                    if let s = vm.schedule {
+                        ResultCard(title: "カレンダー") {
+                            TreatmentCalendarView(
+                                schedule: s,
+                                holidays: vm.holidays,
+                                includeHolidays: vm.includeHolidays,
+                                overrideOff: vm.overrideOff,
+                                today: Date())
+                        }
+                    }
+
                     // --- 直近のスケジュール ---
                     if !vm.upcomingEntries().isEmpty {
                         VStack(alignment: .leading, spacing: 8) {

@@ -36,6 +36,7 @@
 		B142751C9C371B03E1736D05 /* PlanQualityIndices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D0C06313A9A392E7E657FC /* PlanQualityIndices.swift */; };
 		B98DAB730EFD30989A9BF005 /* HolidayProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B24E84867A43655FEA8F10 /* HolidayProvider.swift */; };
 		BB9BA3CDC22DCA7DB57BBC2B /* Citation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F769CB02355C12DC7841F33E /* Citation.swift */; };
+		BD758648BA2A922CDAC62D7C /* TreatmentCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835284D5D3ECD1FE41CC46A3 /* TreatmentCalendarView.swift */; };
 		C03B8F79DB213B4D7E8D3967 /* PocketRTApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FB0BA7F7AC95572ADC1C17 /* PocketRTApp.swift */; };
 		C13E3EEF0AEA7E3341AA21E4 /* MultiCourseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE461BECAC6EC78360986F7C /* MultiCourseViewModel.swift */; };
 		C9CB8AF4411DDB6F3D9EC954 /* ScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33096B0335514B423485C65D /* ScheduleViewModel.swift */; };
@@ -82,6 +83,7 @@
 		6ACB0127A355E5665F027205 /* CitationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationListView.swift; sourceTree = "<group>"; };
 		704F339B0FF153A96FB948B3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		71EBE754C3F46BF4BD58C7AF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		835284D5D3ECD1FE41CC46A3 /* TreatmentCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreatmentCalendarView.swift; sourceTree = "<group>"; };
 		88D0C06313A9A392E7E657FC /* PlanQualityIndices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanQualityIndices.swift; sourceTree = "<group>"; };
 		8A361AA363EB3326E5BA78AE /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		8FD4E3083E32A976512AE8BE /* InfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoView.swift; sourceTree = "<group>"; };
@@ -147,6 +149,7 @@
 			children = (
 				931AC1AF5706E320C402A645 /* ScheduleView.swift */,
 				33096B0335514B423485C65D /* ScheduleViewModel.swift */,
+				835284D5D3ECD1FE41CC46A3 /* TreatmentCalendarView.swift */,
 			);
 			path = Schedule;
 			sourceTree = "<group>";
@@ -391,6 +394,7 @@
 				C9CB8AF4411DDB6F3D9EC954 /* ScheduleViewModel.swift in Sources */,
 				13C6DB8786E268C15D9B32B6 /* SimpleCalcView.swift in Sources */,
 				5FB38FF86E34830D5BD872DF /* SimpleCalcViewModel.swift in Sources */,
+				BD758648BA2A922CDAC62D7C /* TreatmentCalendarView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
