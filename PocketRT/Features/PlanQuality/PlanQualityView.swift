@@ -14,7 +14,7 @@ struct PlanQualityView: View {
                         NumberField(label: "処方線量", unit: "Gy", value: $vm.rxText,
                                     error: vm.error(for: vm.rxText, value: vm.rx))
                         NumberField(label: "分割数", unit: "Fr", value: $vm.fractionsText,
-                                    error: vm.fractionsText.isEmpty || vm.fractions != nil ? nil : "正の整数を入力")
+                                    error: vm.fractionsText.isEmpty || vm.fractions != nil ? nil : String(localized: "正の整数を入力"))
                     }
 
                     Divider()
@@ -86,12 +86,12 @@ struct PlanQualityView: View {
                     }
 
                     ResultCard(title: "判定", isDisabled: vm.judgementBlockedReason != nil) {
-                        if let reason = vm.judgementBlockedReason {
-                            Text(reason)
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                        } else {
-                            VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if let reason = vm.judgementBlockedReason {
+                                Text(reason)
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
+                            } else {
                                 deviationRow("R100% (= CI RTOG)", vm.r100Deviation)
                                 deviationRow("R50%", vm.r50Deviation)
                                 deviationRow("D2cm", vm.d2cmDeviation)
@@ -101,10 +101,10 @@ struct PlanQualityView: View {
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
-                                Text("出典: \(ConformityCriteria.sourceLabel)。表にない PTV 体積は原典 Note 1 に従い線形補間しています。本判定は公表された表の参照であり、推奨や指示ではありません。")
-                                    .font(.caption2)
-                                    .foregroundStyle(.tertiary)
                             }
+                            Text("出典: \(ConformityCriteria.sourceLabel)。表にない PTV 体積は原典 Note 1 に従い線形補間しています。本判定は公表された表の参照であり、推奨や指示ではありません。")
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
                         }
                     }
                 }
