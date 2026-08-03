@@ -2469,7 +2469,7 @@ git commit -m "feat: 予定タブに3ヶ月カレンダーを追加
 struct ActiveCitationTests {
 
     private var jcog0403Preset: FractionationPreset {
-        FractionationPresets.all.first { $0.citation.id == "jcog0403" }!
+        FractionationPresets.all.first { $0.citations.contains { $0.id == "jcog0403" } }!
     }
 
     @Test("プリセット適用直後は出典を返す")
