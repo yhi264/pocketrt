@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     iOS: "18.0"
   developmentLanguage: ja
+  knownRegions: [ja, en, Base]
 settings:
   base:
     SWIFT_VERSION: "6.0"

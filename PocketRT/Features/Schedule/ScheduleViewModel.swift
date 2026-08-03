@@ -28,12 +28,12 @@ final class ScheduleViewModel {
     }
 
     var totalDoseError: String? {
-        guard let v = totalDose else { return totalDoseText.isEmpty ? nil : "数値を入力" }
-        return (0.1...200).contains(v) ? nil : "0.1〜200 Gy"
+        guard let v = totalDose else { return totalDoseText.isEmpty ? nil : String(localized: "数値を入力") }
+        return (0.1...200).contains(v) ? nil : String(localized: "0.1〜200 Gy")
     }
     var fractionsError: String? {
-        guard let v = fractions else { return fractionsText.isEmpty ? nil : "整数を入力" }
-        return (1...99).contains(v) ? nil : "1〜99 Fr"
+        guard let v = fractions else { return fractionsText.isEmpty ? nil : String(localized: "整数を入力") }
+        return (1...99).contains(v) ? nil : String(localized: "1〜99 Fr")
     }
 
     var isValid: Bool {
@@ -107,10 +107,10 @@ final class ScheduleViewModel {
     private func restReason(date: Date) -> String {
         let cal = Calendar.jstGregorian
         let key = DateKey(from: date, calendar: cal)
-        if overrideOff.contains(key) { return "個別休止" }
+        if overrideOff.contains(key) { return String(localized: "個別休止") }
         if let name = holidays.holidayName(date), !includeHolidays { return name }
         let wd = cal.component(.weekday, from: date)
-        if (wd == 1 || wd == 7) && !includeWeekends { return wd == 1 ? "日曜" : "土曜" }
+        if (wd == 1 || wd == 7) && !includeWeekends { return wd == 1 ? String(localized: "日曜") : String(localized: "土曜") }
         return "—"
     }
 

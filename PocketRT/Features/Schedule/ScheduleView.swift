@@ -10,14 +10,12 @@ struct ScheduleView: View {
 
     private let dayFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.dateFormat = "M/d (E)"
-        f.locale = Locale(identifier: "ja_JP")
+        f.setLocalizedDateFormatFromTemplate("Md E")
         return f
     }()
     private let fullDateFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd (E)"
-        f.locale = Locale(identifier: "ja_JP")
+        f.setLocalizedDateFormatFromTemplate("yMMMd E")
         return f
     }()
 
@@ -53,7 +51,6 @@ struct ScheduleView: View {
                     Group {
                         Text("スケジュール条件").font(.headline)
                         DatePicker("開始日", selection: $vm.startDate, displayedComponents: .date)
-                            .environment(\.locale, Locale(identifier: "ja_JP"))
                         Toggle("土日も照射", isOn: $vm.includeWeekends)
                         Toggle("祝日も照射", isOn: $vm.includeHolidays)
                     }
@@ -214,7 +211,6 @@ struct ScheduleView: View {
             NavigationStack {
                 DatePicker("日付を選択", selection: pickerDate, displayedComponents: .date)
                     .datePickerStyle(.graphical)
-                    .environment(\.locale, Locale(identifier: "ja_JP"))
                     .padding()
                     .navigationTitle(title)
                     .navigationBarTitleDisplayMode(.inline)

@@ -11,16 +11,16 @@ final class SimpleCalcViewModel {
     var alphaBeta: Double? { Double(alphaBetaText) }
 
     var totalDoseError: String? {
-        guard let v = totalDose else { return totalDoseText.isEmpty ? nil : "数値を入力" }
-        return (0.1...200).contains(v) ? nil : "0.1〜200 Gy"
+        guard let v = totalDose else { return totalDoseText.isEmpty ? nil : String(localized: "数値を入力") }
+        return (0.1...200).contains(v) ? nil : String(localized: "0.1〜200 Gy")
     }
     var fractionsError: String? {
-        guard let v = fractions else { return fractionsText.isEmpty ? nil : "整数を入力" }
-        return (1...99).contains(v) ? nil : "1〜99 Fr"
+        guard let v = fractions else { return fractionsText.isEmpty ? nil : String(localized: "整数を入力") }
+        return (1...99).contains(v) ? nil : String(localized: "1〜99 Fr")
     }
     var alphaBetaError: String? {
-        guard let v = alphaBeta else { return alphaBetaText.isEmpty ? nil : "数値を入力" }
-        return (0.5...30).contains(v) ? nil : "0.5〜30 Gy"
+        guard let v = alphaBeta else { return alphaBetaText.isEmpty ? nil : String(localized: "数値を入力") }
+        return (0.5...30).contains(v) ? nil : String(localized: "0.5〜30 Gy")
     }
 
     var isValid: Bool {
