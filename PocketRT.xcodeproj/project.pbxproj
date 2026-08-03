@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0DFBF293B8CDF129C26B6F53 /* CitationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACB0127A355E5665F027205 /* CitationListView.swift */; };
 		13C6DB8786E268C15D9B32B6 /* SimpleCalcView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC21908CECF6DE3C2E614209 /* SimpleCalcView.swift */; };
+		14A45D33C664076FF3E7F358 /* InfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD4E3083E32A976512AE8BE /* InfoView.swift */; };
 		16DA6D931B8234546FAEA3FF /* OARConversionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08D110AAD4ACC719769A53B0 /* OARConversionViewModel.swift */; };
 		1D81E8C424B37008D3AB18B9 /* DisclaimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D4DF12B36F50FC3190AAF3 /* DisclaimerView.swift */; };
 		1DD0C530B2B0F5613BF5AC75 /* ScheduleViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE21F212D8B701631793A156 /* ScheduleViewModelTests.swift */; };
@@ -31,6 +33,9 @@
 		C03B8F79DB213B4D7E8D3967 /* PocketRTApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FB0BA7F7AC95572ADC1C17 /* PocketRTApp.swift */; };
 		C13E3EEF0AEA7E3341AA21E4 /* MultiCourseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE461BECAC6EC78360986F7C /* MultiCourseViewModel.swift */; };
 		C9CB8AF4411DDB6F3D9EC954 /* ScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33096B0335514B423485C65D /* ScheduleViewModel.swift */; };
+		CD291C16BF7D369468D3FAEF /* ReferenceContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00EF99F7806C52731EEE647 /* ReferenceContent.swift */; };
+		D986CF1DFB34BB7F01183F26 /* InfoToolbarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436D704BEEB2AAFFD7698239 /* InfoToolbarButton.swift */; };
+		DFB226C86F21355E1353C545 /* ReferenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A36758EC46469624DB014F /* ReferenceView.swift */; };
 		E13368F03AF95A61C2CFE458 /* LQCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F0AD235D29186DB0D3A9FEC /* LQCoreTests.swift */; };
 		E556201E0F228F2E15E51663 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 931AC1AF5706E320C402A645 /* ScheduleView.swift */; };
 		F689CA742AC5D737415939FA /* CitationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C67E9C5ECB7442F50D2FAF9A /* CitationTests.swift */; };
@@ -57,10 +62,13 @@
 		372E72E2AE301DE230F3A266 /* MultiCourseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCourseView.swift; sourceTree = "<group>"; };
 		38B24E84867A43655FEA8F10 /* HolidayProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayProvider.swift; sourceTree = "<group>"; };
 		42ACC1F638CEB7A65BB2C1A9 /* OARConversionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OARConversionView.swift; sourceTree = "<group>"; };
+		436D704BEEB2AAFFD7698239 /* InfoToolbarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoToolbarButton.swift; sourceTree = "<group>"; };
 		53806DF770FCF45508F24D98 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		5D36866A7E76972E3F566ADB /* Citations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Citations.swift; sourceTree = "<group>"; };
+		6ACB0127A355E5665F027205 /* CitationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationListView.swift; sourceTree = "<group>"; };
 		704F339B0FF153A96FB948B3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		71EBE754C3F46BF4BD58C7AF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8FD4E3083E32A976512AE8BE /* InfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoView.swift; sourceTree = "<group>"; };
 		931AC1AF5706E320C402A645 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
 		A3219C3CEC9BA4C79A42CAE9 /* AlphaBetaPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlphaBetaPicker.swift; sourceTree = "<group>"; };
 		A409AA6DEFE32AF5155C5974 /* ScheduleCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculatorTests.swift; sourceTree = "<group>"; };
@@ -73,8 +81,10 @@
 		CB5ECD87149631D0153A7E73 /* PocketRT.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PocketRT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB7794CDB75C5F0AFA9EB881 /* NumberField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberField.swift; sourceTree = "<group>"; };
 		D126A4ADD11399C7C773735D /* ResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultCard.swift; sourceTree = "<group>"; };
+		E00EF99F7806C52731EEE647 /* ReferenceContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferenceContent.swift; sourceTree = "<group>"; };
 		E5240661826350E960FE02FF /* SimpleCalcViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleCalcViewModel.swift; sourceTree = "<group>"; };
 		EE21F212D8B701631793A156 /* ScheduleViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModelTests.swift; sourceTree = "<group>"; };
+		F0A36758EC46469624DB014F /* ReferenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferenceView.swift; sourceTree = "<group>"; };
 		F29E235D5E4480BA75A99C8A /* GySubscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GySubscript.swift; sourceTree = "<group>"; };
 		F769CB02355C12DC7841F33E /* Citation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Citation.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -95,6 +105,7 @@
 				A3219C3CEC9BA4C79A42CAE9 /* AlphaBetaPicker.swift */,
 				12D4DF12B36F50FC3190AAF3 /* DisclaimerView.swift */,
 				F29E235D5E4480BA75A99C8A /* GySubscript.swift */,
+				436D704BEEB2AAFFD7698239 /* InfoToolbarButton.swift */,
 				CB7794CDB75C5F0AFA9EB881 /* NumberField.swift */,
 				A6FEC17AD9B898802718BF87 /* PresetSheet.swift */,
 				D126A4ADD11399C7C773735D /* ResultCard.swift */,
@@ -164,6 +175,17 @@
 			path = Core;
 			sourceTree = "<group>";
 		};
+		D9F9311A7D9CB943C76A331A /* Reference */ = {
+			isa = PBXGroup;
+			children = (
+				6ACB0127A355E5665F027205 /* CitationListView.swift */,
+				8FD4E3083E32A976512AE8BE /* InfoView.swift */,
+				E00EF99F7806C52731EEE647 /* ReferenceContent.swift */,
+				F0A36758EC46469624DB014F /* ReferenceView.swift */,
+			);
+			path = Reference;
+			sourceTree = "<group>";
+		};
 		DB20DDCC5809EBB0D037AD79 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -198,6 +220,7 @@
 			children = (
 				B993504CD9D4AC772024CE19 /* MultiCourse */,
 				0FBA6E38FEE66FDBDC5EB5A8 /* OARConversion */,
+				D9F9311A7D9CB943C76A331A /* Reference */,
 				641BF4126D6303C9BAF1C41F /* Schedule */,
 				DBE5970D02E27BD4CFDEC86A /* SimpleCalc */,
 			);
@@ -300,10 +323,13 @@
 			files = (
 				3C1DEF62E799A87181BB8ECF /* AlphaBetaPicker.swift in Sources */,
 				BB9BA3CDC22DCA7DB57BBC2B /* Citation.swift in Sources */,
+				0DFBF293B8CDF129C26B6F53 /* CitationListView.swift in Sources */,
 				A55685B0BFC32CF96B8CAE14 /* Citations.swift in Sources */,
 				1D81E8C424B37008D3AB18B9 /* DisclaimerView.swift in Sources */,
 				21B0B63AD573B7D2F4D951D7 /* GySubscript.swift in Sources */,
 				B98DAB730EFD30989A9BF005 /* HolidayProvider.swift in Sources */,
+				D986CF1DFB34BB7F01183F26 /* InfoToolbarButton.swift in Sources */,
+				14A45D33C664076FF3E7F358 /* InfoView.swift in Sources */,
 				932E91B3E4AE940AD2C0039B /* LQCore.swift in Sources */,
 				39C282B74ED8E2F43EBD4007 /* Models.swift in Sources */,
 				469C46CF9534315CC78B1DF7 /* MultiCourseView.swift in Sources */,
@@ -314,6 +340,8 @@
 				C03B8F79DB213B4D7E8D3967 /* PocketRTApp.swift in Sources */,
 				64192D538F8F9D3480B3ED23 /* PresetSheet.swift in Sources */,
 				36FC9DA1C5AADFC880F1C035 /* Presets.swift in Sources */,
+				CD291C16BF7D369468D3FAEF /* ReferenceContent.swift in Sources */,
+				DFB226C86F21355E1353C545 /* ReferenceView.swift in Sources */,
 				26CACD394999C092FBCA6C26 /* ResultCard.swift in Sources */,
 				201A749BD6D47D77A301C191 /* ScheduleCalculator.swift in Sources */,
 				E556201E0F228F2E15E51663 /* ScheduleView.swift in Sources */,

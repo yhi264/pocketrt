@@ -175,6 +175,7 @@ struct ScheduleView: View {
                     vm.apply(preset: preset)
                 }
             }
+            .infoToolbarButton()
         }
     }
 

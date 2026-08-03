@@ -77,6 +77,7 @@ struct SimpleCalcView: View {
                     vm.apply(preset: preset)
                 }
             }
+            .infoToolbarButton()
         }
     }
 }
