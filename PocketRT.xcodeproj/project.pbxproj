@@ -28,6 +28,7 @@
 		50512FAE9FE6B5D54ACFFCB9 /* PlanQualityIndicesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4047D609C635DED901DD143 /* PlanQualityIndicesTests.swift */; };
 		5FB38FF86E34830D5BD872DF /* SimpleCalcViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5240661826350E960FE02FF /* SimpleCalcViewModel.swift */; };
 		64192D538F8F9D3480B3ED23 /* PresetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FEC17AD9B898802718BF87 /* PresetSheet.swift */; };
+		6726FF709C3941F4BEE67D62 /* ConformityCriteria.swift in Sources */ = {isa = PBXBuildFile; fileRef = B286B34B9CCBA7419D4208CB /* ConformityCriteria.swift */; };
 		932E91B3E4AE940AD2C0039B /* LQCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1461D6A6F0B305F751B19A13 /* LQCore.swift */; };
 		A55685B0BFC32CF96B8CAE14 /* Citations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D36866A7E76972E3F566ADB /* Citations.swift */; };
 		B142751C9C371B03E1736D05 /* PlanQualityIndices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D0C06313A9A392E7E657FC /* PlanQualityIndices.swift */; };
@@ -42,6 +43,7 @@
 		DFB226C86F21355E1353C545 /* ReferenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A36758EC46469624DB014F /* ReferenceView.swift */; };
 		E13368F03AF95A61C2CFE458 /* LQCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F0AD235D29186DB0D3A9FEC /* LQCoreTests.swift */; };
 		E556201E0F228F2E15E51663 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 931AC1AF5706E320C402A645 /* ScheduleView.swift */; };
+		F32FA587C3E9A7509C9FF6ED /* ConformityCriteriaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389EE412D580EA5881C58EC8 /* ConformityCriteriaTests.swift */; };
 		F689CA742AC5D737415939FA /* CitationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C67E9C5ECB7442F50D2FAF9A /* CitationTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -65,6 +67,7 @@
 		16B061CC324D06CAE8ACBBE7 /* ScheduleCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculator.swift; sourceTree = "<group>"; };
 		33096B0335514B423485C65D /* ScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModel.swift; sourceTree = "<group>"; };
 		372E72E2AE301DE230F3A266 /* MultiCourseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCourseView.swift; sourceTree = "<group>"; };
+		389EE412D580EA5881C58EC8 /* ConformityCriteriaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConformityCriteriaTests.swift; sourceTree = "<group>"; };
 		38B24E84867A43655FEA8F10 /* HolidayProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayProvider.swift; sourceTree = "<group>"; };
 		42ACC1F638CEB7A65BB2C1A9 /* OARConversionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OARConversionView.swift; sourceTree = "<group>"; };
 		436D704BEEB2AAFFD7698239 /* InfoToolbarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoToolbarButton.swift; sourceTree = "<group>"; };
@@ -81,6 +84,7 @@
 		A409AA6DEFE32AF5155C5974 /* ScheduleCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculatorTests.swift; sourceTree = "<group>"; };
 		A6FEC17AD9B898802718BF87 /* PresetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetSheet.swift; sourceTree = "<group>"; };
 		AA39B9F2D1CC3FA29A163C73 /* PocketRTTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PocketRTTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B286B34B9CCBA7419D4208CB /* ConformityCriteria.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConformityCriteria.swift; sourceTree = "<group>"; };
 		BC21908CECF6DE3C2E614209 /* SimpleCalcView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleCalcView.swift; sourceTree = "<group>"; };
 		BE461BECAC6EC78360986F7C /* MultiCourseViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCourseViewModel.swift; sourceTree = "<group>"; };
 		C4047D609C635DED901DD143 /* PlanQualityIndicesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanQualityIndicesTests.swift; sourceTree = "<group>"; };
@@ -175,6 +179,7 @@
 			children = (
 				F769CB02355C12DC7841F33E /* Citation.swift */,
 				5D36866A7E76972E3F566ADB /* Citations.swift */,
+				B286B34B9CCBA7419D4208CB /* ConformityCriteria.swift */,
 				38B24E84867A43655FEA8F10 /* HolidayProvider.swift */,
 				1461D6A6F0B305F751B19A13 /* LQCore.swift */,
 				53806DF770FCF45508F24D98 /* Models.swift */,
@@ -218,6 +223,7 @@
 			isa = PBXGroup;
 			children = (
 				C67E9C5ECB7442F50D2FAF9A /* CitationTests.swift */,
+				389EE412D580EA5881C58EC8 /* ConformityCriteriaTests.swift */,
 				15BDCBF5C827C3B1C09A70FA /* LocalizationTests.swift */,
 				0F0AD235D29186DB0D3A9FEC /* LQCoreTests.swift */,
 				C4047D609C635DED901DD143 /* PlanQualityIndicesTests.swift */,
@@ -338,6 +344,7 @@
 				BB9BA3CDC22DCA7DB57BBC2B /* Citation.swift in Sources */,
 				0DFBF293B8CDF129C26B6F53 /* CitationListView.swift in Sources */,
 				A55685B0BFC32CF96B8CAE14 /* Citations.swift in Sources */,
+				6726FF709C3941F4BEE67D62 /* ConformityCriteria.swift in Sources */,
 				1D81E8C424B37008D3AB18B9 /* DisclaimerView.swift in Sources */,
 				21B0B63AD573B7D2F4D951D7 /* GySubscript.swift in Sources */,
 				B98DAB730EFD30989A9BF005 /* HolidayProvider.swift in Sources */,
@@ -370,6 +377,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F689CA742AC5D737415939FA /* CitationTests.swift in Sources */,
+				F32FA587C3E9A7509C9FF6ED /* ConformityCriteriaTests.swift in Sources */,
 				E13368F03AF95A61C2CFE458 /* LQCoreTests.swift in Sources */,
 				DC92B6CD3A1AC5E2359C8A86 /* LocalizationTests.swift in Sources */,
 				50512FAE9FE6B5D54ACFFCB9 /* PlanQualityIndicesTests.swift in Sources */,
