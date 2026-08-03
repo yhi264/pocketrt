@@ -2300,7 +2300,9 @@ git commit -m "feat: カレンダー表示用の月グリッド生成を追加"
 
 **Interfaces:**
 - Consumes: `ScheduleCalculator.monthGrids`（Task 9）、`ScheduleResult`、`ScheduleViewModel`
-- Produces: `TreatmentCalendarView(schedule:holidays:includeWeekends:includeHolidays:overrideOff:today:)`
+- Produces: `TreatmentCalendarView(schedule:holidays:includeHolidays:overrideOff:today:)`
+
+> **記述の訂正（2026-08-03）**: 初版は引数に `includeWeekends:` を含めていたが、本タスクの Step 1 のコードにも Step 2 の呼び出し側にも存在せず、**そもそも不要**である。`backgroundColor` は `isTreatment` を最初に評価するため、`includeWeekends` が true なら土日は照射日として緑になり、false なら非照射日として灰色になる。灰色の分岐は「照射日でない土日」にしか到達しない。土日のルールは既に `ScheduleResult.treatmentDays` に織り込まれているため、View が改めて知る必要がない。
 
 **表示専用。タップによる休止日の登録・編集は行わない**（spec §7.1）。既存の 14 日リストは残す。
 
