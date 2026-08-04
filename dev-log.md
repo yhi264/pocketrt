@@ -46,7 +46,7 @@ superpowers v5.1.0 プラグインに基づく 3 段階:
 | Build 結果 | ✅ BUILD SUCCEEDED on iPhone 17 / iOS 26.3 Simulator |
 | 動作確認スクリーンショット | 6 枚（Disclaimer + 4 タブ + Schedule 進捗）|
 
-### 実装機能（Tab 単位）
+### 実装機能（Tab 単位。Phase 2b で 5 タブに）
 | Tab | 機能 | 主要ファイル |
 |---|---|---|
 | 1 計算 | BED / EQD2 単純計算 + プリセット適用 + 計算式表示 | SimpleCalcView + ViewModel |
@@ -66,7 +66,7 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 0b367379  feat: Schedule tab (Tab 4) — treatment scheduling
 ```
 
-## 計算カーネル検証（38 テストケース、6 スイート + 2 スイート + 1 スイート）
+## 計算カーネル検証（104 テストケース / 18 スイート）
 | 機能 | テストケース数 | 検証根拠 |
 |---|---|---|
 | BED (LQ model) | 4 | 60Gy/30Fr → 72.0、78Gy/39Fr/α1.5 → 182.0、JCOG0403 SBRT → 105.6、骨転移単回 8Gy → 14.4 |
@@ -78,6 +78,13 @@ b3a959ec  fix: OAR conversion total dose to 2 decimal places
 | JapaneseHolidaysProvider | 5 | 元日・平日・振替休日・国民の休日・カバー範囲外 |
 | ScheduleCalculator | 8 | 平日のみ 5Fr / 30Fr、週末ON、祝日休止、overrideOn/overrideOff、進捗判定、0Fr |
 | ScheduleViewModel.upcomingEntries（2026-07-31 追加） | 6 | 初日 Fr1、3日目開始の off-by-one 回帰、土日休止、祝日休止、未来開始日、clock 注入による startDate 初期値 |
+| **Citation データ整合性**（Phase 2b） | 14 | 全プリセットが出典を持つ／pmid・doi・unsourcedNote のいずれか必須／id 一意／中心型肺が JROSG10-1（JCOG0702 でない）／食道癌が JCOG0303+JCOG0909 の2件／慣用扱いに一次文献を付けない／結果への帰属が値の一致で消え戻る |
+| **SBRT 品質指標**（Phase 2b） | 16 | CI(RTOG)=1.2・CI(Paddick)=0.675・HI(RTOG)=1.25・HI(ICRU-83)=7/48・R50%=4.5・GI=3.75・D2cm=50.0（すべて手計算）／0 や負の分母で nil／物理的に矛盾する入力5種の検出／**非有限（inf）を指標として返さない** |
+| **RTOG 判定表**（Phase 2b） | 11 | 表11行の転記（原典 PDF と逐字照合）／PTV 28.0cc の線形補間（22.0 と 34.0 の中点＝相加平均）／範囲外は nil で外挿しない／境界は `<` で厳密判定（none と等しい値は minor）／誤植補正後の D2cm 列が単調増加 |
+| **月グリッド生成**（Phase 2b） | 8 | 2026-08 は土曜始まり31日／09 は火曜始まり30日／10 は木曜始まり31日／2028-02 は29日・2026-02 は28日／年またぎ／monthCount≤0 は空 |
+| **品質指標 ViewModel**（Phase 2b） | 10 | 基準入力で7指標＋3判定／分割数不整合・表範囲外・矛盾入力・プロトコル未選択で判定抑止／「入力不足」と「適用範囲外」の分類／V50%欠落が他指標を巻き込まない／**inf・1e309 を受け付けない** |
+| **ローカライズ構造**（Phase 2b） | 3 | PresetCategory の id が ASCII の安定キー／displayName と id が別／全カテゴリにプリセットが存在 |
+| **祝日データ範囲**（Phase 2b） | +1 | coveredYears が収録データの実際の最小・最大年（2024〜2030）と一致 |
 
 ## 収載した日本のガイドライン準拠プリセット
 - **通常分割 5 件**: 頭頸部 70/35、前立腺癌 78/39、食道癌 60/30 (JCOG0303/0909)、乳癌 50/25、GBM 60/30
