@@ -181,6 +181,29 @@ open /Users/yoshiki/SynologyDrive/Claude_code/clinical/projects/rtcalc-ios/app/P
 
 ---
 
+## 5.5 ローカライズの取りこぼし検査（コマンドで済む）
+
+画面を見る必要はないが、smoke のたびに走らせる。**同じ欠陥がこれまで3回再発している。**
+
+```bash
+cd app
+# ① 文字列連結（Text("...", + 変数）は非ローカライズの初期化子に解決される
+grep -rnE 'Text\("[^"]*" *\+' PocketRT/
+# ② String 変数をそのまま渡す形も同じ（Text(someString) は StringProtocol 版）
+grep -rnE 'Text\([a-z][A-Za-z]*\)' PocketRT/ | grep -v 'LocalizedStringKey'
+# ③ ViewModel が返す日本語リテラルで String(localized:) を通っていないもの
+grep -rn '"[ぁ-んァ-ヶ一-龠]' PocketRT/Features/*/[A-Za-z]*ViewModel.swift | grep -v 'String(localized:'
+```
+
+- [ ] ①②③ いずれも出力なし（②は `LocalizedStringKey` 型の変数を渡している場合のみ許容）
+
+  > 【退行監視】`Text` には `LocalizedStringKey` を取る初期化子と `StringProtocol` を取る初期化子があり、
+  > **後者に解決されると文字列が String Catalog に載らない**。単に未翻訳になるのではなく、
+  > 翻訳作業から不可視になる。これまで `Text("出典: " + ...)` で2箇所、
+  > `Text(marker(for: kind))` で2箇所、計3回の別々の機会に再発している。
+
+---
+
 ## 6. 全体
 
 - [OK] タブが 5 つ（計算 / 合算 / 換算 / 予定 / 品質）で、それぞれ正しい画面が出る
