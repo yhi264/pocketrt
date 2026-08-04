@@ -56,6 +56,18 @@ final class ScheduleViewModel {
         )
     }
 
+    /// 生成されたスケジュールが祝日データの収録範囲を超える場合の警告。
+    ///
+    /// 収録範囲外の日付は「祝日でない」として扱われる（HolidayProvider 参照）ため、
+    /// 範囲を超えた予定は実際には祝日に照射日を置いている可能性がある。
+    /// 静かに間違えるより、範囲を超えたことを画面上で明示する。
+    var holidayDataWarning: String? {
+        guard let schedule else { return nil }
+        let endYear = Calendar.jstGregorian.component(.year, from: schedule.endDate)
+        guard endYear > holidays.coveredYears.upperBound else { return nil }
+        return String(localized: "祝日データは\(holidays.coveredYears.upperBound)年までです。それ以降の祝日は反映されません")
+    }
+
     var todayCompletedFractions: Int {
         schedule?.fractionsCompleted(by: clock()) ?? 0
     }

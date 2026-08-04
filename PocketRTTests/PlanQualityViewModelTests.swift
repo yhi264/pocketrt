@@ -107,4 +107,20 @@ struct PlanQualityViewModelTests {
         #expect(vm.judgementBlockedReason != nil)
         #expect(vm.ciRTOG != nil)
     }
+
+    @Test("\"inf\" は正の数値として受け付けない（TPS からのペースト対策）")
+    func infTextIsRejected() {
+        let vm = makeBaselineVM()
+        vm.tvText = "inf"
+        #expect(vm.tv == nil)
+        #expect(vm.ciRTOG == nil)
+    }
+
+    @Test("\"1e309\" は Double パース時に +∞ になるため受け付けない")
+    func overflowTextIsRejected() {
+        let vm = makeBaselineVM()
+        vm.tvText = "1e309"
+        #expect(vm.tv == nil)
+        #expect(vm.ciRTOG == nil)
+    }
 }

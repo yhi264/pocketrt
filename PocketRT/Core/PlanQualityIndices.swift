@@ -30,40 +30,46 @@ enum PlanQualityIssue: String, CaseIterable, Sendable {
 /// 定義は複数あるため、呼び出し側は必ず定義名を併記して表示すること。
 enum PlanQualityIndices {
 
+    /// 非有限（inf / nan）は指標として返さない。
+    /// 入力が有限でも、極端な値の組み合わせで演算結果が非有限になりうる。
+    private static func finite(_ v: Double) -> Double? {
+        v.isFinite ? v : nil
+    }
+
     /// CI(RTOG) = PIV / TV
     static func conformityIndexRTOG(piv: Double, tv: Double) -> Double? {
         guard piv > 0, tv > 0 else { return nil }
-        return piv / tv
+        return finite(piv / tv)
     }
 
     /// CI(Paddick) = TV_PIV² / (TV × PIV)
     static func conformityIndexPaddick(tvPIV: Double, tv: Double, piv: Double) -> Double? {
         guard tvPIV >= 0, tv > 0, piv > 0 else { return nil }
-        return (tvPIV * tvPIV) / (tv * piv)
+        return finite((tvPIV * tvPIV) / (tv * piv))
     }
 
     /// HI(RTOG) = Dmax / Rx
     static func homogeneityIndexRTOG(maxDose: Double, prescriptionDose rx: Double) -> Double? {
         guard maxDose > 0, rx > 0 else { return nil }
-        return maxDose / rx
+        return finite(maxDose / rx)
     }
 
     /// HI(ICRU-83) = (D2% − D98%) / D50%
     static func homogeneityIndexICRU83(d2: Double, d98: Double, d50: Double) -> Double? {
         guard d50 > 0 else { return nil }
-        return (d2 - d98) / d50
+        return finite((d2 - d98) / d50)
     }
 
     /// R50% = V50%Rx / TV
     static func r50(v50: Double, tv: Double) -> Double? {
         guard v50 > 0, tv > 0 else { return nil }
-        return v50 / tv
+        return finite(v50 / tv)
     }
 
     /// GI(Paddick) = V50%Rx / PIV
     static func gradientIndexPaddick(v50: Double, piv: Double) -> Double? {
         guard v50 > 0, piv > 0 else { return nil }
-        return v50 / piv
+        return finite(v50 / piv)
     }
 
     /// D2cm を処方線量比 % で表す。
@@ -72,7 +78,7 @@ enum PlanQualityIndices {
     /// 値域（50.0〜94.0）から % が正しい（app/docs/data-sources.md）。
     static func d2cmPercent(d2cmDose: Double, prescriptionDose rx: Double) -> Double? {
         guard d2cmDose >= 0, rx > 0 else { return nil }
-        return d2cmDose / rx * 100.0
+        return finite(d2cmDose / rx * 100.0)
     }
 
     /// 入力の物理的な矛盾を検出する。nil の項目は判定対象外。

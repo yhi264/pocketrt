@@ -43,9 +43,12 @@ final class PlanQualityViewModel {
     var fractionsText = ""     // 分割数
     var selectedProtocol: ProtocolSelection = .none
 
-    // 正の値のみ受け付ける。0・負値・非数値は nil
+    // 正の値のみ受け付ける。0・負値・非数値・非有限（inf/nan）は nil
+    //
+    // Double("1e309") や Double("inf") は +∞ を返し、∞ > 0 は真になるため
+    // isFinite の確認が必須。TPS からの DVH 値ペーストで到達しうる。
     private func positive(_ s: String) -> Double? {
-        guard let v = Double(s), v > 0 else { return nil }
+        guard let v = Double(s), v.isFinite, v > 0 else { return nil }
         return v
     }
 

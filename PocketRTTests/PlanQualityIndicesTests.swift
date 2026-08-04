@@ -64,6 +64,13 @@ struct PlanQualityIndicesTests {
         #expect(PlanQualityIndices.r50(v50: 90.0, tv: 0) == nil)
         #expect(PlanQualityIndices.d2cmPercent(d2cmDose: 24.0, prescriptionDose: 0) == nil)
     }
+
+    @Test("非有限（inf）の入力・演算結果は指標として返さない")
+    func guardsAgainstNonFiniteResult() {
+        #expect(PlanQualityIndices.conformityIndexRTOG(piv: .infinity, tv: 20.0) == nil)
+        #expect(PlanQualityIndices.r50(v50: .infinity, tv: 20.0) == nil)
+        #expect(PlanQualityIndices.homogeneityIndexICRU83(d2: .infinity, d98: 45.0, d50: 48.0) == nil)
+    }
 }
 
 @Suite("PlanQualityIndices 矛盾入力の検出")

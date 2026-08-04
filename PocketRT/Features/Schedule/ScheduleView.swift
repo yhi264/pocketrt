@@ -76,6 +76,12 @@ struct ScheduleView: View {
                     )
 
                     // --- 結果 ---
+                    if let warning = vm.holidayDataWarning {
+                        Label(warning, systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+
                     ResultCard(title: "予測", isDisabled: !vm.isValid) {
                         if let s = vm.schedule {
                             VStack(alignment: .leading, spacing: 8) {
