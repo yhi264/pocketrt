@@ -29,7 +29,7 @@
 cd /Users/yoshiki/SynologyDrive/Claude_code/clinical/projects/rtcalc-ios/app
 xcodegen generate
 xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT \
-  -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20
+  -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20
 ```
 
 ---
@@ -76,6 +76,13 @@ xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT \
 ---
 
 ## Task 1: 文献データ型とプリセットへの紐づけ
+
+> **⚠️ 実装後の修正（2026-08-03、fix round 1）**
+> 本タスクのレビューで、`jcog0303_0909` が **2 つの別試験を 1 つの `Citation` に押し込んでおり、JCOG0303 の PMID/DOI がアプリ内のどこにも存在しない**という指摘を受けた（`shortLabel` は両方を示すのにリンク先は JCOG0909 のみ）。これは以下の Step 4・Step 5 の設計上の欠陥である。
+>
+> **修正内容（ユーザー承認済み）**: `jcog0303_0909` を `jcog0303` / `jcog0909` の 2 件に分割し、**`FractionationPreset.citation: Citation` を `citations: [Citation]` に変更**した。食道癌 60/30 は 2 件、他は 1 件の配列を持つ。表示は `shortLabel` を " / " で連結する。
+>
+> **以下の Step 4〜8 のコードは修正前のものである。**現在のソースが正。Task 2・11 の記述は修正後の型に更新済み。
 
 **Files:**
 - Create: `PocketRT/Core/Citation.swift`
@@ -150,7 +157,7 @@ struct CitationDataTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`Citation` / `Citations` が未定義）
 
 - [ ] **Step 3: `Citation` 型を実装**
@@ -469,7 +476,7 @@ enum FractionationPresets {
 
 - [ ] **Step 8: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（既存 39 + 新規 6 = 45 件）
 
 - [ ] **Step 9: コミット**
@@ -574,7 +581,12 @@ struct CitationListView: View {
                                     .font(.callout.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
-                            CitationRow(citation: p.citation)
+                            // 1 つのレジメンが複数の試験に依拠することがある
+                            // （例: 食道癌 60/30 は JCOG0303 と JCOG0909）。
+                            // それぞれに書誌情報とリンクを出す。
+                            ForEach(p.citations) { c in
+                                CitationRow(citation: c)
+                            }
                         }
                         .padding(.vertical, 2)
                     }
@@ -714,7 +726,7 @@ extension View {
 
 - [ ] **Step 6: ビルドと既存テストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（45 件、件数は Task 1 から変わらない）
 
 - [ ] **Step 7: コミット**
@@ -732,6 +744,14 @@ git commit -m "feat: 情報画面を新設し各タブから ⓘ で開けるよ
 ---
 
 ## Task 3: 計算式の解説画面
+
+> **⚠️ 実装状況（2026-08-03）: Task 2 と同時に実装済み（commit `96e9288`）**
+>
+> **計画の欠陥**: Task 2 の `InfoView` は `ReferenceView` へ `NavigationLink` するため、**Task 2 は Task 3 なしにコンパイルできない**。タスク分割時にこの依存を見落としていた。
+>
+> Task 2 の実装者が本タスクの Step 1・2（`ReferenceContent.swift`・`ReferenceView.swift`）を逐語実装し、同一コミットに含めた。レビューは Task 2 と合同で実施した。
+>
+> **教訓**: 新規画面へ遷移する導線を作るタスクは、その遷移先を作るタスクと同一タスクにするか、遷移先を先に置くこと。
 
 **Files:**
 - Create: `PocketRT/Features/Reference/ReferenceContent.swift`
@@ -888,7 +908,7 @@ struct ReferenceView: View {
 
 - [ ] **Step 3: ビルドと既存テストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（45 件）
 
 - [ ] **Step 4: コミット**
@@ -955,7 +975,7 @@ struct LocalizationStructureTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: FAIL（`id` が "通常分割" 等の日本語を返す）
 
 - [ ] **Step 3: `PresetCategory` を書き換える**
@@ -995,7 +1015,7 @@ enum PresetCategory: String, CaseIterable, Identifiable, Sendable {
 
 - [ ] **Step 5: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（48 件）
 
 - [ ] **Step 6: コミット**
@@ -1053,7 +1073,19 @@ options:
   knownRegions: [ja, en, Base]
 ```
 
-- [ ] **Step 3: `ScheduleView` のロケール固定を除去**
+- [ ] **Step 3: `ScheduleView` の**表示用**ロケール固定を除去（`Core` のものは残す）**
+
+> **⚠️ 最重要**: `ja_JP` の指定はリポジトリ内に **5 箇所**あり、**うち 1 箇所は絶対に削除してはならない。**
+>
+> | 箇所 | 用途 | 対応 |
+> |---|---|---|
+> | **`PocketRT/Core/ScheduleCalculator.swift:55`** | **`Calendar.jstGregorian` の定義**。祝日データとスケジュール計算が日本の暦・タイムゾーンを前提とすることの根拠 | **絶対に触らない。** 削除するとスケジュール計算が利用者の地域設定で変わり、既存テストが壊れる |
+> | `ScheduleView.swift:14` | 表示用 `DateFormatter` | 除去 |
+> | `ScheduleView.swift:20` | 表示用 `DateFormatter` | 除去 |
+> | `ScheduleView.swift:56` | `DatePicker`（開始日）の表示ロケール | 除去 |
+> | `ScheduleView.swift:217` | `DatePicker`（個別日追加シート内）の表示ロケール | 除去 |
+>
+> **英語化するのは「表示」であって「暦の計算基準」ではない。** 日本の祝日を収録したアプリが、利用者の言語設定によって週の начало や暦体系を変えるのは誤りである。
 
 `PocketRT/Features/Schedule/ScheduleView.swift:11-22` の 2 つの `DateFormatter` を差し替える。`dateFormat` による固定書式は `setLocalizedDateFormatFromTemplate` にし、`locale` の固定は削除する:
 
@@ -1070,7 +1102,15 @@ options:
     }()
 ```
 
-`ScheduleView.swift:55` の `DatePicker` から `.environment(\.locale, Locale(identifier: "ja_JP"))` の行を削除する。
+`ScheduleView.swift:56` と `ScheduleView.swift:217` から `.environment(\.locale, Locale(identifier: "ja_JP"))` の行を削除する（2 箇所とも）。
+
+完了後の確認:
+
+```bash
+grep -rn 'ja_JP' PocketRT/
+```
+
+Expected: `PocketRT/Core/ScheduleCalculator.swift:55` の 1 件のみが残る。
 
 - [ ] **Step 4: ViewModel のエラー文字列を `String(localized:)` にする**
 
@@ -1091,19 +1131,43 @@ options:
     }
 ```
 
-残る 3 つの ViewModel も同様にする。対象箇所は以下で全部である（リテラルの内容は変更しない）。
+残る ViewModel も同様にする。**対象は全 12 箇所で、以下が全部である**（リテラルの内容は変更しない）。
 
-| ファイル | 行 | 対象リテラル |
-|---|---|---|
-| `SimpleCalcViewModel.swift` | 14 | `"数値を入力"` |
-| | 18 | `"整数を入力"` |
-| | 22 | `"数値を入力"` |
-| `OARConversionViewModel.swift` | 24 | `"数値を入力"` |
-| | 28 | `"整数を入力"` |
-| | 32 | `"数値を入力"` |
-| | 39 | `"整数を入力"` |
-| | 42 | `"数値を入力"` |
-| `MultiCourseViewModel.swift` | — | `String?` を返すプロパティ内の日本語リテラル（grep で確認したところ該当なし。変更不要） |
+| ファイル | 行 | 対象リテラル | 備考 |
+|---|---|---|---|
+| `SimpleCalcViewModel.swift` | 14 | `"数値を入力"` | |
+| | 18 | `"整数を入力"` | |
+| | 22 | `"数値を入力"` | |
+| `OARConversionViewModel.swift` | 24 | `"数値を入力"` | |
+| | 28 | `"整数を入力"` | |
+| | 32 | `"数値を入力"` | |
+| | 39 | `"整数を入力"` | |
+| | 42 | `"数値を入力"` | |
+| `ScheduleViewModel.swift` | 31 | `"数値を入力"` | Step 4 冒頭で差し替え済み |
+| | 35 | `"整数を入力"` | 同上 |
+| | **110** | **`"個別休止"`** | **`restReason()` 内。休止理由として UI に出る** |
+| | **113** | **`"日曜"` / `"土曜"`** | **同上。1 行に 2 リテラル** |
+| `MultiCourseViewModel.swift` | — | 該当なし（grep 済み） | 変更不要 |
+
+`ScheduleViewModel.swift:107-115` の `restReason()` は次のようにする:
+
+```swift
+    private func restReason(date: Date) -> String {
+        let cal = Calendar.jstGregorian
+        let key = DateKey(from: date, calendar: cal)
+        if overrideOff.contains(key) { return String(localized: "個別休止") }
+        if let name = holidays.holidayName(date), !includeHolidays { return name }
+        let wd = cal.component(.weekday, from: date)
+        if (wd == 1 || wd == 7) {
+            return wd == 1 ? String(localized: "日曜") : String(localized: "土曜")
+        }
+        return "—"
+    }
+```
+
+> **注**: 元の実装は `(wd == 1 || wd == 7) && !includeWeekends` という条件だった。**`&& !includeWeekends` を落とさないこと。**上記は可読性のために条件を分けて書いてあるが、`includeWeekends` が true のときに土日を休止扱いしない挙動を変えてはならない。実装時は元の条件をそのまま保ち、リテラルだけを包むこと。
+>
+> `holidays.holidayName(date)` が返す祝日名はデータ由来（内閣府 syukujitsu.csv 準拠）であり、**UI リテラルではないので `String(localized:)` で包まない。** 祝日名の英語化は本タスクの範囲外。
 
 確認コマンド:
 
@@ -1115,7 +1179,7 @@ Expected: 出力なし（すべて `String(localized:)` で包まれている）
 
 - [ ] **Step 5: 既存テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（48 件）
 
 `ScheduleViewModelTests` は `Calendar.jstGregorian` を使っておりロケール変更の影響を受けないため、日付関連のテストは通り続けるはず。落ちた場合はテストがロケールに依存していたことになるので、テスト側を `Calendar.jstGregorian` 基準に修正する。
@@ -1281,7 +1345,7 @@ struct PlanQualityValidationTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`PlanQualityIndices` が未定義）
 
 - [ ] **Step 3: 指標計算を実装**
@@ -1386,7 +1450,7 @@ enum PlanQualityIndices {
 
 - [ ] **Step 4: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（63 件）
 
 - [ ] **Step 5: コミット**
@@ -1528,7 +1592,7 @@ struct DeviationJudgementTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`ConformityCriteria` が未定義）
 
 - [ ] **Step 3: 判定表を実装**
@@ -1647,7 +1711,7 @@ enum ConformityCriteria {
 
 - [ ] **Step 4: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（74 件）
 
 - [ ] **Step 5: コミット**
@@ -2015,7 +2079,7 @@ struct PlanQualityView: View {
 
 - [ ] **Step 4: ビルドとテストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（74 件）
 
 - [ ] **Step 5: シミュレータで動作確認**
@@ -2162,7 +2226,7 @@ struct MonthGridTests {
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: コンパイルエラー（`monthGrids` が未定義）
 
 - [ ] **Step 3: `MonthGrid` を追加**
@@ -2216,7 +2280,7 @@ struct MonthGrid: Identifiable, Hashable {
 
 - [ ] **Step 5: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（82 件）
 
 - [ ] **Step 6: コミット**
@@ -2236,7 +2300,9 @@ git commit -m "feat: カレンダー表示用の月グリッド生成を追加"
 
 **Interfaces:**
 - Consumes: `ScheduleCalculator.monthGrids`（Task 9）、`ScheduleResult`、`ScheduleViewModel`
-- Produces: `TreatmentCalendarView(schedule:holidays:includeWeekends:includeHolidays:overrideOff:today:)`
+- Produces: `TreatmentCalendarView(schedule:holidays:includeHolidays:overrideOff:today:)`
+
+> **記述の訂正（2026-08-03）**: 初版は引数に `includeWeekends:` を含めていたが、本タスクの Step 1 のコードにも Step 2 の呼び出し側にも存在せず、**そもそも不要**である。`backgroundColor` は `isTreatment` を最初に評価するため、`includeWeekends` が true なら土日は照射日として緑になり、false なら非照射日として灰色になる。灰色の分岐は「照射日でない土日」にしか到達しない。土日のルールは既に `ScheduleResult.treatmentDays` に織り込まれているため、View が改めて知る必要がない。
 
 **表示専用。タップによる休止日の登録・編集は行わない**（spec §7.1）。既存の 14 日リストは残す。
 
@@ -2406,7 +2472,7 @@ struct TreatmentCalendarView: View {
 
 - [ ] **Step 3: ビルドとテストの確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（82 件）
 
 - [ ] **Step 4: シミュレータで動作確認**
@@ -2440,7 +2506,7 @@ git commit -m "feat: 予定タブに3ヶ月カレンダーを追加
 
 **Interfaces:**
 - Consumes: `Citation`、`FractionationPreset`（Task 1）
-- Produces: `SimpleCalcViewModel.activeCitation: Citation?`、`ScheduleViewModel.activeCitation: Citation?`
+- Produces: `SimpleCalcViewModel.activeCitations: [Citation]`、`ScheduleViewModel.activeCitations: [Citation]`（プリセットが複数の試験に依拠しうるため配列。空配列＝出典を出さない）
 
 **プリセットから入力した場合にのみ、計算結果カードに出典を併記する（spec §4.4.1）。**
 
@@ -2457,20 +2523,20 @@ git commit -m "feat: 予定タブに3ヶ月カレンダーを追加
 struct ActiveCitationTests {
 
     private var jcog0403Preset: FractionationPreset {
-        FractionationPresets.all.first { $0.citation.id == "jcog0403" }!
+        FractionationPresets.all.first { $0.citations.contains { $0.id == "jcog0403" } }!
     }
 
     @Test("プリセット適用直後は出典を返す")
     func citationAfterApply() {
         let vm = SimpleCalcViewModel()
         vm.apply(preset: jcog0403Preset)
-        #expect(vm.activeCitation?.id == "jcog0403")
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
     }
 
     @Test("何も適用していなければ nil")
     func noCitationInitially() {
         let vm = SimpleCalcViewModel()
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 
     @Test("総線量を編集すると出典が外れる（誤帰属を防ぐ）")
@@ -2478,7 +2544,7 @@ struct ActiveCitationTests {
         let vm = SimpleCalcViewModel()
         vm.apply(preset: jcog0403Preset)
         vm.totalDoseText = "50"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 
     @Test("分割数を編集すると出典が外れる")
@@ -2486,7 +2552,7 @@ struct ActiveCitationTests {
         let vm = SimpleCalcViewModel()
         vm.apply(preset: jcog0403Preset)
         vm.fractionsText = "5"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 
     @Test("編集して元の値に戻せば出典が復活する")
@@ -2495,26 +2561,26 @@ struct ActiveCitationTests {
         let p = jcog0403Preset
         vm.apply(preset: p)
         vm.totalDoseText = "50"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
         vm.totalDoseText = "48"
-        #expect(vm.activeCitation?.id == "jcog0403")
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
     }
 
     @Test("ScheduleViewModel も同じ挙動")
     func scheduleViewModelBehavesSame() {
         let vm = ScheduleViewModel()
         vm.apply(preset: jcog0403Preset)
-        #expect(vm.activeCitation?.id == "jcog0403")
+        #expect(vm.activeCitations.map(\.id) == ["jcog0403"])
         vm.fractionsText = "30"
-        #expect(vm.activeCitation == nil)
+        #expect(vm.activeCitations.isEmpty)
     }
 }
 ```
 
 - [ ] **Step 2: テストが失敗することを確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
-Expected: コンパイルエラー（`activeCitation` が未定義）
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
+Expected: コンパイルエラー（`activeCitations` が未定義）
 
 - [ ] **Step 3: `SimpleCalcViewModel` に実装**
 
@@ -2522,19 +2588,19 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 
 ```swift
     /// 直近に適用したプリセット。入力が編集されても保持し、
-    /// 出典を出すかどうかは `activeCitation` が値の一致で判定する。
+    /// 出典を出すかどうかは `activeCitations` が値の一致で判定する。
     @ObservationIgnored private var appliedPreset: FractionationPreset?
 
     /// 現在の入力がプリセットと一致する場合のみ出典を返す。
     ///
     /// プリセット適用後にユーザーが数値を編集した場合、その結果はもはや
     /// プリセットの出典に帰属しない。誤った帰属を表示しないための判定。
-    var activeCitation: Citation? {
+    var activeCitations: [Citation] {
         guard let p = appliedPreset,
               let d = totalDose, let n = fractions,
               abs(d - p.totalDose) < 0.001, n == p.fractions
-        else { return nil }
-        return p.citation
+        else { return [] }
+        return p.citations
     }
 
     func apply(preset: FractionationPreset) {
@@ -2556,12 +2622,12 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 ```swift
     @ObservationIgnored private var appliedPreset: FractionationPreset?
 
-    var activeCitation: Citation? {
+    var activeCitations: [Citation] {
         guard let p = appliedPreset,
               let d = totalDose, let n = fractions,
               abs(d - p.totalDose) < 0.001, n == p.fractions
-        else { return nil }
-        return p.citation
+        else { return [] }
+        return p.citations
     }
 ```
 
@@ -2572,12 +2638,12 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 `SimpleCalcView.swift` の結果 `ResultCard` の内容の末尾、および `ScheduleView.swift` の「予測」`ResultCard` の内容の末尾に追加する:
 
 ```swift
-                            if let c = vm.activeCitation {
+                            if !vm.activeCitations.isEmpty {
                                 Divider()
                                 HStack(spacing: 4) {
                                     Image(systemName: "text.book.closed")
                                         .font(.caption2)
-                                    Text("出典: \(c.shortLabel)")
+                                    Text("出典: " + vm.activeCitations.map(\.shortLabel).joined(separator: " / "))
                                         .font(.caption2)
                                 }
                                 .foregroundStyle(.secondary)
@@ -2586,7 +2652,7 @@ Expected: コンパイルエラー（`activeCitation` が未定義）
 
 - [ ] **Step 6: テストが通ることを確認**
 
-Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodegen generate && xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（88 件）
 
 - [ ] **Step 7: シミュレータで動作確認**
@@ -2623,7 +2689,7 @@ MultiCourse は合算が複数の出典にまたがるため対象外とした�
 ```bash
 xcodegen generate
 xcodebuild build -project PocketRT.xcodeproj -scheme PocketRT \
-  -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -5
+  -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -5
 ```
 
 抽出された件数を確認する:
@@ -2709,7 +2775,7 @@ for m in missing[:20]: print(' -', m)
 
 - [ ] **Step 5: テストの確認**
 
-Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -20`
+Run: `xcodebuild test -project PocketRT.xcodeproj -scheme PocketRT -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | tail -20`
 Expected: 全テスト通過（88 件）
 
 - [ ] **Step 6: コミット**

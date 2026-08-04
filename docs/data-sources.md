@@ -79,9 +79,17 @@
 | 乳癌 FAST-Forward 26/5 | Murray Brunt A, et al. *Lancet.* 2020;395(10237):1613-26. PMID 32580883 | bibliography [13] |
 | 乳癌 Whelan 42.56/16 | Whelan TJ, et al. *N Engl J Med.* 2010;362(6):513-20. PMID 20147717 | bibliography [14] |
 | 早期肺癌 末梢 48/4 | JCOG0403: Nagata Y, et al. *Int J Radiat Oncol Biol Phys.* 2015;93(5):989-96. PMID 26581137 | bibliography [15] |
-| 食道癌 60/30 | JCOG0303 (PMID 25640628) / JCOG0909 (PMID 35932949) | bibliography [17][18] |
+| 食道癌 60/30 | JCOG0303 (PMID 25640628) / JCOG0909 (PMID 35932949) | bibliography [17][18]。**2 試験に依拠するため、アプリでは 2 件の `Citation` として保持する**（下記） |
 | 脳転移 分割SRT 27/3 | JLGK0901: Yamamoto M, et al. *Lancet Oncol.* 2014;15(4):387-95. PMID 24621620 | bibliography [19] |
 | 脳転移 SRS 20/1・24/1 | RTOG 90-05: Shaw E, et al. *Int J Radiat Oncol Biol Phys.* 2000;47(2):291-8. PMID 10802351 | bibliography [20] |
+
+### データモデル上の決定: 1 プリセット = 複数出典（2026-08-03）
+
+食道癌 60 Gy/30 Fr のように、**1 つのレジメンが複数の試験に依拠する**ケースがある。当初の実装は 2 試験を 1 件の `Citation` にまとめ、`shortLabel` を "JCOG0303 / JCOG0909" としていたが、`Citation` は PMID/DOI を 1 組しか持てないため **JCOG0303 の識別子がアプリ内から失われていた**（リンク先は JCOG0909 のみ）。台帳にある値がアプリに届かないのは、本プロジェクトが排除しようとしている忠実性の欠落そのものである。
+
+**決定**: `FractionationPreset` は `citations: [Citation]` を持つ。1 試験のレジメンは要素 1 件の配列とする。表示は `shortLabel` を " / " で連結し、詳細画面では各文献に個別の書誌情報とリンクを出す。
+
+この構造は BL-1（JASTRO ガイドラインを典拠とする案）にもそのまま使える。ガイドラインの記載と、その根拠となる試験の両方を並べられる。
 
 ### 訂正した誤り
 
