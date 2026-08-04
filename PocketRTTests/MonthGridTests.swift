@@ -91,6 +91,12 @@ struct MonthCountDerivationTests {
         #expect(count == 1)
     }
 
+    @Test("月末に始まり翌月にまたがるコースは月数2")
+    func spansTwoMonths() {
+        let count = ScheduleCalculator.monthCount(from: date(2026, 8, 27), to: date(2026, 9, 5))
+        #expect(count == 2)
+    }
+
     @Test("3ヶ月以上にまたがるコースは3にクランプされる")
     func clampedToThree() {
         let count = ScheduleCalculator.monthCount(from: date(2026, 8, 3), to: date(2027, 1, 15))

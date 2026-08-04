@@ -159,7 +159,11 @@ struct TreatmentCalendarView: View {
     }
 
     /// 分割回数がない日のうち、色だけでは区別できない種別に1文字の記号を添える。
-    private func marker(for kind: DayKind) -> String {
+    ///
+    /// `LocalizedStringKey` を返すことで `Text(_:)` の非ローカライズ初期化子
+    /// （`Text(some StringProtocol)`）に解決されるのを避け、「祝」「休」が
+    /// String Catalog に載るようにする。
+    private func marker(for kind: DayKind) -> LocalizedStringKey {
         switch kind {
         case .treatment(let fraction): return "\(fraction)"
         case .manualRest: return "休"
@@ -200,7 +204,7 @@ struct TreatmentCalendarView: View {
         .foregroundStyle(.secondary)
     }
 
-    private func legendItem(_ color: Color, _ label: String) -> some View {
+    private func legendItem(_ color: Color, _ label: LocalizedStringKey) -> some View {
         HStack(spacing: 3) {
             RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
             Text(label)
