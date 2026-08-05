@@ -91,6 +91,7 @@ ROADMAP は「基盤は完了済み。String Catalog に 53 件抽出済みで�
 | 対象 | 現在 | 変更後 | 件数 |
 |---|---|---|---|
 | `FractionationPreset.site` | `String` | `LocalizedStringResource` | 23 |
+| `FractionationPreset.note` | `String?` | `LocalizedStringResource?` | 2 |
 | `AlphaBetaPreset.label` | `String` | `LocalizedStringResource` | 8 |
 | `AlphaBetaPreset.note` | `String?` | `LocalizedStringResource?` | 4 |
 | `Citation.unsourcedNote` | `String?` | `LocalizedStringResource?` | 6 |
@@ -158,7 +159,7 @@ grep は「そもそも抽出対象になっていない」書き方を捕まえ
 
 ## 4. 影響範囲
 
-呼び出し側は 7 箇所である。
+呼び出し側は 8 箇所である。
 
 ```
 ReferenceView.swift:7        Section(section.title)
@@ -167,6 +168,7 @@ CitationListView.swift:11    Text(p.site)
 CitationListView.swift:58    Text(citation.unsourcedNote ?? "")
 AlphaBetaPicker.swift:16     Text(preset.label)
 PresetSheet.swift:19         Text(p.site)
+PresetSheet.swift:30         Text(note)（FractionationPreset.note）
 Citation.swift:48            formattedReference の unsourcedNote 分岐
 ```
 
@@ -193,7 +195,7 @@ Citation.swift:48            formattedReference の unsourcedNote 分岐
 | 2 | `.stringsdata` が生成される | ビルド後に DerivedData を確認 |
 | 3 | 同期後のカタログが 143 件を超える | `xcstringstool` 実行後にキー数を数える |
 | 4 | stale 9 件（旧文言）が消える | `教育・参考目的` `担当医師・物理士の判断` がカタログにないこと |
-| 5 | モデル層の 57 件が新たに載る | プリセット名 23、α/β ラベル 8、note 4、出典注記 6、解説 title 8、解説 body 8 |
+| 5 | モデル層の 59 件が新たに載る | プリセット名 23、プリセット注記 2、α/β ラベル 8、α/β 注記 4、出典注記 6、解説 title 8、解説 body 8 |
 | 6 | 表示が変わらない | シミュレータで全タブと情報画面を確認 |
 | 7 | CI 検査が機能する | カタログを意図的に古くして CI が失敗することを確認 |
 
