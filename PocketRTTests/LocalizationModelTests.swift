@@ -55,4 +55,29 @@ struct LocalizationModelTests {
         #expect(a == b)
         #expect(Set([a, b]).count == 1)
     }
+
+    @Test("出典未特定の citation は formattedReference に注記を返す")
+    func unsourcedFormattedReference() {
+        let c = Citation(id: "test", shortLabel: "テスト", unsourcedNote: "慣用レジメンです")
+        #expect(c.hasPrimarySource == false)
+        #expect(c.formattedReference == "慣用レジメンです")
+    }
+
+    @Test("一次文献がある citation は formattedReference に書誌を返す")
+    func sourcedFormattedReference() {
+        let c = Citation(id: "test", shortLabel: "テスト",
+                         authors: "Nagata Y, et al.", journal: "Int J Radiat Oncol Biol Phys",
+                         year: 2015, pmid: "26104943")
+        #expect(c.hasPrimarySource == true)
+        #expect(c.formattedReference == "Nagata Y, et al. Int J Radiat Oncol Biol Phys. 2015.")
+    }
+
+    @Test("出典未特定の注記は 6 件で、いずれも空でない")
+    func unsourcedNotesAreNonEmpty() {
+        let unsourced = Citations.all.filter { $0.unsourcedNote != nil }
+        #expect(unsourced.count == 6)
+        for c in unsourced {
+            #expect(!String(localized: c.unsourcedNote!).isEmpty)
+        }
+    }
 }
