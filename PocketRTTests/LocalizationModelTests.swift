@@ -80,4 +80,27 @@ struct LocalizationModelTests {
             #expect(!String(localized: c.unsourcedNote!).isEmpty)
         }
     }
+
+    @Test("解説は 8 セクションで、id は一意")
+    func referenceSectionCount() {
+        #expect(ReferenceContent.sections.count == 8)
+        let ids = ReferenceContent.sections.map(\.id)
+        #expect(Set(ids).count == ids.count)
+    }
+
+    @Test("解説の見出しと本文は空でない")
+    func referenceSectionTextIsNonEmpty() {
+        for s in ReferenceContent.sections {
+            #expect(!String(localized: s.title).isEmpty, "見出しが空: \(s.id)")
+            #expect(!String(localized: s.body).isEmpty, "本文が空: \(s.id)")
+        }
+    }
+
+    @Test("扱わないこと章は治療期間の補正を実装していない旨を含む")
+    func limitsSectionMentionsOTT() {
+        let s = ReferenceContent.sections.first { $0.id == "limits" }
+        #expect(s != nil)
+        let body = s.map { String(localized: $0.body) } ?? ""
+        #expect(body.contains("治療期間（OTT）の延長に対する生物学的補正は実装していません"))
+    }
 }
