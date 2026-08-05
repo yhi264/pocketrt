@@ -52,13 +52,20 @@ if ! xcodebuild build \
 fi
 
 # BUILD_DIR points at .../Build/Products; .stringsdata lives under Intermediates.noindex.
-# xcodebuild 自体が失敗した場合も pipefail 下では代入全体が非0となり set -e で
-# 即終了してしまうため、失敗を || true で飲み込んでから空チェックに委ね、
-# 診断のために stderr も変数に残しておく。
-BUILD_SETTINGS=$(xcodebuild -project PocketRT.xcodeproj -scheme PocketRT -showBuildSettings 2>&1) || true
+#
+# Test the assignment inside `if !` rather than swallowing the status with `|| true`.
+# Commands in an `if` condition are exempt from `set -e`, so this both captures the
+# output and honours the exit status. With `|| true`, a run that printed BUILD_DIR
+# and *then* failed would pass the emptiness check below and carry on syncing a
+# possibly stale extraction set — reporting success while xcodebuild had failed.
+if ! BUILD_SETTINGS=$(xcodebuild -project PocketRT.xcodeproj -scheme PocketRT -showBuildSettings 2>&1); then
+  echo "error: xcodebuild -showBuildSettings に失敗しました" >&2
+  printf '%s\n' "$BUILD_SETTINGS" | tail -40 >&2
+  exit 1
+fi
 BUILD_DIR=$(printf '%s\n' "$BUILD_SETTINGS" | awk -F' = ' '/ BUILD_DIR = /{print $2; exit}')
 if [ -z "$BUILD_DIR" ]; then
-  echo "error: BUILD_DIR を特定できません" >&2
+  echo "error: 出力に BUILD_DIR が見つかりません" >&2
   printf '%s\n' "$BUILD_SETTINGS" | tail -40 >&2
   exit 1
 fi
@@ -72,10 +79,21 @@ DERIVED_ROOT="${BUILD_DIR%/Build/Products}"
 # which the path pattern below matches while excluding PocketRTTests.build.
 SEARCH_ROOT="$DERIVED_ROOT/Build/Intermediates.noindex"
 echo "==> .stringsdata を収集（アプリターゲットのみ）"
+# Bash does not propagate a process substitution's exit status to the `while`,
+# so a `find` that lists some paths and then fails would leave ARGS non-empty and
+# the script would sync an incomplete set while reporting success. Write to a temp
+# file under an explicit status check instead.
+FOUND_LIST=$(mktemp)
+trap 'rm -f "$BUILD_LOG" "$FOUND_LIST"' EXIT
+if ! find "$SEARCH_ROOT" -path "*/PocketRT.build/Objects-normal/*" -name '*.stringsdata' > "$FOUND_LIST" 2>&1; then
+  echo "error: .stringsdata の探索に失敗しました（探索先: ${SEARCH_ROOT}）" >&2
+  tail -20 "$FOUND_LIST" >&2
+  exit 1
+fi
 ARGS=()
 while IFS= read -r f; do
   ARGS+=(--stringsdata "$f")
-done < <(find "$SEARCH_ROOT" -path "*/PocketRT.build/Objects-normal/*" -name '*.stringsdata' 2>/dev/null)
+done < "$FOUND_LIST"
 
 if [ ${#ARGS[@]} -eq 0 ]; then
   echo "error: アプリターゲットの .stringsdata が1件も見つかりません（探索先: $SEARCH_ROOT/**/PocketRT.build/Objects-normal/）。SWIFT_EMIT_LOC_STRINGS が YES か、ターゲット名が PocketRT のままか確認してください" >&2
