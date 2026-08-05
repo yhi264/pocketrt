@@ -255,6 +255,12 @@ EOF
   > カタログには存在してしまう**点で、カタログを眺めるだけでは気づけない。
   > 2026-08-06 の調査で、共有ビュー部品のラベル 28 箇所と祝日名 18 種がこの状態だった。
 
+> 【退行監視】**手元の Xcode と CI の Xcode はバージョンが違う。** 2026-08-06 時点で手元は 26.3、
+> GitHub Actions の macos-15 ランナーは 16.4 である。手元でビルドが通っても CI で落ちることがある。
+> 実例: `Section(_ titleResource: LocalizedStringResource)` は Xcode 26 の SDK にしか存在せず、
+> 手元では通ったが CI では `requires that 'LocalizedStringResource' conform to 'StringProtocol'` で
+> 失敗した。**新しい API を使う判断を手元の swiftinterface だけで裏付けない。** CI を通すこと。
+
 §5.5 の grep 検査とは役割が異なる。grep は `Text(変数)` が非ローカライズのオーバーロードに
 解決される誤りを捕まえ、本節はカタログの鮮度と抽出漏れを捕まえる。両方が要る。
 
