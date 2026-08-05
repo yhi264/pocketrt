@@ -64,14 +64,21 @@ if [ -z "$BUILD_DIR" ]; then
 fi
 DERIVED_ROOT="${BUILD_DIR%/Build/Products}"
 
-echo "==> .stringsdata を収集"
+# Collect only the app target's .stringsdata. The test target writes to the same
+# "Localizable" table, so including it would push test-only literals
+# (e.g. AlphaBetaPreset(label: "A")) into the shipped catalog and offer them
+# for translation. The app target's objects live under
+# .../Intermediates.noindex/PocketRT.build/<config>/PocketRT.build/Objects-normal/,
+# which the path pattern below matches while excluding PocketRTTests.build.
+SEARCH_ROOT="$DERIVED_ROOT/Build/Intermediates.noindex"
+echo "==> .stringsdata を収集（アプリターゲットのみ）"
 ARGS=()
 while IFS= read -r f; do
   ARGS+=(--stringsdata "$f")
-done < <(find "$DERIVED_ROOT/Build/Intermediates.noindex" -name '*.stringsdata' 2>/dev/null)
+done < <(find "$SEARCH_ROOT" -path "*/PocketRT.build/Objects-normal/*" -name '*.stringsdata' 2>/dev/null)
 
 if [ ${#ARGS[@]} -eq 0 ]; then
-  echo "error: .stringsdata が1件も見つかりません（探索先: $DERIVED_ROOT/Build/Intermediates.noindex）。SWIFT_EMIT_LOC_STRINGS が YES か確認してください" >&2
+  echo "error: アプリターゲットの .stringsdata が1件も見つかりません（探索先: $SEARCH_ROOT/**/PocketRT.build/Objects-normal/）。SWIFT_EMIT_LOC_STRINGS が YES か、ターゲット名が PocketRT のままか確認してください" >&2
   exit 1
 fi
 echo "    $(( ${#ARGS[@]} / 2 )) ファイル"
