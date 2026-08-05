@@ -23,8 +23,12 @@ xcodegen generate
 
 # Pick an available iPhone simulator at runtime; names differ by Xcode version.
 echo "==> シミュレータを選択"
+# grep がマッチ0件だと終了コード1を返し、pipefail 下ではパイプライン全体が
+# 失敗扱いになって set -e がここで即座にスクリプトを止めてしまう。
+# それでは直後の「見つかりません」診断に到達できないため、grep の非0終了を
+# 明示的に飲み込み、判定は必ず次の [ -z "$SIM" ] に委ねる。
 SIM=$(xcrun simctl list devices available \
-      | grep -oE '^ +iPhone [^(]+' \
+      | { grep -oE '^ +iPhone [^(]+' || true; } \
       | sed 's/^ *//; s/ *$//' \
       | head -1)
 if [ -z "$SIM" ]; then
@@ -48,10 +52,14 @@ if ! xcodebuild build \
 fi
 
 # BUILD_DIR points at .../Build/Products; .stringsdata lives under Intermediates.noindex.
-BUILD_DIR=$(xcodebuild -project PocketRT.xcodeproj -scheme PocketRT -showBuildSettings 2>/dev/null \
-            | awk -F' = ' '/ BUILD_DIR = /{print $2; exit}')
+# xcodebuild 自体が失敗した場合も pipefail 下では代入全体が非0となり set -e で
+# 即終了してしまうため、失敗を || true で飲み込んでから空チェックに委ね、
+# 診断のために stderr も変数に残しておく。
+BUILD_SETTINGS=$(xcodebuild -project PocketRT.xcodeproj -scheme PocketRT -showBuildSettings 2>&1) || true
+BUILD_DIR=$(printf '%s\n' "$BUILD_SETTINGS" | awk -F' = ' '/ BUILD_DIR = /{print $2; exit}')
 if [ -z "$BUILD_DIR" ]; then
   echo "error: BUILD_DIR を特定できません" >&2
+  printf '%s\n' "$BUILD_SETTINGS" | tail -40 >&2
   exit 1
 fi
 DERIVED_ROOT="${BUILD_DIR%/Build/Products}"
@@ -63,7 +71,7 @@ while IFS= read -r f; do
 done < <(find "$DERIVED_ROOT/Build/Intermediates.noindex" -name '*.stringsdata' 2>/dev/null)
 
 if [ ${#ARGS[@]} -eq 0 ]; then
-  echo "error: .stringsdata が1件も見つかりません。SWIFT_EMIT_LOC_STRINGS が YES か確認してください" >&2
+  echo "error: .stringsdata が1件も見つかりません（探索先: $DERIVED_ROOT/Build/Intermediates.noindex）。SWIFT_EMIT_LOC_STRINGS が YES か確認してください" >&2
   exit 1
 fi
 echo "    $(( ${#ARGS[@]} / 2 )) ファイル"
@@ -74,4 +82,11 @@ echo "    $(( ${#ARGS[@]} / 2 )) ファイル"
 echo "==> カタログを同期"
 xcrun xcstringstool sync "$CATALOG" "${ARGS[@]}"
 
-echo "==> 完了: $(python3 -c "import json,sys; print(len(json.load(open('$CATALOG'))['strings']))") 件"
+# コマンド置換を echo の引数に埋め込むと、set -e はその失敗を検知できず
+# 件数欄が空のまま正常終了してしまう（このスクリプトが自分の成果物を
+# 検証する唯一の箇所のため、ここは握りつぶさず先に変数へ落として失敗させる）。
+COUNT=$(python3 -c "import json,sys; print(len(json.load(open('$CATALOG'))['strings']))") || {
+  echo "error: 同期後のカタログ件数を取得できませんでした" >&2
+  exit 1
+}
+echo "==> 完了: ${COUNT} 件"
