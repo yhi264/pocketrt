@@ -202,6 +202,62 @@ grep -rn '"[ぁ-んァ-ヶ一-龠]' PocketRT/Features/*/[A-Za-z]*ViewModel.swift
   > 翻訳作業から不可視になる。これまで `Text("出典: " + ...)` で2箇所、
   > `Text(marker(for: kind))` で2箇所、計3回の別々の機会に再発している。
 
+### 5.6 String Catalog の同期
+
+UI に見える文字列を追加または変更したら、必ず同期する。
+
+```bash
+cd app
+./tools/sync-strings.sh
+git add PocketRT/Localizable.xcstrings
+```
+
+- [ ] 実行後に `git diff -- PocketRT/Localizable.xcstrings` が空である（空でなければ同期してコミットする）
+
+  > 【退行監視】`xcodebuild` は `.stringsdata` を生成するだけでカタログを更新しない。
+  > 反映は Xcode.app か `xcstringstool sync` の役割で、このスクリプトが後者を包んでいる。
+  > さらにビルド設定 `SWIFT_EMIT_LOC_STRINGS` の既定は `NO` で、無効のままだと
+  > **正しく書いた `Text("リテラル")` すらカタログに入らない**。2026-08-06 以前はこの状態で、
+  > カタログは 53 件で凍結し、文章監査で直した文言の旧版が残っていた。
+  > CI が同期の鮮度を検査するので、同期を忘れるとビルドが落ちる。
+
+- [ ] 素の `String` パラメータに日本語リテラルを渡していない
+
+  次のコマンドで、日本語リテラルを含むのに抽出されていない箇所を列挙できる。
+
+```bash
+cd app
+python3 - <<'EOF'
+import json,glob,subprocess,os,re
+dd=subprocess.run(['xcodebuild','-project','PocketRT.xcodeproj','-scheme','PocketRT','-showBuildSettings'],capture_output=True,text=True).stdout
+bd=[l.split(' = ',1)[1].strip() for l in dd.splitlines() if ' BUILD_DIR = ' in l][0]
+inter=os.path.join(bd[:-len('/Build/Products')],'Build/Intermediates.noindex')
+loc=set()
+for f in glob.glob(inter+'/**/PocketRT.build/Objects-normal/**/*.stringsdata',recursive=True):
+    d=json.load(open(f)); stem=os.path.basename(f).replace('.stringsdata','')
+    for t in d.get('tables',{}).values():
+        for x in t: loc.add((stem, x['location'].get('startingLine')))
+for path in glob.glob('PocketRT/**/*.swift',recursive=True):
+    stem=os.path.basename(path).replace('.swift','')
+    for i,line in enumerate(open(path,encoding='utf-8'),1):
+        if line.strip().startswith('//'): continue
+        code=line.split('//')[0] if '// ' in line else line
+        for m in re.finditer(r'"([^"\\]*[ぁ-んァ-ヶ一-龠][^"\\]*)"', code):
+            if (stem,i) not in loc: print(f'{path}:{i}  {m.group(1)[:50]}')
+            break
+EOF
+```
+
+  期待される出力は `Citations.swift` の `shortLabel` 6 件のみ。それ以外が出たら抽出漏れである。
+
+  > 【退行監視】`NumberField(label: "総線量", ...)` のように素の `String` パラメータへ渡した
+  > リテラルは抽出されない。厄介なのは、**同じ文字列が他所のローカライズ経路にあると
+  > カタログには存在してしまう**点で、カタログを眺めるだけでは気づけない。
+  > 2026-08-06 の調査で、共有ビュー部品のラベル 28 箇所と祝日名 18 種がこの状態だった。
+
+§5.5 の grep 検査とは役割が異なる。grep は `Text(変数)` が非ローカライズのオーバーロードに
+解決される誤りを捕まえ、本節はカタログの鮮度と抽出漏れを捕まえる。両方が要る。
+
 ---
 
 ## 6. 全体
