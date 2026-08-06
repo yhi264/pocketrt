@@ -98,4 +98,100 @@ struct InstitutionalPresetStoreTests {
                                             createdAt: Date(timeIntervalSince1970: 0))
         #expect(fractional.regimenLabel == "40.05 Gy / 15 Fr")
     }
+
+    private func tempStore2() -> InstitutionalPresetStore {
+        InstitutionalPresetStore(fileURL: tempURL())
+    }
+
+    @Test("書き出しと読み込みの往復で内容が一致する")
+    func exportImportRoundTrip() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let model = PresetStoreModel(store: store)
+        let p = sample(name: "自施設 A")
+        model.add(p)
+        model.setHidden(true, key: "palliative_bone_single")
+
+        let exported = model.exportData()
+        #expect(exported != nil)
+
+        // 別の空の store に読み込む
+        let store2 = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store2.fileURL) }
+        let model2 = PresetStoreModel(store: store2)
+        let result = model2.importData(exported!)
+        #expect(result == .success(added: 1, updated: 0))
+        #expect(model2.presets.map(\.name) == ["自施設 A"])
+        #expect(model2.hiddenBuiltInKeys.contains("palliative_bone_single"))
+    }
+
+    @Test("読み込みは既存を消さず、id 一致は上書きする")
+    func importMergesWithoutDeleting() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let model = PresetStoreModel(store: store)
+        let keep = sample(name: "残るもの")
+        let target = sample(name: "上書き前")
+        model.add(keep)
+        model.add(target)
+
+        var updated = target
+        updated.name = "上書き後"
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: 1, presets: [updated], hiddenBuiltInKeys: []))
+
+        let result = model.importData(payload)
+        #expect(result == .success(added: 0, updated: 1))
+        #expect(model.presets.count == 2, "既存が消えてはいけない")
+        #expect(model.presets.contains { $0.name == "残るもの" })
+        #expect(model.presets.contains { $0.name == "上書き後" })
+    }
+
+    @Test("読み込みは壊れた保存ファイルからの復旧手段になる")
+    func importRecoversFromCorruptedStore() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        // 外側は正しいが本文が壊れているファイル
+        try Data(#"{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}"#.utf8)
+            .write(to: store.fileURL)
+
+        let model = PresetStoreModel(store: store)
+        #expect(model.loadFailure != nil, "読めなかったことを保持していなければならない")
+
+        // 書き出しておいたファイルの内容
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: 1, presets: [sample(name: "復旧したもの")],
+            hiddenBuiltInKeys: ["srt_acoustic_neuroma"]))
+
+        #expect(model.importData(payload) == .replaced(count: 1))
+        #expect(model.loadFailure == nil, "復旧したら保存を再開できなければならない")
+        #expect(model.presets.map(\.name) == ["復旧したもの"])
+
+        // 実際に保存されていること（別インスタンスで読み直す）
+        let reloaded = PresetStoreModel(store: InstitutionalPresetStore(fileURL: store.fileURL))
+        #expect(reloaded.loadFailure == nil)
+        #expect(reloaded.presets.map(\.name) == ["復旧したもの"])
+        #expect(reloaded.hiddenBuiltInKeys.contains("srt_acoustic_neuroma"))
+    }
+
+    @Test("未知の schemaVersion は読み込まない")
+    func importRejectsUnknownVersion() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let model = PresetStoreModel(store: store)
+        model.add(sample(name: "既存"))
+        let payload = Data(#"{"schemaVersion":99,"presets":[],"hiddenBuiltInKeys":[]}"#.utf8)
+        #expect(model.importData(payload) == .unsupportedVersion(99))
+        #expect(model.presets.count == 1, "失敗しても既存を壊さない")
+    }
+
+    @Test("壊れた JSON は読み込まない")
+    func importRejectsCorrupted() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let model = PresetStoreModel(store: store)
+        model.add(sample(name: "既存"))
+        #expect(model.importData(Data("壊れている".utf8)) == .invalidFormat)
+        #expect(model.presets.count == 1)
+    }
 }

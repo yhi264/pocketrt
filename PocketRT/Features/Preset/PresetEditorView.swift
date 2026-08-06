@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// 自施設プリセットの管理と、内蔵プリセットの表示切り替え。
 struct PresetEditorView: View {
@@ -7,6 +8,8 @@ struct PresetEditorView: View {
     @State private var editing: InstitutionalPreset?
     @State private var showAdd = false
     @State private var pendingDeletion: InstitutionalPreset?
+    @State private var showImporter = false
+    @State private var importMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -99,9 +102,54 @@ struct PresetEditorView: View {
             .navigationTitle("プリセットの管理")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        // 読み込みに失敗している間は書き出さない。空の内容を書き出しても
+                        // 意味がなく、それを後で読み込むと本当に空になる。
+                        if model.loadFailure == nil, let data = model.exportData() {
+                            ShareLink(item: data, preview: SharePreview("PocketRT のプリセット")) {
+                                Label("書き出す", systemImage: "square.and.arrow.up")
+                            }
+                        }
+                        Button {
+                            showImporter = true
+                        } label: {
+                            Label("読み込む", systemImage: "square.and.arrow.down")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("閉じる") { dismiss() }
                 }
+            }
+            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+                guard case .success(let url) = result else { return }
+                guard url.startAccessingSecurityScopedResource() else { return }
+                defer { url.stopAccessingSecurityScopedResource() }
+                guard let data = try? Data(contentsOf: url) else {
+                    importMessage = String(localized: "ファイルを読めませんでした")
+                    return
+                }
+                switch model.importData(data) {
+                case .success(let added, let updated):
+                    importMessage = String(localized: "\(added) 件を追加、\(updated) 件を更新しました")
+                case .replaced(let count):
+                    importMessage = String(localized: "保存データを読めなかったため、読み込んだ \(count) 件で置き換えました")
+                case .unsupportedVersion:
+                    importMessage = String(localized: "このアプリが対応していない形式です")
+                case .invalidFormat:
+                    importMessage = String(localized: "ファイルの形式が正しくありません")
+                }
+            }
+            .alert("読み込み", isPresented: Binding(
+                get: { importMessage != nil },
+                set: { if !$0 { importMessage = nil } }
+            )) {
+                Button("OK") { importMessage = nil }
+            } message: {
+                Text(importMessage ?? "")
             }
             .sheet(isPresented: $showAdd) {
                 PresetFormView(existing: nil) { draft in
