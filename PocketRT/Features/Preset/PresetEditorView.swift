@@ -126,10 +126,10 @@ struct PresetEditorView: View {
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                 switch result {
-                case .failure(let error):
-                    // 利用者がキャンセルした場合は何も出さない。それ以外の失敗は伝える。
-                    if (error as? CocoaError)?.code == .userCancelled { return }
-                    importMessage = String(localized: "ファイルを選べませんでした")
+                case .failure:
+                    // キャンセル時はこのクロージャが呼ばれないため、
+                    // ここに来た .failure は本物の失敗（iCloud 未ダウンロード等）である。
+                    importMessage = String(localized: "ファイルを読み込めませんでした")
                 case .success(let url):
                     guard url.startAccessingSecurityScopedResource() else {
                         importMessage = String(localized: "ファイルにアクセスできませんでした")
