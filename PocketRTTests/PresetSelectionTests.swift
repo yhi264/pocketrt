@@ -56,4 +56,43 @@ struct PresetSelectionTests {
         vm.totalDoseText = "61"
         #expect(vm.activeInstitutionalName == nil)
     }
+
+    @Test("α/β だけを変えても帰属は残る（同じ処方を別の組織の α/β で見る正当な使い方のため）")
+    func attributionSurvivesAlphaBetaEdit() {
+        let vm = SimpleCalcViewModel()
+        vm.apply(.institutional(institutional(alphaBeta: 1.5)))
+        #expect(vm.activeInstitutionalName == "自施設 前立腺")
+
+        // 晩期反応組織の α/β で同じ処方を見る
+        vm.alphaBetaText = "3"
+        #expect(vm.activeInstitutionalName == "自施設 前立腺",
+                "α/β の変更で帰属を消してはいけない。仕様である")
+    }
+
+    @Test("内蔵プリセットも α/β だけの変更では出典が残る")
+    func builtInCitationSurvivesAlphaBetaEdit() {
+        let vm = SimpleCalcViewModel()
+        let p = FractionationPresets.all.first { $0.id == "hypo_prostate_moderate" }!
+        vm.apply(.builtIn(p))
+        #expect(!vm.activeCitations.isEmpty)
+
+        vm.alphaBetaText = "3"
+        #expect(!vm.activeCitations.isEmpty, "α/β の変更で出典を消してはいけない。仕様である")
+    }
+
+    @Test("総線量を変えると帰属が消える(誤帰属を防ぐ判定は生きている)")
+    func attributionClearsOnDoseEdit() {
+        let vm = SimpleCalcViewModel()
+        vm.apply(.institutional(institutional(alphaBeta: 1.5)))
+        vm.totalDoseText = "61"
+        #expect(vm.activeInstitutionalName == nil)
+    }
+
+    @Test("分割数を変えると帰属が消える")
+    func attributionClearsOnFractionsEdit() {
+        let vm = SimpleCalcViewModel()
+        vm.apply(.institutional(institutional(alphaBeta: 1.5)))
+        vm.fractionsText = "21"
+        #expect(vm.activeInstitutionalName == nil)
+    }
 }
