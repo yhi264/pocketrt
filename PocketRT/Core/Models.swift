@@ -85,7 +85,9 @@ enum PresetCategory: String, CaseIterable, Identifiable, Sendable {
 
 /// 線量分割プリセット
 struct FractionationPreset: Identifiable {
-    let id: UUID
+    /// 言語非依存の安定キー。非表示設定の保存に使うため、
+    /// UUID のように起動ごとに変わる値であってはならない。
+    let id: String
     let category: PresetCategory
     let site: LocalizedStringResource           // "頭頸部根治"
     let totalDose: Double
@@ -95,7 +97,7 @@ struct FractionationPreset: Identifiable {
     let note: LocalizedStringResource?
 
     init(
-        id: UUID = UUID(),
+        id: String,
         category: PresetCategory,
         site: LocalizedStringResource,
         totalDose: Double,
