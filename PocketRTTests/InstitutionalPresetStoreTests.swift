@@ -39,14 +39,34 @@ struct InstitutionalPresetStoreTests {
         #expect(loaded.hiddenBuiltInKeys.isEmpty)
     }
 
-    @Test("壊れた JSON を読んでも落ちず、空の内容を返す")
-    func loadCorruptedFile() throws {
+    @Test("ファイルがあるが解釈できない場合はエラーを返す（空を返して上書きさせない）")
+    func throwsOnCorruptedContent() throws {
         let url = tempURL()
         defer { try? FileManager.default.removeItem(at: url) }
         try Data("{ これは JSON ではない".utf8).write(to: url)
-        let store = InstitutionalPresetStore(fileURL: url)
-        let loaded = try store.load()
-        #expect(loaded.presets.isEmpty)
+        #expect(throws: InstitutionalPresetStoreError.corruptedContent) {
+            try InstitutionalPresetStore(fileURL: url).load()
+        }
+    }
+
+    @Test("schemaVersion は正しいが本文が壊れている場合もエラーを返す")
+    func throwsOnValidEnvelopeWithBrokenBody() throws {
+        let url = tempURL()
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}"#.utf8).write(to: url)
+        #expect(throws: InstitutionalPresetStoreError.corruptedContent) {
+            try InstitutionalPresetStore(fileURL: url).load()
+        }
+    }
+
+    @Test("schemaVersion キーがない場合もエラーを返す")
+    func throwsOnMissingSchemaVersion() throws {
+        let url = tempURL()
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"presets":[],"hiddenBuiltInKeys":[]}"#.utf8).write(to: url)
+        #expect(throws: InstitutionalPresetStoreError.corruptedContent) {
+            try InstitutionalPresetStore(fileURL: url).load()
+        }
     }
 
     @Test("未知の schemaVersion は読み込まずエラーを返す")
