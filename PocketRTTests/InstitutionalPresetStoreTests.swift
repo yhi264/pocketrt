@@ -194,4 +194,27 @@ struct InstitutionalPresetStoreTests {
         #expect(model.importData(Data("壊れている".utf8)) == .invalidFormat)
         #expect(model.presets.count == 1)
     }
+
+    @Test("詰み状態で不正なファイルを読み込んでも、置き換えも解除もされない")
+    func importOfInvalidFileDoesNotRecoverOrDestroy() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let broken = #"{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}"#
+        try Data(broken.utf8).write(to: store.fileURL)
+
+        let model = PresetStoreModel(store: store)
+        #expect(model.loadFailure != nil)
+
+        // 未知のバージョン
+        #expect(model.importData(Data(#"{"schemaVersion":99,"presets":[],"hiddenBuiltInKeys":[]}"#.utf8))
+                == .unsupportedVersion(99))
+        #expect(model.loadFailure != nil, "不正な読み込みで詰みを解除してはいけない")
+
+        // 壊れた JSON
+        #expect(model.importData(Data("壊れている".utf8)) == .invalidFormat)
+        #expect(model.loadFailure != nil, "不正な読み込みで詰みを解除してはいけない")
+
+        // 元のファイルが上書きされていないこと
+        #expect(try String(contentsOf: store.fileURL, encoding: .utf8) == broken)
+    }
 }

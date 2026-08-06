@@ -125,22 +125,31 @@ struct PresetEditorView: View {
                 }
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
-                guard case .success(let url) = result else { return }
-                guard url.startAccessingSecurityScopedResource() else { return }
-                defer { url.stopAccessingSecurityScopedResource() }
-                guard let data = try? Data(contentsOf: url) else {
-                    importMessage = String(localized: "ファイルを読めませんでした")
-                    return
-                }
-                switch model.importData(data) {
-                case .success(let added, let updated):
-                    importMessage = String(localized: "\(added) 件を追加、\(updated) 件を更新しました")
-                case .replaced(let count):
-                    importMessage = String(localized: "保存データを読めなかったため、読み込んだ \(count) 件で置き換えました")
-                case .unsupportedVersion:
-                    importMessage = String(localized: "このアプリが対応していない形式です")
-                case .invalidFormat:
-                    importMessage = String(localized: "ファイルの形式が正しくありません")
+                switch result {
+                case .failure(let error):
+                    // 利用者がキャンセルした場合は何も出さない。それ以外の失敗は伝える。
+                    if (error as? CocoaError)?.code == .userCancelled { return }
+                    importMessage = String(localized: "ファイルを選べませんでした")
+                case .success(let url):
+                    guard url.startAccessingSecurityScopedResource() else {
+                        importMessage = String(localized: "ファイルにアクセスできませんでした")
+                        return
+                    }
+                    defer { url.stopAccessingSecurityScopedResource() }
+                    guard let data = try? Data(contentsOf: url) else {
+                        importMessage = String(localized: "ファイルを読めませんでした")
+                        return
+                    }
+                    switch model.importData(data) {
+                    case .success(let added, let updated):
+                        importMessage = String(localized: "\(added) 件を追加、\(updated) 件を更新しました")
+                    case .replaced(let count):
+                        importMessage = String(localized: "保存データを読めなかったため、読み込んだ \(count) 件で置き換えました")
+                    case .unsupportedVersion:
+                        importMessage = String(localized: "このアプリが対応していない形式です")
+                    case .invalidFormat:
+                        importMessage = String(localized: "ファイルの形式が正しくありません")
+                    }
                 }
             }
             .alert("読み込み", isPresented: Binding(
