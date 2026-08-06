@@ -706,10 +706,10 @@ struct InstitutionalPresetStore {
 
     /// 読み込む。
     ///
-    /// ファイルがない場合と、内容が壊れている場合は空を返す。既存の登録を
-    /// 失うより、読めなかったことを空として扱うほうが害が小さい。
-    /// ただし schemaVersion が未知の場合はエラーを投げる。将来の形式を
-    /// 空と誤認して上書き保存すると、その端末の登録が消えるため。
+    /// **ファイルがない場合だけ空を返す。** これは初回起動の正常な経路である。
+    /// ファイルが存在して読めない場合は必ずエラーを投げる。空を返すと、
+    /// 呼び出し側がそれを「未登録」と解釈して上書き保存し、利用者の登録が消える。
+    /// 「未登録」と「壊れて消えた」は呼び出し側が区別できなければならない。
     func load() throws -> InstitutionalPresetData {
         guard let raw = try? Data(contentsOf: fileURL) else { return .empty }
 
@@ -1175,6 +1175,25 @@ struct PresetStoreModelTests {
         #expect(model.visibleBuiltIns(category: .srt).contains { $0.id == "srt_acoustic_neuroma" })
     }
 
+    @Test("読み込みに失敗した場合は保存せず、既存のファイルを壊さない")
+    func doesNotOverwriteWhenLoadFailed() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-broken-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        // 外側は正しいが本文が壊れているファイル。部分書き込みや手動編集で起こる。
+        let broken = #"{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}"#
+        try Data(broken.utf8).write(to: url)
+
+        let model = PresetStoreModel(store: InstitutionalPresetStore(fileURL: url))
+        #expect(model.loadFailure != nil, "読めなかったことを利用者に伝えられなければならない")
+
+        // この状態で編集しても、元のファイルを上書きしない
+        model.add(InstitutionalPreset(id: "x", name: "追加", totalDose: 60, fractions: 20,
+                                      alphaBeta: nil, note: nil, createdAt: Date(timeIntervalSince1970: 0)))
+        let after = try String(contentsOf: url, encoding: .utf8)
+        #expect(after == broken, "読めなかっただけの登録を上書きで消してはいけない")
+    }
+
     @Test("非表示にしていない内蔵プリセットは全件見える")
     func nothingHiddenByDefault() throws {
         let store = tempStore()
@@ -1218,11 +1237,20 @@ final class PresetStoreModel {
 
     @ObservationIgnored private let store: InstitutionalPresetStore
 
+    /// 読み込みに失敗したか。失敗している間は保存しない。
+    /// 空のまま上書きすると、読めなかっただけの登録が本当に消えるため。
+    private(set) var loadFailure: String?
+
     init(store: InstitutionalPresetStore) {
         self.store = store
-        if let data = try? store.load() {
+        do {
+            let data = try store.load()
             presets = data.presets
             hiddenBuiltInKeys = Set(data.hiddenBuiltInKeys)
+        } catch InstitutionalPresetStoreError.unsupportedSchemaVersion(let v) {
+            loadFailure = String(localized: "保存データが新しい形式です（version \(v)）。アプリを更新してください。誤って上書きしないよう、変更は保存されません。")
+        } catch {
+            loadFailure = String(localized: "保存データを読めませんでした。誤って上書きしないよう、変更は保存されません。")
         }
     }
 
@@ -1253,6 +1281,9 @@ final class PresetStoreModel {
     }
 
     private func persist() {
+        // 読み込みに失敗している間は保存しない。空の状態で上書きすると、
+        // 読めなかっただけで残っていた登録が本当に消える。
+        guard loadFailure == nil else { return }
         let data = InstitutionalPresetData(
             schemaVersion: InstitutionalPresetStore.currentSchemaVersion,
             presets: presets,
