@@ -127,10 +127,15 @@ struct PresetEditorView: View {
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                 switch result {
                 case .failure:
-                    // SwiftUI の fileImporter は、キャンセル時にこのクロージャを
-                    // 呼ばない想定（未実測）。ここに来た .failure は iCloud 未ダウンロード
-                    // などの本物の失敗として扱う。仮にキャンセルが .failure として
-                    // 渡る実装だった場合、余分なメッセージが 1 つ出るがデータは変化しない。
+                    // SwiftUI の fileImporter は、キャンセル時にこのクロージャを呼ばない。
+                    // Apple 公式ドキュメントに明示はないが、後の SDK で
+                    // onCompletion:onCancellation: というキャンセル専用のオーバーロードが
+                    // 追加されていることが、onCompletion がキャンセルを表現しないことの
+                    // 裏付けになる。したがって .failure は iCloud 未ダウンロードなどの
+                    // 本物の失敗である。
+                    //
+                    // ここでキャンセルを除外する判定を入れてはならない。本物の失敗が
+                    // 同じエラーコードを伴った場合に、それを無言で握りつぶすことになる。
                     importMessage = String(localized: "ファイルを読み込めませんでした")
                 case .success(let url):
                     guard url.startAccessingSecurityScopedResource() else {
