@@ -2220,7 +2220,23 @@ struct CitationListView: View {
 
     var body: some View {
         List {
-            if !model.presets.isEmpty {
+            // 読み込みに失敗しているときは、自施設プリセットが 0 件なのか
+            // 読めていないだけなのかを区別できるようにする。この画面は
+            // アプリが何を根拠にしているかを確かめる場所なので、
+            // 「登録がない」と「読めていない」を同じ見た目にしてはならない。
+            if let err = model.loadFailure {
+                Section {
+                    Label {
+                        Text(err)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                    .font(.caption)
+                } header: {
+                    Text("自施設のプロトコル")
+                }
+            } else if !model.presets.isEmpty {
                 Section {
                     ForEach(model.presets) { p in
                         VStack(alignment: .leading, spacing: 4) {
@@ -2319,6 +2335,32 @@ git commit -m "feat: 出典一覧に自施設のプロトコル節を足した
 - [ ] 出典一覧の「自施設のプロトコル」節に「出典なし。利用者が登録」がオレンジで出る
 - [ ] 書き出したファイルを読み込むと、既存が消えずに合流する
 - [ ] アプリを終了して再起動しても、登録と非表示設定が残る
+- [ ] **削除しようとすると確認が出る。** 対象の名前と線量分割が表示される
+- [ ] **確認をキャンセルすると削除されない**
+
+### 保存データが壊れたときの振る舞い
+
+自動テストで論理は固定しているが、画面に何が出るかは目で見ないと分からない。
+
+保存ファイルを壊してから起動する。パスはシミュレータなら次で得られる。
+
+```bash
+CONT=$(xcrun simctl get_app_container booted jp.yoshiki.PocketRT data)
+echo '{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}' \
+  > "$CONT/Library/Application Support/institutional-presets.json"
+```
+
+- [ ] 編集画面の**先頭**に「保存データを読めませんでした」の警告が出る
+- [ ] 追加・編集・削除・内蔵プリセットのトグルが**すべて無効**になっている
+- [ ] 出典一覧の「自施設のプロトコル」節にも警告が出る（登録が 0 件なのか読めていないのかが区別できる）
+- [ ] **書き出しの項目が出ない**（空の内容を書き出させない）
+- [ ] 書き出しておいたファイルを読み込むと「読んだ N 件で置き換えました」と出て、警告が消える
+- [ ] 置き換えの後、アプリを再起動しても内容が残っている
+
+  > 【退行監視】読み込みに失敗すると `persist()` が保存を止める。これは登録を守るための仕組みだが、
+  > 利用者に伝えないと「登録も編集も無言で効かない」状態になる。2026-08-06 の計画は
+  > `lastSaveError`（保存の失敗）しか表示せず `loadFailure`（読み込みの失敗）を拾っていなかった。
+  > また読み込みは、壊れた保存ファイルを置き換える唯一の復旧手段でもある。禁止すると行き止まりになる。
 
   > 【退行監視】内蔵プリセットの `id` は 2026-08-06 まで `UUID()` の既定値で、起動ごとに変わっていた。
   > 非表示設定は安定キーで保存しているため、`id` を UUID に戻すとこの項目が壊れる。
