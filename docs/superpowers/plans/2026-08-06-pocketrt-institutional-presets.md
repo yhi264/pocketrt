@@ -1969,6 +1969,33 @@ Double(\"inf\") と Double(\"1e309\") は +∞ を返し、範囲の比較を
         #expect(model.presets.contains { $0.name == "上書き後" })
     }
 
+    @Test("読み込みは壊れた保存ファイルからの復旧手段になる")
+    func importRecoversFromCorruptedStore() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        // 外側は正しいが本文が壊れているファイル
+        try Data(#"{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}"#.utf8)
+            .write(to: store.fileURL)
+
+        let model = PresetStoreModel(store: store)
+        #expect(model.loadFailure != nil, "読めなかったことを保持していなければならない")
+
+        // 書き出しておいたファイルの内容
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: 1, presets: [sample(name: "復旧したもの")],
+            hiddenBuiltInKeys: ["srt_acoustic_neuroma"]))
+
+        #expect(model.importData(payload) == .replaced(count: 1))
+        #expect(model.loadFailure == nil, "復旧したら保存を再開できなければならない")
+        #expect(model.presets.map(\.name) == ["復旧したもの"])
+
+        // 実際に保存されていること（別インスタンスで読み直す）
+        let reloaded = PresetStoreModel(store: InstitutionalPresetStore(fileURL: store.fileURL))
+        #expect(reloaded.loadFailure == nil)
+        #expect(reloaded.presets.map(\.name) == ["復旧したもの"])
+        #expect(reloaded.hiddenBuiltInKeys.contains("srt_acoustic_neuroma"))
+    }
+
     @Test("未知の schemaVersion は読み込まない")
     func importRejectsUnknownVersion() throws {
         let store = tempStore2()
@@ -2017,6 +2044,8 @@ Expected: `exportData` と `importData` が存在せずコンパイルエラー
 ```swift
 enum ImportResult: Equatable, Sendable {
     case success(added: Int, updated: Int)
+    /// 壊れた保存ファイルを、読み込んだ内容で置き換えた
+    case replaced(count: Int)
     case unsupportedVersion(Int)
     case invalidFormat
 }
@@ -2042,6 +2071,18 @@ extension PresetStoreModel {
         }
         guard let decoded = try? JSONDecoder().decode(InstitutionalPresetData.self, from: raw) else {
             return .invalidFormat
+        }
+
+        // 保存ファイルが壊れて読めなかった場合、既存の内容は存在しないので
+        // 合流しようがない。読み込んだ内容で置き換え、保存を再開する。
+        // 書き出しておいたファイルからの読み込みが、行き止まりから抜ける
+        // 唯一の手段になる。
+        if loadFailure != nil {
+            presets = decoded.presets
+            hiddenBuiltInKeys = Set(decoded.hiddenBuiltInKeys)
+            loadFailure = nil
+            persist()
+            return .replaced(count: decoded.presets.count)
         }
 
         var added = 0, updated = 0
@@ -2077,7 +2118,9 @@ extension PresetStoreModel {
 ```swift
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
-                        if let data = model.exportData() {
+                        // 読み込みに失敗している間は書き出さない。空の内容を書き出しても
+                        // 意味がなく、それを後で読み込むと本当に空になる。
+                        if model.loadFailure == nil, let data = model.exportData() {
                             ShareLink(item: data, preview: SharePreview("PocketRT のプリセット")) {
                                 Label("書き出す", systemImage: "square.and.arrow.up")
                             }
@@ -2107,6 +2150,8 @@ extension PresetStoreModel {
                 switch model.importData(data) {
                 case .success(let added, let updated):
                     importMessage = String(localized: "\(added) 件を追加、\(updated) 件を更新しました")
+                case .replaced(let count):
+                    importMessage = String(localized: "保存データを読めなかったため、読み込んだ \(count) 件で置き換えました")
                 case .unsupportedVersion:
                     importMessage = String(localized: "このアプリが対応していない形式です")
                 case .invalidFormat:
