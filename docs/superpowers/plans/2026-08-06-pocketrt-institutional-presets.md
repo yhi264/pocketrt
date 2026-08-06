@@ -1519,6 +1519,23 @@ struct PresetValidatorTests {
         #expect(validate(ab: "30.1") == .failure(.alphaBetaOutOfRange))
     }
 
+    @Test("読み込みに失敗しているときは編集の導線を出さない")
+    func editingDisabledWhenLoadFailed() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-editor-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}"#.utf8).write(to: url)
+
+        let model = PresetStoreModel(store: InstitutionalPresetStore(fileURL: url))
+        #expect(model.loadFailure != nil, "読めなかったことを保持していなければならない")
+
+        // この状態で追加しても保存されない。UI 側で導線を出さないことの根拠になる
+        model.add(InstitutionalPreset(id: "x", name: "追加", totalDose: 60, fractions: 20,
+                                      alphaBeta: nil, note: nil, createdAt: Date(timeIntervalSince1970: 0)))
+        let after = try String(contentsOf: url, encoding: .utf8)
+        #expect(after.contains("not-an-array"), "元のファイルを上書きしてはいけない")
+    }
+
     @Test("メモが 100 文字を超えたら弾く")
     func rejectsLongNote() {
         #expect(validate(note: String(repeating: "あ", count: 101)) == .failure(.noteTooLong))
@@ -1796,6 +1813,21 @@ struct PresetEditorView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                // 読み込みに失敗している間は保存を止めている。利用者に伝えないと、
+                // 登録も編集も無言で効かなくなり、理由が分からない状態になる。
+                // 一覧の先頭に置いて、操作を始める前に目に入るようにする。
+                if let err = model.loadFailure {
+                    Section {
+                        Label {
+                            Text(err)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                        }
+                        .font(.caption)
+                    }
+                }
+
                 if let err = model.lastSaveError {
                     Section {
                         Text(err).foregroundStyle(.red).font(.caption)
@@ -1831,6 +1863,17 @@ struct PresetEditorView: View {
 ```
 
 内蔵プリセットの行は `Toggle` の中に線量分割を読み取り専用で表示する。**編集できないことが見て分かる状態**にするためである。
+
+**読み込みに失敗しているときは、追加と編集の導線を出さない。** 保存されない操作を利用者にさせるのは誤りである。`model.loadFailure != nil` のとき、「プリセットを追加」ボタンと自施設プリセットの行のタップを無効にする。内蔵プリセットの表示切り替えも同様に無効にする。
+
+```swift
+                    Button {
+                        showAdd = true
+                    } label: {
+                        Label("プリセットを追加", systemImage: "plus")
+                    }
+                    .disabled(model.loadFailure != nil)
+```
 
 - [ ] **Step 6: テストが通ることを確かめる**
 
