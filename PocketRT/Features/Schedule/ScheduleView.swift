@@ -114,6 +114,11 @@ struct ScheduleView: View {
                                     }
                                     .foregroundStyle(.secondary)
                                 }
+                                if let name = vm.activeInstitutionalName {
+                                    Text("自施設のプロトコル: \(name)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
+                                }
                             }
                         } else {
                             Text("入力を確認してください").font(.caption).foregroundStyle(.secondary)
@@ -195,8 +200,8 @@ struct ScheduleView: View {
             }
             .navigationTitle("スケジュール")
             .sheet(isPresented: $showPresetSheet) {
-                PresetSheet { preset in
-                    vm.apply(preset: preset)
+                PresetSheet { selection in
+                    vm.apply(selection)
                 }
             }
             .infoToolbarButton()

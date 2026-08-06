@@ -70,13 +70,15 @@ final class MultiCourseViewModel {
     func remove(_ course: CourseInput) {
         courses.removeAll { $0.id == course.id }
     }
-    func apply(preset: FractionationPreset, to course: CourseInput) {
-        course.totalDoseText = preset.totalDose == preset.totalDose.rounded()
-            ? "\(Int(preset.totalDose))"
-            : String(format: "%.2f", preset.totalDose)
-        course.fractionsText = "\(preset.fractions)"
-        course.alphaBetaText = preset.recommendedAlphaBeta == preset.recommendedAlphaBeta.rounded()
-            ? "\(Int(preset.recommendedAlphaBeta))"
-            : String(format: "%.1f", preset.recommendedAlphaBeta)
+    func apply(_ selection: PresetSelection, to course: CourseInput) {
+        course.totalDoseText = selection.totalDose == selection.totalDose.rounded()
+            ? "\(Int(selection.totalDose))"
+            : String(format: "%.2f", selection.totalDose)
+        course.fractionsText = "\(selection.fractions)"
+        if let ab = selection.alphaBeta {
+            course.alphaBetaText = ab == ab.rounded()
+                ? "\(Int(ab))"
+                : String(format: "%.1f", ab)
+        }
     }
 }

@@ -65,6 +65,11 @@ struct SimpleCalcView: View {
                                 }
                                 .foregroundStyle(.secondary)
                             }
+                            if let name = vm.activeInstitutionalName {
+                                Text("自施設のプロトコル: \(name)")
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
+                            }
                         }
                     }
 
@@ -83,8 +88,8 @@ struct SimpleCalcView: View {
             }
             .navigationTitle("単純計算")
             .sheet(isPresented: $showPresetSheet) {
-                PresetSheet { preset in
-                    vm.apply(preset: preset)
+                PresetSheet { selection in
+                    vm.apply(selection)
                 }
             }
             .infoToolbarButton()

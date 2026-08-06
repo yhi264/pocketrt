@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PresetSheet: View {
-    let onSelect: (FractionationPreset) -> Void
+    let onSelect: (PresetSelection) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -11,7 +11,7 @@ struct PresetSheet: View {
                     Section(cat.displayName) {
                         ForEach(FractionationPresets.byCategory(cat)) { p in
                             Button {
-                                onSelect(p)
+                                onSelect(.builtIn(p))
                                 dismiss()
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {

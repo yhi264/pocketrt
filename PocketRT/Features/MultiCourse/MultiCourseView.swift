@@ -58,8 +58,8 @@ struct MultiCourseView: View {
                 get: { presetTargetID.flatMap { id in vm.courses.first(where: { $0.id == id }) } },
                 set: { _ in presetTargetID = nil }
             )) { target in
-                PresetSheet { preset in
-                    vm.apply(preset: preset, to: target)
+                PresetSheet { selection in
+                    vm.apply(selection, to: target)
                 }
             }
             .infoToolbarButton()

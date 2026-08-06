@@ -43,28 +43,42 @@ final class SimpleCalcViewModel {
 
     /// 直近に適用したプリセット。入力が編集されても保持し、
     /// 出典を出すかどうかは `activeCitations` が値の一致で判定する。
-    @ObservationIgnored private var appliedPreset: FractionationPreset?
+    @ObservationIgnored private var appliedPreset: PresetSelection?
+
+    /// 現在の入力がプリセットと一致しているか。
+    /// 一致しない場合は、利用者が値を変えたのでプリセットに帰属しない。
+    private var matchesAppliedPreset: Bool {
+        guard let p = appliedPreset,
+              Double(totalDoseText) == p.totalDose,
+              Int(fractionsText) == p.fractions else { return false }
+        return true
+    }
 
     /// 現在の入力がプリセットと一致する場合のみ出典を返す。
     ///
     /// プリセット適用後にユーザーが数値を編集した場合、その結果はもはや
     /// プリセットの出典に帰属しない。誤った帰属を表示しないための判定。
     var activeCitations: [Citation] {
-        guard let p = appliedPreset,
-              let d = totalDose, let n = fractions,
-              abs(d - p.totalDose) < 0.001, n == p.fractions
-        else { return [] }
-        return p.citations
+        guard matchesAppliedPreset else { return [] }
+        return appliedPreset?.citations ?? []
     }
 
-    func apply(preset: FractionationPreset) {
-        totalDoseText = preset.totalDose == preset.totalDose.rounded()
-            ? "\(Int(preset.totalDose))"
-            : String(format: "%.2f", preset.totalDose)
-        fractionsText = "\(preset.fractions)"
-        alphaBetaText = preset.recommendedAlphaBeta == preset.recommendedAlphaBeta.rounded()
-            ? "\(Int(preset.recommendedAlphaBeta))"
-            : String(format: "%.1f", preset.recommendedAlphaBeta)
-        appliedPreset = preset
+    /// 自施設プリセット由来のときだけ名前を返す。出典ではないので別の欄に出す。
+    var activeInstitutionalName: String? {
+        guard matchesAppliedPreset else { return nil }
+        return appliedPreset?.institutionalName
+    }
+
+    func apply(_ selection: PresetSelection) {
+        totalDoseText = selection.totalDose == selection.totalDose.rounded()
+            ? "\(Int(selection.totalDose))"
+            : String(format: "%.2f", selection.totalDose)
+        fractionsText = "\(selection.fractions)"
+        if let ab = selection.alphaBeta {
+            alphaBetaText = ab == ab.rounded()
+                ? "\(Int(ab))"
+                : String(format: "%.1f", ab)
+        }
+        appliedPreset = selection
     }
 }
