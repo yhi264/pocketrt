@@ -46,10 +46,14 @@ final class SimpleCalcViewModel {
     @ObservationIgnored private var appliedPreset: PresetSelection?
 
     /// 現在の入力がプリセットと一致しているか。
-    /// 一致しない場合は、利用者が値を変えたのでプリセットに帰属しない。
+    ///
+    /// 表示文字列は `%.2f` で丸めて作るため、丸める前の値と完全一致で
+    /// 比較すると、小数第 3 位以降を持つプリセットが適用直後から
+    /// 自己不一致になる。丸め誤差（最大 0.005）を吸収できる許容差で比較する。
     private var matchesAppliedPreset: Bool {
         guard let p = appliedPreset,
-              Double(totalDoseText) == p.totalDose,
+              let d = Double(totalDoseText),
+              abs(d - p.totalDose) < 0.01,
               Int(fractionsText) == p.fractions else { return false }
         return true
     }

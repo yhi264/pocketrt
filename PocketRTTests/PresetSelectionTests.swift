@@ -95,4 +95,38 @@ struct PresetSelectionTests {
         vm.fractionsText = "21"
         #expect(vm.activeInstitutionalName == nil)
     }
+
+    @Test("小数第3位を持つ自施設プリセットでも、適用直後は帰属が表示される")
+    func attributionSurvivesRoundingOfDisplayString() {
+        let vm = SimpleCalcViewModel()
+        // %.2f で丸めると 60.57 になる値。丸め前の値と完全一致で比較すると
+        // 適用直後から自己不一致になり、帰属が一度も表示されない
+        let p = InstitutionalPreset(id: "r1", name: "端数あり", totalDose: 60.567,
+                                    fractions: 20, alphaBeta: nil, note: nil,
+                                    createdAt: Date(timeIntervalSince1970: 0))
+        vm.apply(.institutional(p))
+        #expect(vm.totalDoseText == "60.57")
+        #expect(vm.activeInstitutionalName == "端数あり",
+                "表示文字列の丸めで帰属が消えてはいけない")
+    }
+
+    @Test("許容差を超える編集では帰属が消える")
+    func attributionClearsBeyondTolerance() {
+        let vm = SimpleCalcViewModel()
+        vm.apply(.institutional(institutional(alphaBeta: 1.5)))   // totalDose 60.0
+        vm.totalDoseText = "60.05"     // 許容差 0.01 を超える
+        #expect(vm.activeInstitutionalName == nil)
+    }
+
+    @Test("ScheduleViewModel でも、小数第3位を持つ自施設プリセットで適用直後に帰属が表示される")
+    func scheduleViewModelSurvivesRoundingOfDisplayString() {
+        let vm = ScheduleViewModel()
+        let p = InstitutionalPreset(id: "r2", name: "端数あり", totalDose: 60.567,
+                                    fractions: 20, alphaBeta: nil, note: nil,
+                                    createdAt: Date(timeIntervalSince1970: 0))
+        vm.apply(.institutional(p))
+        #expect(vm.totalDoseText == "60.57")
+        #expect(vm.activeInstitutionalName == "端数あり",
+                "表示文字列の丸めで帰属が消えてはいけない")
+    }
 }
