@@ -1911,7 +1911,6 @@ Double(\"inf\") と Double(\"1e309\") は +∞ を返し、範囲の比較を
 ## Task 7: 書き出しと読み込み
 
 **Files:**
-- Modify: `app/PocketRT/Core/InstitutionalPresetStore.swift`
 - Modify: `app/PocketRT/Features/Preset/PresetStoreModel.swift`
 - Modify: `app/PocketRT/Features/Preset/PresetEditorView.swift`
 - Modify: `app/PocketRTTests/InstitutionalPresetStoreTests.swift`
