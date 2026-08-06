@@ -157,7 +157,7 @@ open /Users/yoshiki/SynologyDrive/Claude_code/clinical/projects/rtcalc-ios/app/P
 
 ---
 
-## 4.5 自施設プリセット
+### 4.5 自施設プリセット
 
 - [ ] プリセットシートの「編集」から管理画面を開ける
 - [ ] プリセットを追加すると、シートの先頭の「自施設のプロトコル」節に出る
@@ -231,7 +231,7 @@ echo '{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}' \
 
 ---
 
-## 5.5 ローカライズの取りこぼし検査（コマンドで済む）
+### 5.5 ローカライズの取りこぼし検査（コマンドで済む）
 
 画面を見る必要はないが、smoke のたびに走らせる。**同じ欠陥がこれまで3回再発している。**
 
