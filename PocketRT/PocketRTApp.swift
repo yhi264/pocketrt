@@ -3,6 +3,10 @@ import SwiftUI
 @main
 struct PocketRTApp: App {
     @AppStorage("hasAcceptedDisclaimer") private var hasAcceptedDisclaimer = false
+    @State private var presetStore = PresetStoreModel(
+        store: InstitutionalPresetStore(
+            fileURL: (try? InstitutionalPresetStore.defaultURL())
+                ?? FileManager.default.temporaryDirectory.appendingPathComponent("institutional-presets.json")))
 
     var body: some Scene {
         WindowGroup {
@@ -22,6 +26,7 @@ struct PocketRTApp: App {
                 PlanQualityView()
                     .tabItem { Label("品質", systemImage: "checkmark.seal") }
             }
+            .environment(presetStore)
             .fullScreenCover(isPresented: Binding(
                 get: { !hasAcceptedDisclaimer },
                 set: { hasAcceptedDisclaimer = !$0 }

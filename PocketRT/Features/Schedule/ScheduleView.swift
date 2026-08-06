@@ -3,6 +3,7 @@ import SwiftUI
 struct ScheduleView: View {
     @State private var vm = ScheduleViewModel()
     @State private var showPresetSheet = false
+    @Environment(PresetStoreModel.self) private var presetStore
     @State private var showOverrideOnPicker = false
     @State private var showOverrideOffPicker = false
     @State private var newOverrideOnDate: Date = Date()
@@ -200,9 +201,9 @@ struct ScheduleView: View {
             }
             .navigationTitle("スケジュール")
             .sheet(isPresented: $showPresetSheet) {
-                PresetSheet { selection in
+                PresetSheet(onSelect: { selection in
                     vm.apply(selection)
-                }
+                }, model: presetStore)
             }
             .infoToolbarButton()
         }

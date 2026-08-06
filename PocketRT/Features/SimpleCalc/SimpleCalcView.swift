@@ -4,6 +4,7 @@ struct SimpleCalcView: View {
     @State private var vm = SimpleCalcViewModel()
     @State private var showPresetSheet = false
     @State private var showFormula = false
+    @Environment(PresetStoreModel.self) private var presetStore
 
     var body: some View {
         NavigationStack {
@@ -88,9 +89,9 @@ struct SimpleCalcView: View {
             }
             .navigationTitle("単純計算")
             .sheet(isPresented: $showPresetSheet) {
-                PresetSheet { selection in
+                PresetSheet(onSelect: { selection in
                     vm.apply(selection)
-                }
+                }, model: presetStore)
             }
             .infoToolbarButton()
         }
