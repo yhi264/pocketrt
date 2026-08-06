@@ -6,6 +6,7 @@ struct PresetEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var editing: InstitutionalPreset?
     @State private var showAdd = false
+    @State private var pendingDeletion: InstitutionalPreset?
 
     var body: some View {
         NavigationStack {
@@ -46,7 +47,10 @@ struct PresetEditorView: View {
                         .disabled(model.loadFailure != nil)
                     }
                     .onDelete { offsets in
-                        for i in offsets { model.delete(id: model.presets[i].id) }
+                        // 確認を挟む。誤スワイプで消えると、手で入力した内容を
+                        // 思い出して入れ直すことになる。取り消す手段はない。
+                        guard let i = offsets.first else { return }
+                        pendingDeletion = model.presets[i]
                     }
                     Button {
                         showAdd = true
@@ -114,6 +118,23 @@ struct PresetEditorView: View {
                         fractions: draft.fractions, alphaBeta: draft.alphaBeta,
                         note: draft.note, createdAt: p.createdAt))
                 }
+            }
+            .confirmationDialog(
+                "このプリセットを削除しますか",
+                isPresented: Binding(
+                    get: { pendingDeletion != nil },
+                    set: { if !$0 { pendingDeletion = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: pendingDeletion
+            ) { p in
+                Button("削除", role: .destructive) {
+                    model.delete(id: p.id)
+                    pendingDeletion = nil
+                }
+                Button("キャンセル", role: .cancel) { pendingDeletion = nil }
+            } message: { p in
+                Text("\(p.name)（\(p.regimenLabel)）を削除します。取り消せません。")
             }
         }
     }

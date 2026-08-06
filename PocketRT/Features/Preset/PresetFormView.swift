@@ -16,6 +16,18 @@ struct PresetFormView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let error {
+                    Section {
+                        Label {
+                            Text(error.message)
+                        } icon: {
+                            Image(systemName: "exclamationmark.circle.fill")
+                                .foregroundStyle(.red)
+                        }
+                        .font(.callout)
+                    }
+                }
+
                 Section {
                     TextField("名前", text: $name)
                     HStack {
@@ -45,12 +57,6 @@ struct PresetFormView: View {
                     TextField("メモ（任意）", text: $note, axis: .vertical)
                 } footer: {
                     Text("同時併用化療の有無など、線量分割だけでは表せない条件を書けます。")
-                }
-
-                if let error {
-                    Section {
-                        Text(error.message).foregroundStyle(.red)
-                    }
                 }
             }
             .navigationTitle(existing == nil ? "プリセットを追加" : "プリセットを編集")

@@ -87,6 +87,21 @@ struct PresetValidatorTests {
         #expect(validate(note: String(repeating: "あ", count: 101)) == .failure(.noteTooLong))
     }
 
+    @Test("境界ちょうどの値は通る")
+    func acceptsBoundaryValues() throws {
+        // 総線量の下限と上限
+        #expect((try? validate(dose: "0.1").get()) != nil)
+        #expect((try? validate(dose: "200").get()) != nil)
+        // 分割数の下限と上限
+        #expect((try? validate(fx: "1").get()) != nil)
+        #expect((try? validate(fx: "99").get()) != nil)
+        // α/β の下限と上限
+        #expect(try validate(ab: "0.5").get().alphaBeta == 0.5)
+        #expect(try validate(ab: "30").get().alphaBeta == 30)
+        // メモの上限
+        #expect((try? validate(note: String(repeating: "あ", count: 100)).get()) != nil)
+    }
+
     @Test("前後の空白は落とす")
     func trimsWhitespace() throws {
         #expect(try validate(name: "  前立腺  ").get().name == "前立腺")
