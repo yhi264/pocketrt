@@ -1,27 +1,72 @@
 import SwiftUI
 
 struct CitationListView: View {
+    @Environment(PresetStoreModel.self) private var model
+
     var body: some View {
         List {
-            ForEach(PresetCategory.allCases) { cat in
-                Section(cat.displayName) {
-                    ForEach(FractionationPresets.byCategory(cat)) { p in
+            // 読み込みに失敗しているときは、自施設プリセットが 0 件なのか
+            // 読めていないだけなのかを区別できるようにする。この画面は
+            // アプリが何を根拠にしているかを確かめる場所なので、
+            // 「登録がない」と「読めていない」を同じ見た目にしてはならない。
+            if let err = model.loadFailure {
+                Section {
+                    Label {
+                        Text(err)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                    .font(.caption)
+                } header: {
+                    Text("自施設のプロトコル")
+                }
+            } else if !model.presets.isEmpty {
+                Section {
+                    ForEach(model.presets) { p in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text(p.site)
+                                Text(p.name)
                                 Spacer()
                                 Text(p.regimenLabel)
                                     .font(.callout.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
-                            // 1 つのレジメンが複数の試験に依拠することがある
-                            // （例: 食道癌 60/30 は JCOG0303 と JCOG0909）。
-                            // それぞれに書誌情報とリンクを出す。
-                            ForEach(p.citations) { c in
-                                CitationRow(citation: c)
-                            }
+                            Text("出典なし。利用者が登録")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
                         }
                         .padding(.vertical, 2)
+                    }
+                } header: {
+                    Text("自施設のプロトコル")
+                }
+            }
+
+            ForEach(PresetCategory.allCases) { cat in
+                let items = model.visibleBuiltIns(category: cat)
+                if !items.isEmpty {
+                    Section {
+                        ForEach(items) { p in
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(p.site)
+                                    Spacer()
+                                    Text(p.regimenLabel)
+                                        .font(.callout.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                                // 1 つのレジメンが複数の試験に依拠することがある
+                                // （例: 食道癌 60/30 は JCOG0303 と JCOG0909）。
+                                // それぞれに書誌情報とリンクを出す。
+                                ForEach(p.citations) { c in
+                                    CitationRow(citation: c)
+                                }
+                            }
+                            .padding(.vertical, 2)
+                        }
+                    } header: {
+                        Text(cat.displayName)
                     }
                 }
             }
