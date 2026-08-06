@@ -15,11 +15,11 @@ struct CitationDataTests {
         }
     }
 
-    @Test("citation は pmid / doi / unsourcedNote のいずれかを必ず持つ")
+    @Test("citation は pmid / doi / guidelineNote / unsourcedNote のいずれかを必ず持つ")
     func citationHasProvenance() {
         for c in Citations.all {
             let hasPrimary = (c.pmid != nil) || (c.doi != nil)
-            let hasNote = c.unsourcedNote != nil
+            let hasNote = (c.guidelineNote != nil) || (c.unsourcedNote != nil)
             #expect(hasPrimary || hasNote, "根拠なし: \(c.shortLabel)")
         }
     }

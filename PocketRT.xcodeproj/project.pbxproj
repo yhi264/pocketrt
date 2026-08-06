@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0DFBF293B8CDF129C26B6F53 /* CitationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACB0127A355E5665F027205 /* CitationListView.swift */; };
+		136254A1F58A70B57A64191E /* SourceKindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB28EE2C77D6E3E2062CCC8 /* SourceKindTests.swift */; };
 		13C6DB8786E268C15D9B32B6 /* SimpleCalcView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC21908CECF6DE3C2E614209 /* SimpleCalcView.swift */; };
 		14A45D33C664076FF3E7F358 /* InfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD4E3083E32A976512AE8BE /* InfoView.swift */; };
 		16DA6D931B8234546FAEA3FF /* OARConversionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08D110AAD4ACC719769A53B0 /* OARConversionViewModel.swift */; };
@@ -82,6 +83,7 @@
 		42ACC1F638CEB7A65BB2C1A9 /* OARConversionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OARConversionView.swift; sourceTree = "<group>"; };
 		436D704BEEB2AAFFD7698239 /* InfoToolbarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoToolbarButton.swift; sourceTree = "<group>"; };
 		4D8ACA0D35E94F19231228F1 /* MonthGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthGridTests.swift; sourceTree = "<group>"; };
+		4EB28EE2C77D6E3E2062CCC8 /* SourceKindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceKindTests.swift; sourceTree = "<group>"; };
 		53806DF770FCF45508F24D98 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		5D36866A7E76972E3F566ADB /* Citations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Citations.swift; sourceTree = "<group>"; };
 		6ACB0127A355E5665F027205 /* CitationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationListView.swift; sourceTree = "<group>"; };
@@ -260,6 +262,7 @@
 				839FF540E47FD2B241C70687 /* PresetKeyTests.swift */,
 				A409AA6DEFE32AF5155C5974 /* ScheduleCalculatorTests.swift */,
 				EE21F212D8B701631793A156 /* ScheduleViewModelTests.swift */,
+				4EB28EE2C77D6E3E2062CCC8 /* SourceKindTests.swift */,
 			);
 			path = PocketRTTests;
 			sourceTree = "<group>";
@@ -423,6 +426,7 @@
 				63AF0A39375AD30C3B805360 /* PresetKeyTests.swift in Sources */,
 				3E51B2E2A0C5F2A9FA670158 /* ScheduleCalculatorTests.swift in Sources */,
 				1DD0C530B2B0F5613BF5AC75 /* ScheduleViewModelTests.swift in Sources */,
+				136254A1F58A70B57A64191E /* SourceKindTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

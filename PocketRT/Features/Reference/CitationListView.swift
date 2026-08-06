@@ -38,9 +38,10 @@ struct CitationRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if citation.hasPrimarySource {
-                Text(citation.shortLabel)
-                    .font(.caption.bold())
+            Text(citation.shortLabel)
+                .font(.caption.bold())
+            switch citation.kind {
+            case .primary:
                 Text(citation.formattedReference)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -52,12 +53,19 @@ struct CitationRow: View {
                         Link("開く", destination: url).font(.caption2)
                     }
                 }
-            } else {
-                Text(citation.shortLabel)
-                    .font(.caption.bold())
-                Text(citation.unsourcedNote ?? "")
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
+            case .guideline:
+                // ガイドラインは確かめられる出典なので、オレンジ（根拠不明の印）にしない
+                if let note = citation.guidelineNote {
+                    Text(note)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            case .unsourced:
+                if let note = citation.unsourcedNote {
+                    Text(note)
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
             }
         }
     }

@@ -77,41 +77,48 @@ enum Citations {
         journal: "Radiother Oncol", year: 2018,
         pmid: "29397209", doi: "10.1016/j.radonc.2018.01.003")
 
-    // MARK: - 書誌情報が未照合のもの（BL-3）
+    // MARK: - ガイドラインに明記されているもの（JASTRO 放射線治療計画ガイドライン 2020）
 
-    static let nccnHeadNeck = Citation(
-        id: "nccn_hn", shortLabel: "NCCN 頭頸部",
-        unsourcedNote: "NCCN Guidelines（頭頸部）に基づく代表的レジメン。版の特定は未了")
+    static let jastroHeadNeck = Citation(
+        id: "jastro_head_neck", shortLabel: "JASTRO 計画GL 2020 頭頸部",
+        guidelineNote: "放射線治療計画ガイドライン 2020 年版 頭頸部「70 Gy/35 回/7 週の通常分割照射が標準分割照射法である」")
 
     static let jastroProstate = Citation(
-        id: "jastro_prostate", shortLabel: "JASTRO 前立腺癌GL",
-        unsourcedNote: "JASTRO ガイドラインに基づく代表的レジメン。版の特定は未了")
+        id: "jastro_prostate", shortLabel: "JASTRO 計画GL 2020 泌尿器",
+        guidelineNote: "放射線治療計画ガイドライン 2020 年版 泌尿器「IMRT の場合には 74〜78 Gy が用いられることが多い」。分割数は同記載からは確認できない（1 回 2 Gy とすれば 39 回）")
 
-    static let breastConventional = Citation(
-        id: "breast_conventional", shortLabel: "従来標準",
-        unsourcedNote: "乳房温存術後の従来標準分割。特定の一次文献に基づかない")
+    static let jastroBreast = Citation(
+        id: "jastro_breast", shortLabel: "JASTRO 計画GL 2020 胸部",
+        guidelineNote: "放射線治療計画ガイドライン 2020 年版 胸部「通常分割照射（50 Gy/25 回/35 日）」")
+
+    static let jastroWholeBrain = Citation(
+        id: "jastro_whole_brain", shortLabel: "JASTRO 計画GL 2020 緩和",
+        guidelineNote: "放射線治療計画ガイドライン 2020 年版 緩和「全脳照射では、30 Gy/10 回/2 週が標準的である」")
+
+    static let jastroAcoustic = Citation(
+        id: "jastro_acoustic", shortLabel: "JASTRO 計画GL 2020 中枢神経",
+        guidelineNote: "放射線治療計画ガイドライン 2020 年版 中枢神経「SRS：辺縁線量 12〜13 Gy で行われることが多く」")
+
+    // MARK: - 一次文献が確定したもの（PubMed 照合済み・data-sources.md §B4.1）
 
     static let stupp = Citation(
         id: "stupp", shortLabel: "Stupp レジメン",
-        unsourcedNote: "Stupp レジメンに基づく。原著の書誌情報は未照合")
+        authors: "Stupp R, Mason WP, van den Bent MJ, et al.",
+        title: "Radiotherapy plus concomitant and adjuvant temozolomide for glioblastoma.",
+        journal: "N Engl J Med", year: 2005,
+        pmid: "15758009", doi: "10.1056/NEJMoa043330")
 
     static let bonePainTrial = Citation(
         id: "bone_pain_trial", shortLabel: "Bone Pain Trial",
-        unsourcedNote: "Bone Pain Trial Working Party に基づく。原著の書誌情報は未照合")
-
-    // MARK: - 慣用レジメン（BL-1・2026-08-03 決定）
-    //
-    // 単一の定義的試験を同定できなかった。推測で一次文献を付けない。
-    // JASTRO 放射線治療計画ガイドラインを典拠とする案をバックログ BL-1 で検討する。
-
-    static let conventionalRegimen = Citation(
-        id: "conventional_regimen", shortLabel: "慣用レジメン",
-        unsourcedNote: "広く用いられる慣用レジメン。特定の一次文献に基づかない")
+        authors: "Bone Pain Trial Working Party.",
+        title: "8 Gy single fraction radiotherapy for the treatment of metastatic skeletal pain: randomised comparison with a multifraction schedule over 12 months of patient follow-up.",
+        journal: "Radiother Oncol", year: 1999,
+        pmid: "10577696")
 
     static let all: [Citation] = [
         chhip, startB, fastForward, whelan, jcog0403, jrosg10_1, jcog0303, jcog0909, rtog9005, boneMetsMeta,
-        nccnHeadNeck, jastroProstate, breastConventional, stupp, bonePainTrial,
-        conventionalRegimen
+        jastroHeadNeck, jastroProstate, jastroBreast, jastroWholeBrain, jastroAcoustic,
+        stupp, bonePainTrial
     ]
 
     static func byID(_ id: String) -> Citation? {
