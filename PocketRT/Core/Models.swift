@@ -118,8 +118,7 @@ struct FractionationPreset: Identifiable {
 
     /// 表示用: "60 Gy / 30 Fr"
     var regimenLabel: String {
-        let doseStr = totalDose == totalDose.rounded() ? "\(Int(totalDose))" : String(format: "%.2f", totalDose)
-        return "\(doseStr) Gy / \(fractions) Fr"
+        DoseFormat.regimenLabel(totalDose: totalDose, fractions: fractions)
     }
 }
 

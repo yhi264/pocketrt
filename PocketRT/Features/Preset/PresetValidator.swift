@@ -42,32 +42,52 @@ enum PresetValidator {
                          alphaBeta: String, note: String)
         -> Result<InstitutionalPresetDraft, PresetValidationError> {
 
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty else { return .failure(.nameEmpty) }
-        guard trimmedName.count <= 40 else { return .failure(.nameTooLong) }
-
-        guard let dose = finite(totalDose), dose >= 0.1, dose <= 200 else {
-            return .failure(.totalDoseOutOfRange)
-        }
-
-        guard let fx = Int(fractions), fx >= 1, fx <= 99 else {
-            return .failure(.fractionsOutOfRange)
-        }
+        guard let dose = finite(totalDose) else { return .failure(.totalDoseOutOfRange) }
+        guard let fx = Int(fractions) else { return .failure(.fractionsOutOfRange) }
 
         let trimmedAB = alphaBeta.trimmingCharacters(in: .whitespacesAndNewlines)
         var ab: Double?
         if !trimmedAB.isEmpty {
-            guard let v = finite(trimmedAB), v >= 0.5, v <= 30 else {
-                return .failure(.alphaBetaOutOfRange)
-            }
+            guard let v = finite(trimmedAB) else { return .failure(.alphaBetaOutOfRange) }
             ab = v
         }
 
-        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        return validate(name: name, totalDose: dose, fractions: fx, alphaBeta: ab, note: note)
+    }
+
+    /// 数値をそのまま検証する。フォーム入力の文字列版はこれのラッパーである。
+    ///
+    /// 取り込み（インポート）した JSON はデコードの時点で数値になっている。
+    /// 数値を一度文字列に戻して文字列版に通すのは無駄であるだけでなく、
+    /// 書式化を経由する分、値が変わる余地を作ってしまう。ここに数値版を
+    /// 用意し、両方の入口が同じ範囲検証を共有するようにする。
+    static func validate(name: String, totalDose: Double, fractions: Int,
+                         alphaBeta: Double?, note: String?)
+        -> Result<InstitutionalPresetDraft, PresetValidationError> {
+
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else { return .failure(.nameEmpty) }
+        guard trimmedName.count <= 40 else { return .failure(.nameTooLong) }
+
+        guard totalDose.isFinite, totalDose >= 0.1, totalDose <= 200 else {
+            return .failure(.totalDoseOutOfRange)
+        }
+
+        guard fractions >= 1, fractions <= 99 else {
+            return .failure(.fractionsOutOfRange)
+        }
+
+        if let ab = alphaBeta {
+            guard ab.isFinite, ab >= 0.5, ab <= 30 else {
+                return .failure(.alphaBetaOutOfRange)
+            }
+        }
+
+        let trimmedNote = (note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmedNote.count <= 100 else { return .failure(.noteTooLong) }
 
         return .success(InstitutionalPresetDraft(
-            name: trimmedName, totalDose: dose, fractions: fx,
-            alphaBeta: ab, note: trimmedNote.isEmpty ? nil : trimmedNote))
+            name: trimmedName, totalDose: totalDose, fractions: fractions,
+            alphaBeta: alphaBeta, note: trimmedNote.isEmpty ? nil : trimmedNote))
     }
 }

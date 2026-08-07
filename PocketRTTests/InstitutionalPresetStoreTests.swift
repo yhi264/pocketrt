@@ -99,6 +99,31 @@ struct InstitutionalPresetStoreTests {
         #expect(fractional.regimenLabel == "40.05 Gy / 15 Fr")
     }
 
+    @Test("正常な値の書式は変わらない")
+    func regimenLabelFormatUnchangedForNormalValues() {
+        let whole = InstitutionalPreset(id: "x", name: "n", totalDose: 60.0,
+                                        fractions: 20, alphaBeta: nil, note: nil,
+                                        createdAt: Date(timeIntervalSince1970: 0))
+        #expect(whole.regimenLabel == "60 Gy / 20 Fr")
+        let fractional = InstitutionalPreset(id: "x", name: "n", totalDose: 52.5,
+                                             fractions: 20, alphaBeta: nil, note: nil,
+                                             createdAt: Date(timeIntervalSince1970: 0))
+        #expect(fractional.regimenLabel == "52.50 Gy / 20 Fr")
+    }
+
+    @Test("regimenLabel は範囲外の巨大な値でもクラッシュせず文字列を返す")
+    func regimenLabelDoesNotCrashOnOutOfRangeValues() {
+        let huge = InstitutionalPreset(id: "x", name: "n", totalDose: 1e100,
+                                       fractions: 20, alphaBeta: nil, note: nil,
+                                       createdAt: Date(timeIntervalSince1970: 0))
+        #expect(huge.regimenLabel == String(format: "%.2f", 1e100) + " Gy / 20 Fr")
+
+        let max = InstitutionalPreset(id: "x", name: "n", totalDose: .greatestFiniteMagnitude,
+                                      fractions: 20, alphaBeta: nil, note: nil,
+                                      createdAt: Date(timeIntervalSince1970: 0))
+        #expect(max.regimenLabel == String(format: "%.2f", Double.greatestFiniteMagnitude) + " Gy / 20 Fr")
+    }
+
     private func tempStore2() -> InstitutionalPresetStore {
         InstitutionalPresetStore(fileURL: tempURL())
     }
@@ -216,5 +241,84 @@ struct InstitutionalPresetStoreTests {
 
         // 元のファイルが上書きされていないこと
         #expect(try String(contentsOf: store.fileURL, encoding: .utf8) == broken)
+    }
+
+    @Test("範囲外の総線量（1e100）を持つファイルは 1 件も取り込まない")
+    func importRejectsOutOfRangeDose() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let model = PresetStoreModel(store: store)
+        model.add(sample(name: "既存"))
+
+        let malicious = InstitutionalPreset(id: "malicious", name: "壊れた値", totalDose: 1e100,
+                                            fractions: 20, alphaBeta: nil, note: nil,
+                                            createdAt: Date(timeIntervalSince1970: 0))
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: 1, presets: [malicious], hiddenBuiltInKeys: []))
+
+        guard case .invalidPresetValues(let names) = model.importData(payload) else {
+            Issue.record("不正値の case になっていない")
+            return
+        }
+        #expect(names == ["壊れた値"])
+        #expect(model.presets.map(\.name) == ["既存"], "1 件でも不正なら既存は変わらない")
+    }
+
+    @Test("範囲外の総線量（Double.greatestFiniteMagnitude）を持つファイルは取り込まない")
+    func importRejectsGreatestFiniteMagnitudeDose() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let model = PresetStoreModel(store: store)
+        model.add(sample(name: "既存"))
+
+        let malicious = InstitutionalPreset(id: "malicious", name: "壊れた値", totalDose: .greatestFiniteMagnitude,
+                                            fractions: 20, alphaBeta: nil, note: nil,
+                                            createdAt: Date(timeIntervalSince1970: 0))
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: 1, presets: [malicious], hiddenBuiltInKeys: []))
+
+        #expect(model.importData(payload) == .invalidPresetValues(names: ["壊れた値"]))
+        #expect(model.presets.map(\.name) == ["既存"])
+    }
+
+    @Test("複数件のうち 1 件でも不正なら、正常な分も含めて何も取り込まない")
+    func importRejectsWholeFileWhenOneEntryIsInvalid() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        let model = PresetStoreModel(store: store)
+        model.add(sample(name: "既存"))
+
+        let ok = sample(name: "正常な値")
+        let bad = InstitutionalPreset(id: "malicious", name: "壊れた値", totalDose: 1e100,
+                                      fractions: 20, alphaBeta: nil, note: nil,
+                                      createdAt: Date(timeIntervalSince1970: 0))
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: 1, presets: [ok, bad], hiddenBuiltInKeys: []))
+
+        #expect(model.importData(payload) == .invalidPresetValues(names: ["壊れた値"]))
+        #expect(model.presets.map(\.name) == ["既存"], "正常なプリセットも巻き込んで何も取り込まない")
+    }
+
+    @Test("詰み状態からの復旧経路でも範囲外の値は弾く")
+    func importRecoveryPathRejectsOutOfRangeDose() throws {
+        let store = tempStore2()
+        defer { try? FileManager.default.removeItem(at: store.fileURL) }
+        // 外側は正しいが本文が壊れているファイル
+        try Data(#"{"schemaVersion":1,"presets":"not-an-array","hiddenBuiltInKeys":[]}"#.utf8)
+            .write(to: store.fileURL)
+
+        let model = PresetStoreModel(store: store)
+        #expect(model.loadFailure != nil)
+
+        let malicious = InstitutionalPreset(id: "malicious", name: "壊れた値", totalDose: 1e100,
+                                            fractions: 20, alphaBeta: nil, note: nil,
+                                            createdAt: Date(timeIntervalSince1970: 0))
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: 1, presets: [malicious], hiddenBuiltInKeys: []))
+
+        #expect(model.importData(payload) == .invalidPresetValues(names: ["壊れた値"]),
+                "壊れた状態から不正な値を持つファイルで「復旧」できてはいけない")
+        #expect(model.loadFailure != nil, "不正な読み込みで詰みを解除してはいけない")
+        #expect(model.presets.isEmpty)
     }
 }

@@ -156,6 +156,8 @@ struct PresetEditorView: View {
                         importMessage = String(localized: "このアプリが対応していない形式です")
                     case .invalidFormat:
                         importMessage = String(localized: "ファイルの形式が正しくありません")
+                    case .invalidPresetValues(let names):
+                        importMessage = String(localized: "値が範囲外のプリセットがあるため、何も取り込みませんでした: \(names.joined(separator: "、"))")
                     }
                 }
             }

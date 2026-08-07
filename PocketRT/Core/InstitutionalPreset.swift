@@ -18,9 +18,12 @@ struct InstitutionalPreset: Identifiable, Codable, Sendable, Hashable {
     var createdAt: Date
 
     /// 表示用: "60 Gy / 20 Fr"。内蔵プリセットと同じ書式。
+    ///
+    /// 自施設プリセットは取り込み経路（読み込み）を持つため、`totalDose` が
+    /// 検証をすり抜けて範囲外の値（例: `1e100`）になりうる。`DoseFormat` は
+    /// そのような値でもクラッシュせずに文字列を返す。
     var regimenLabel: String {
-        let doseStr = totalDose == totalDose.rounded() ? "\(Int(totalDose))" : String(format: "%.2f", totalDose)
-        return "\(doseStr) Gy / \(fractions) Fr"
+        DoseFormat.regimenLabel(totalDose: totalDose, fractions: fractions)
     }
 }
 

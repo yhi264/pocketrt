@@ -156,9 +156,10 @@ final class ScheduleViewModel {
     }
 
     func apply(_ selection: PresetSelection) {
-        totalDoseText = selection.totalDose == selection.totalDose.rounded()
-            ? "\(Int(selection.totalDose))"
-            : String(format: "%.2f", selection.totalDose)
+        // 自施設プリセットは読み込み経路を持つため、範囲外の巨大な値
+        // （例: 1e100）が totalDose に入りうる。DoseFormat は Int() 変換の
+        // トラップを避け、その場合でも文字列を返す。
+        totalDoseText = DoseFormat.doseString(selection.totalDose)
         fractionsText = "\(selection.fractions)"
         appliedPreset = selection
     }

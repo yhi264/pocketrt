@@ -71,9 +71,10 @@ final class MultiCourseViewModel {
         courses.removeAll { $0.id == course.id }
     }
     func apply(_ selection: PresetSelection, to course: CourseInput) {
-        course.totalDoseText = selection.totalDose == selection.totalDose.rounded()
-            ? "\(Int(selection.totalDose))"
-            : String(format: "%.2f", selection.totalDose)
+        // 自施設プリセットは読み込み経路を持つため、範囲外の巨大な値
+        // （例: 1e100）が totalDose に入りうる。DoseFormat は Int() 変換の
+        // トラップを避け、その場合でも文字列を返す。
+        course.totalDoseText = DoseFormat.doseString(selection.totalDose)
         course.fractionsText = "\(selection.fractions)"
         if let ab = selection.alphaBeta {
             course.alphaBetaText = ab == ab.rounded()

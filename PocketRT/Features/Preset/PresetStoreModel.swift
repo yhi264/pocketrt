@@ -80,6 +80,11 @@ enum ImportResult: Equatable, Sendable {
     case replaced(count: Int)
     case unsupportedVersion(Int)
     case invalidFormat
+    /// デコードはできたが、範囲外の値を持つプリセットがあった。
+    /// 1 件でも不正なら取り込みを行わない（部分的に取り込むと、
+    /// 利用者が「何が入って何が入らなかったか」を確認できないため）。
+    /// 弾いた対象を特定できるよう名前を保持する。
+    case invalidPresetValues(names: [String])
 }
 
 extension PresetStoreModel {
@@ -105,20 +110,46 @@ extension PresetStoreModel {
             return .invalidFormat
         }
 
+        // Codable と schemaVersion しか検査していない時点では、範囲外の値
+        // （例: totalDose が 1e100）が素通りしうる。そのような値は
+        // regimenLabel の Int() 変換で実行時にトラップする。検証ロジックは
+        // PresetValidator に一本化してあるので、ここでも同じものを呼ぶ。
+        // 1 件でも不正なら、ファイル全体を取り込まない。部分的に取り込むと
+        // 利用者が「何が入って何が入らなかったか」を確認できず、臨床で使う
+        // 値としては「一部だけ入った」より「何も変えていない」方が安全。
+        var invalidNames: [String] = []
+        var validated: [InstitutionalPreset] = []
+        for p in decoded.presets {
+            switch PresetValidator.validate(name: p.name, totalDose: p.totalDose,
+                                            fractions: p.fractions, alphaBeta: p.alphaBeta,
+                                            note: p.note) {
+            case .success(let draft):
+                validated.append(InstitutionalPreset(
+                    id: p.id, name: draft.name, totalDose: draft.totalDose,
+                    fractions: draft.fractions, alphaBeta: draft.alphaBeta,
+                    note: draft.note, createdAt: p.createdAt))
+            case .failure:
+                invalidNames.append(p.name)
+            }
+        }
+        guard invalidNames.isEmpty else {
+            return .invalidPresetValues(names: invalidNames)
+        }
+
         // 保存ファイルが壊れて読めなかった場合、既存の内容は存在しないので
         // 合流しようがない。読み込んだ内容で置き換え、保存を再開する。
         // 書き出しておいたファイルからの読み込みが、行き止まりから抜ける
         // 唯一の手段になる。
         if loadFailure != nil {
-            presets = decoded.presets
+            presets = validated
             hiddenBuiltInKeys = Set(decoded.hiddenBuiltInKeys)
             loadFailure = nil
             persist()
-            return .replaced(count: decoded.presets.count)
+            return .replaced(count: validated.count)
         }
 
         var added = 0, updated = 0
-        for p in decoded.presets {
+        for p in validated {
             if let i = presets.firstIndex(where: { $0.id == p.id }) {
                 presets[i] = p
                 updated += 1

@@ -106,4 +106,59 @@ struct PresetValidatorTests {
     func trimsWhitespace() throws {
         #expect(try validate(name: "  前立腺  ").get().name == "前立腺")
     }
+
+    // MARK: - 数値版（取り込み時の検証に使う）
+
+    @Test("数値版: 正しい入力は通る")
+    func numericAcceptsValidInput() throws {
+        let d = try PresetValidator.validate(name: "前立腺癌根治", totalDose: 60, fractions: 20,
+                                             alphaBeta: 1.5, note: "IGRT 併用").get()
+        #expect(d.name == "前立腺癌根治")
+        #expect(d.totalDose == 60)
+        #expect(d.fractions == 20)
+        #expect(d.alphaBeta == 1.5)
+        #expect(d.note == "IGRT 併用")
+    }
+
+    @Test("数値版: 範囲外の巨大な総線量（1e100）を弾く")
+    func numericRejectsHugeDose() {
+        let result = PresetValidator.validate(name: "n", totalDose: 1e100, fractions: 20,
+                                               alphaBeta: nil, note: nil)
+        #expect(result == .failure(.totalDoseOutOfRange))
+    }
+
+    @Test("数値版: 範囲外の総線量（Double.greatestFiniteMagnitude）を弾く")
+    func numericRejectsGreatestFiniteMagnitudeDose() {
+        let result = PresetValidator.validate(name: "n", totalDose: .greatestFiniteMagnitude,
+                                               fractions: 20, alphaBeta: nil, note: nil)
+        #expect(result == .failure(.totalDoseOutOfRange))
+    }
+
+    @Test("数値版: 無限大の総線量を弾く")
+    func numericRejectsInfiniteDose() {
+        let result = PresetValidator.validate(name: "n", totalDose: .infinity, fractions: 20,
+                                               alphaBeta: nil, note: nil)
+        #expect(result == .failure(.totalDoseOutOfRange))
+    }
+
+    @Test("数値版: 範囲外の分割数を弾く")
+    func numericRejectsFractionsOutOfRange() {
+        #expect(PresetValidator.validate(name: "n", totalDose: 60, fractions: 0,
+                                         alphaBeta: nil, note: nil) == .failure(.fractionsOutOfRange))
+        #expect(PresetValidator.validate(name: "n", totalDose: 60, fractions: 100,
+                                         alphaBeta: nil, note: nil) == .failure(.fractionsOutOfRange))
+    }
+
+    @Test("数値版: 範囲外の α/β を弾く")
+    func numericRejectsAlphaBetaOutOfRange() {
+        #expect(PresetValidator.validate(name: "n", totalDose: 60, fractions: 20,
+                                         alphaBeta: 1e100, note: nil) == .failure(.alphaBetaOutOfRange))
+    }
+
+    @Test("数値版: α/β が nil なら範囲検証をしない")
+    func numericAllowsNilAlphaBeta() throws {
+        let d = try PresetValidator.validate(name: "n", totalDose: 60, fractions: 20,
+                                             alphaBeta: nil, note: nil).get()
+        #expect(d.alphaBeta == nil)
+    }
 }
