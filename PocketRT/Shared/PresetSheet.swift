@@ -9,6 +9,22 @@ struct PresetSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                // 読み込みに失敗している間は presets が空のままなので、このセクションを
+                // 単に消すと「まだ登録していない」のか「読めていない」のかが区別できない。
+                // 計算・合算・予定の 3 タブから開く、日常的にいちばん開く画面なので、
+                // 編集画面・出典一覧と同じ警告を先頭に出す。
+                if let err = model.loadFailure {
+                    Section {
+                        Label {
+                            Text(err)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                        }
+                        .font(.caption)
+                    }
+                }
+
                 if !model.presets.isEmpty {
                     Section {
                         ForEach(model.presets) { p in
