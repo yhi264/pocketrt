@@ -16,7 +16,20 @@ final class PresetStoreModel {
 
     /// 読み込みに失敗したか。失敗している間は保存しない。
     /// 空のまま上書きすると、読めなかっただけの登録が本当に消えるため。
+    ///
+    /// `store == nil`（保存先そのものが無い）ときもここに文言を立てるが、
+    /// 性質が違うことに注意する。`store` が存在するときの `loadFailure`
+    /// は「保存データを読めなかった」状態で、読み込み（インポート）で
+    /// 解除できる復旧経路がある。`store == nil` はそもそも保存先が無いので、
+    /// 読み込んでも何も保存できず、読み込みで解除してはならない。
+    /// この区別は `hasStore` で判定する（`loadFailure` の有無だけでは
+    /// 2 つの状態を見分けられない）。
     private(set) var loadFailure: String?
+
+    /// 保存先が用意できているか。`false` の間は、読み込みを含めて
+    /// いかなる変更操作もできない（できるように見せてもいけない）。
+    /// `loadFailure` と違い、この状態は読み込みで解除されない。
+    var hasStore: Bool { store != nil }
 
     /// `store` が `nil` になるのは、保存先そのものが決まらなかった場合
     /// （`InstitutionalPresetStore.default()` の失敗）。ここで一時ディレクトリ
@@ -105,6 +118,11 @@ enum ImportResult: Error, Equatable, Sendable {
     /// 利用者が「何が入って何が入らなかったか」を確認できないため）。
     /// 弾いた対象を特定できるよう名前を保持する。
     case invalidPresetValues(names: [String])
+    /// 保存先そのものが無い（`hasStore == false`）。読み込んでも保存
+    /// できないので、取り込みを行わない。`replaced` と混同してはならない。
+    /// `replaced` は「保存先はあるがデータを読めなかった」からの復旧で
+    /// あり、こちらは「保存先が無い」ので読み込みで解決しない。
+    case storeUnavailable
 }
 
 extension PresetStoreModel {
@@ -171,8 +189,13 @@ extension PresetStoreModel {
     /// 区別）をあわせて返す。`willReplace` は呼び出し時点の `loadFailure`
     /// で決まる（`applyImport` はこの後の状態変化に関わらず、渡された
     /// データをその区別に従って処理する）。
+    ///
+    /// 保存先が無い（`hasStore == false`）場合は検証すら行わず
+    /// `.storeUnavailable` を返す。呼び出し側（UI）は通常この状態で
+    /// 読み込みの導線自体を出さないが、ここでも防御しておく。
     func previewImport(_ raw: Data) -> Result<(data: InstitutionalPresetData, willReplace: Bool), ImportResult> {
-        decodeAndValidate(raw).map { ($0, loadFailure != nil) }
+        guard hasStore else { return .failure(.storeUnavailable) }
+        return decodeAndValidate(raw).map { ($0, loadFailure != nil) }
     }
 
     /// 検証済みの内容を実際に適用する。`previewImport` で確認を取った後に呼ぶ。
@@ -182,8 +205,16 @@ extension PresetStoreModel {
     /// 合流しようがない。読み込んだ内容で置き換え、保存を再開する。
     /// 書き出しておいたファイルからの読み込みが、行き止まりから抜ける
     /// 唯一の手段になる。
+    ///
+    /// 保存先が無い（`hasStore == false`）場合は、この「置き換え」扱いに
+    /// してはならない。`loadFailure` を `nil` にして `.replaced` を返すと、
+    /// 実際には何も保存されていないのに「復旧した」と表示することになる
+    /// （persist() は store が無ければ何もしないため、次回起動時には
+    /// 登録が失われている）。保存先が無い間は `loadFailure` を解除せず、
+    /// `.storeUnavailable` を返して何もしない。
     @discardableResult
     func applyImport(_ decoded: InstitutionalPresetData) -> ImportResult {
+        guard hasStore else { return .storeUnavailable }
         if loadFailure != nil {
             presets = decoded.presets
             hiddenBuiltInKeys = Set(decoded.hiddenBuiltInKeys)

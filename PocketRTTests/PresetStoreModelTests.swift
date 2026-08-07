@@ -112,6 +112,48 @@ struct PresetStoreModelTests {
         #expect(model.loadFailure != nil)
     }
 
+    @Test("store が nil のとき、読み込んでも「保存先が無い」状態は解除されない")
+    func importDoesNotClearNilStoreState() throws {
+        let model = PresetStoreModel(store: nil)
+        #expect(model.loadFailure != nil)
+        #expect(!model.hasStore)
+
+        let payload = try JSONEncoder().encode(InstitutionalPresetData(
+            schemaVersion: InstitutionalPresetStore.currentSchemaVersion,
+            presets: [InstitutionalPreset(id: "x", name: "復旧を試みる値", totalDose: 60,
+                                          fractions: 20, alphaBeta: nil, note: nil,
+                                          createdAt: Date(timeIntervalSince1970: 0))],
+            hiddenBuiltInKeys: []))
+
+        // 戻り値が「成功」や「置き換えた」を表さないこと。保存先が無いので
+        // 読み込んでも何も保存できず、それを「復旧した」と見せてはならない。
+        #expect(model.importData(payload) == .storeUnavailable)
+        if case .failure(.storeUnavailable) = model.previewImport(payload) {
+            // 期待どおり
+        } else {
+            Issue.record("previewImport は storeUnavailable を返さなければならない")
+        }
+
+        // 状態が変わっていないこと（loadFailure が解除されていない、presets が空のまま）
+        #expect(model.loadFailure != nil, "保存先が無い状態が読み込みで解除されてはいけない")
+        #expect(model.presets.isEmpty, "保存先が無いので取り込まれてはいけない")
+        #expect(!model.hasStore)
+    }
+
+    @Test("store が nil のとき、applyImport を直接呼んでも storeUnavailable を返し何もしない")
+    func applyImportDoesNothingWhenStoreIsNil() throws {
+        let model = PresetStoreModel(store: nil)
+        let decoded = InstitutionalPresetData(
+            schemaVersion: InstitutionalPresetStore.currentSchemaVersion,
+            presets: [InstitutionalPreset(id: "x", name: "復旧を試みる値", totalDose: 60,
+                                          fractions: 20, alphaBeta: nil, note: nil,
+                                          createdAt: Date(timeIntervalSince1970: 0))],
+            hiddenBuiltInKeys: [])
+        #expect(model.applyImport(decoded) == .storeUnavailable)
+        #expect(model.loadFailure != nil)
+        #expect(model.presets.isEmpty)
+    }
+
     @Test("非表示にしていない内蔵プリセットは全件見える")
     func nothingHiddenByDefault() throws {
         let store = tempStore()

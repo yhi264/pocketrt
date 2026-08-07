@@ -177,16 +177,29 @@ struct LQCoreConvertDoseTests {
         #expect(result.dosePerFraction == 1e-300)
     }
 
-    @Test("d_b が非常に大きい（範囲外）場合もクラッシュしない")
-    func extremelyLargeDoseFractionDoesNotCrash() {
-        // denom（d_b * (1 + d_b/alphaBeta)）が Double の範囲を超えて +Infinity に
-        // なり、n_b_real は 80200/Infinity = 0 になる。Int(exactly: 0) は
-        // 成功するので guard には入らず、直後の max(1, 0) で 1 に丸められる。
+    @Test("d_b が非常に大きく分母が +Infinity に発散しても、Int(exactly:) は 0 として成功し n=1 に丸まる")
+    func denominatorOverflowToInfinityYieldsSingleFraction() {
+        // これは extremelySmallDoseFractionDoesNotCrash とは別の経路を確かめる
+        // テストである。d_b が大きいと denom（d_b * (1 + d_b/alphaBeta)）自体が
+        // Double の表現範囲を超えて +Infinity になり、n_b_real = sourceBED / Infinity
+        // は「Int に収まらない大きな値」ではなく「厳密に 0.0」になる。
+        // Int(exactly: 0.0) は失敗せず 0 を返すので、guard let n_b_rounded には
+        // 入らず、直後の max(1, 0) で n=1 に丸められる。
+        //
+        // つまりこのテストは Int(exactly:) の失敗（トラップ回避）を検証しない
+        // ——素の Int() に戻しても、この入力では 0 が返るだけで落ちない。
+        // ここで確かめたいのは、denom が Infinity に発散する側の経路も
+        // （guard に入る側の経路と同様に）決定的な値を返し、クラッシュしたり
+        // NaN が紛れ込んだりしないこと。
         let result = LQCore.convertConstraint(
             sourceDose: 200.0, sourceFractions: 1, alphaBeta: 0.5,
             target: .dosePerFraction(1e300)
         )
         #expect(result.fractions == 1)
+        #expect(result.totalDose == 1e300)
+        #expect(result.dosePerFraction == 1e300)
+        #expect(result.bed == .infinity, "BED も同じ発散で +Infinity になる（NaN にはならない）")
+        #expect(result.eqd2 == .infinity)
     }
 }
 

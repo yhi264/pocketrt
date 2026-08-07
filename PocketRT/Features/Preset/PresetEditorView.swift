@@ -120,10 +120,16 @@ struct PresetEditorView: View {
                                 Label("書き出す", systemImage: "square.and.arrow.up")
                             }
                         }
-                        Button {
-                            showImporter = true
-                        } label: {
-                            Label("読み込む", systemImage: "square.and.arrow.down")
+                        // 保存先そのものが無いときは読み込みも出さない。読み込んでも
+                        // 保存できず、「復旧できるように見える」のに実際には次回起動時
+                        // 登録が失われる、という最悪の見た目になるため。書き出しボタンの
+                        // 既存の扱い（loadFailure != nil で非表示）に合わせた。
+                        if model.hasStore {
+                            Button {
+                                showImporter = true
+                            } label: {
+                                Label("読み込む", systemImage: "square.and.arrow.down")
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -247,6 +253,10 @@ struct PresetEditorView: View {
             importMessage = String(localized: "ファイルの形式が正しくありません")
         case .invalidPresetValues(let names):
             importMessage = String(localized: "値が範囲外のプリセットがあるため、何も取り込みませんでした: \(names.joined(separator: "、"))")
+        case .storeUnavailable:
+            // 通常はここに到達しない（保存先が無いときは読み込みの導線自体を
+            // 出していない）。到達した場合も「復旧した」ように見せてはならない。
+            importMessage = String(localized: "保存先を用意できないため、読み込んでも保存できません。")
         }
     }
 
