@@ -90,7 +90,7 @@ final class PresetStoreModel {
     }
 }
 
-enum ImportResult: Equatable, Sendable {
+enum ImportResult: Error, Equatable, Sendable {
     case success(added: Int, updated: Int)
     /// 壊れた保存ファイルを、読み込んだ内容で置き換えた
     case replaced(count: Int)
@@ -114,16 +114,20 @@ extension PresetStoreModel {
         return try? encoder.encode(data)
     }
 
-    /// 読み込む。既存は消さず、id が一致するものだけ上書きする。
-    @discardableResult
-    func importData(_ raw: Data) -> ImportResult {
+    /// デコードと範囲検証だけを行い、状態を変更しない。
+    ///
+    /// 取り込み前に内容を利用者に確認させる（読み込む前に何が起きるかを
+    /// 明示する）ために、検証と適用を分けている。エラーで終わる経路は
+    /// `ImportResult` としてそのまま返し、検証を通った場合だけ
+    /// `applyImport` に渡せる形にする。
+    private func decodeAndValidate(_ raw: Data) -> Result<InstitutionalPresetData, ImportResult> {
         struct VersionProbe: Decodable { let schemaVersion: Int }
         if let probe = try? JSONDecoder().decode(VersionProbe.self, from: raw),
            probe.schemaVersion != InstitutionalPresetStore.currentSchemaVersion {
-            return .unsupportedVersion(probe.schemaVersion)
+            return .failure(.unsupportedVersion(probe.schemaVersion))
         }
         guard let decoded = try? JSONDecoder().decode(InstitutionalPresetData.self, from: raw) else {
-            return .invalidFormat
+            return .failure(.invalidFormat)
         }
 
         // Codable と schemaVersion しか検査していない時点では、範囲外の値
@@ -149,23 +153,43 @@ extension PresetStoreModel {
             }
         }
         guard invalidNames.isEmpty else {
-            return .invalidPresetValues(names: invalidNames)
+            return .failure(.invalidPresetValues(names: invalidNames))
         }
 
-        // 保存ファイルが壊れて読めなかった場合、既存の内容は存在しないので
-        // 合流しようがない。読み込んだ内容で置き換え、保存を再開する。
-        // 書き出しておいたファイルからの読み込みが、行き止まりから抜ける
-        // 唯一の手段になる。
+        return .success(InstitutionalPresetData(
+            schemaVersion: decoded.schemaVersion, presets: validated,
+            hiddenBuiltInKeys: decoded.hiddenBuiltInKeys))
+    }
+
+    /// 取り込む前に内容を確かめる。状態は変更しない。
+    ///
+    /// `.confirmationDialog` に必要な情報（件数と、合流か置き換えかの
+    /// 区別）をあわせて返す。`willReplace` は呼び出し時点の `loadFailure`
+    /// で決まる（`applyImport` はこの後の状態変化に関わらず、渡された
+    /// データをその区別に従って処理する）。
+    func previewImport(_ raw: Data) -> Result<(data: InstitutionalPresetData, willReplace: Bool), ImportResult> {
+        decodeAndValidate(raw).map { ($0, loadFailure != nil) }
+    }
+
+    /// 検証済みの内容を実際に適用する。`previewImport` で確認を取った後に呼ぶ。
+    ///
+    /// 既存は消さず、id が一致するものだけ上書きする（通常）。ただし
+    /// 保存ファイルが壊れて読めなかった場合、既存の内容は存在しないので
+    /// 合流しようがない。読み込んだ内容で置き換え、保存を再開する。
+    /// 書き出しておいたファイルからの読み込みが、行き止まりから抜ける
+    /// 唯一の手段になる。
+    @discardableResult
+    func applyImport(_ decoded: InstitutionalPresetData) -> ImportResult {
         if loadFailure != nil {
-            presets = validated
+            presets = decoded.presets
             hiddenBuiltInKeys = Set(decoded.hiddenBuiltInKeys)
             loadFailure = nil
             persist()
-            return .replaced(count: validated.count)
+            return .replaced(count: decoded.presets.count)
         }
 
         var added = 0, updated = 0
-        for p in validated {
+        for p in decoded.presets {
             if let i = presets.firstIndex(where: { $0.id == p.id }) {
                 presets[i] = p
                 updated += 1
@@ -177,5 +201,20 @@ extension PresetStoreModel {
         hiddenBuiltInKeys.formUnion(decoded.hiddenBuiltInKeys)
         persist()
         return .success(added: added, updated: updated)
+    }
+
+    /// 読み込む。既存は消さず、id が一致するものだけ上書きする。
+    ///
+    /// `previewImport` と `applyImport` を続けて呼ぶだけの、確認を挟まない
+    /// 版。取り込み前の確認 UI を持たないテストや、確認済みの内容を
+    /// そのまま適用する経路から使う。
+    @discardableResult
+    func importData(_ raw: Data) -> ImportResult {
+        switch decodeAndValidate(raw) {
+        case .success(let decoded):
+            return applyImport(decoded)
+        case .failure(let result):
+            return result
+        }
     }
 }

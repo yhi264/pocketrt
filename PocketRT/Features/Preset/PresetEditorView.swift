@@ -10,6 +10,15 @@ struct PresetEditorView: View {
     @State private var pendingDeletion: InstitutionalPreset?
     @State private var showImporter = false
     @State private var importMessage: String?
+    @State private var pendingImport: PendingImport?
+
+    /// 取り込み前の確認に使う、検証済みの内容。
+    private struct PendingImport {
+        let data: InstitutionalPresetData
+        /// true: 保存データを読めなかった状態からの復旧（置き換え）。
+        /// false: 通常の合流（id が一致するものだけ上書き）。
+        let willReplace: Bool
+    }
 
     var body: some View {
         NavigationStack {
@@ -147,17 +156,15 @@ struct PresetEditorView: View {
                         importMessage = String(localized: "ファイルを読めませんでした")
                         return
                     }
-                    switch model.importData(data) {
-                    case .success(let added, let updated):
-                        importMessage = String(localized: "\(added) 件を追加、\(updated) 件を更新しました")
-                    case .replaced(let count):
-                        importMessage = String(localized: "保存データを読めなかったため、読み込んだ \(count) 件で置き換えました")
-                    case .unsupportedVersion:
-                        importMessage = String(localized: "このアプリが対応していない形式です")
-                    case .invalidFormat:
-                        importMessage = String(localized: "ファイルの形式が正しくありません")
-                    case .invalidPresetValues(let names):
-                        importMessage = String(localized: "値が範囲外のプリセットがあるため、何も取り込みませんでした: \(names.joined(separator: "、"))")
+                    // ここでは適用しない。他人が書き出した JSON を読み込むと、
+                    // それが自施設の基準として扱われる。何が起きるかを
+                    // 確認してから適用できるよう、検証だけ行って結果を
+                    // 確認ダイアログに渡す。
+                    switch model.previewImport(data) {
+                    case .success(let preview):
+                        pendingImport = PendingImport(data: preview.data, willReplace: preview.willReplace)
+                    case .failure(let result):
+                        presentImportResult(result)
                     }
                 }
             }
@@ -202,6 +209,55 @@ struct PresetEditorView: View {
             } message: { p in
                 Text("\(p.name)（\(p.regimenLabel)）を削除します。取り消せません。")
             }
+            .confirmationDialog(
+                "プリセットを読み込みますか",
+                isPresented: Binding(
+                    get: { pendingImport != nil },
+                    set: { if !$0 { pendingImport = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: pendingImport
+            ) { pending in
+                Button("取り込む") {
+                    let result = model.applyImport(pending.data)
+                    pendingImport = nil
+                    presentImportResult(result)
+                }
+                // 「やめる」を選んだ場合、ここでは何もしない。ダイアログが閉じる
+                // こと自体が「取り込まなかった」ことの合図になり、利用者が
+                // 自分で選んだ結果として自明である。取り込み時のようなアラートを
+                // 重ねると、「やめる」を押したのに何かが起きたように見えてしまう。
+                Button("やめる", role: .cancel) { pendingImport = nil }
+            } message: { pending in
+                Text(importConfirmationMessage(for: pending))
+            }
+        }
+    }
+
+    /// 取り込みの結果をアラートで伝える。
+    private func presentImportResult(_ result: ImportResult) {
+        switch result {
+        case .success(let added, let updated):
+            importMessage = String(localized: "\(added) 件を追加、\(updated) 件を更新しました")
+        case .replaced(let count):
+            importMessage = String(localized: "保存データを読めなかったため、読み込んだ \(count) 件で置き換えました")
+        case .unsupportedVersion:
+            importMessage = String(localized: "このアプリが対応していない形式です")
+        case .invalidFormat:
+            importMessage = String(localized: "ファイルの形式が正しくありません")
+        case .invalidPresetValues(let names):
+            importMessage = String(localized: "値が範囲外のプリセットがあるため、何も取り込みませんでした: \(names.joined(separator: "、"))")
+        }
+    }
+
+    /// 取り込み前の確認ダイアログの本文。件数・合流か置き換えか・
+    /// 自施設のプロトコルとして扱われることの 3 点を必ず含める。
+    private func importConfirmationMessage(for pending: PendingImport) -> String {
+        let count = pending.data.presets.count
+        if pending.willReplace {
+            return String(localized: "\(count) 件のプリセットを読み込みます。保存データを読めなかったため、既存の内容を置き換えます。読み込んだ内容は自施設のプロトコルとして扱われます。")
+        } else {
+            return String(localized: "\(count) 件のプリセットを読み込みます。id が一致するものは上書きされ、それ以外は追加されます。読み込んだ内容は自施設のプロトコルとして扱われます。")
         }
     }
 }
