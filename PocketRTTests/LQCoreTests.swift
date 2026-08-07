@@ -160,6 +160,34 @@ struct LQCoreConvertDoseTests {
         #expect(result.fractions == 2)
         #expect(abs(result.totalDose - 16.0) < 0.01)
     }
+
+    @Test("極端に小さい d_b（1e-300）でも n_b_real が Int に収まらずクラッシュせず、退化した結果を返す")
+    func extremelySmallDoseFractionDoesNotCrash() {
+        // n_b_real = BED / (d_b * (1 + d_b/alphaBeta)) は d_b が 0 に近いほど
+        // 発散する。呼び出し元（ViewModel）は d_b を 0.1〜30 に制限しているが、
+        // convertConstraint 自体はその検証を持たない純粋関数なので、
+        // 範囲外の入力を直接渡してもトラップしないことを確かめる。
+        let result = LQCore.convertConstraint(
+            sourceDose: 200.0, sourceFractions: 1, alphaBeta: 0.5,
+            target: .dosePerFraction(1e-300)
+        )
+        // 直前の guard（d_b > 0, alphaBeta > 0）と同じ退化した結果になる。
+        #expect(result.fractions == 0)
+        #expect(result.totalDose == 0)
+        #expect(result.dosePerFraction == 1e-300)
+    }
+
+    @Test("d_b が非常に大きい（範囲外）場合もクラッシュしない")
+    func extremelyLargeDoseFractionDoesNotCrash() {
+        // denom（d_b * (1 + d_b/alphaBeta)）が Double の範囲を超えて +Infinity に
+        // なり、n_b_real は 80200/Infinity = 0 になる。Int(exactly: 0) は
+        // 成功するので guard には入らず、直後の max(1, 0) で 1 に丸められる。
+        let result = LQCore.convertConstraint(
+            sourceDose: 200.0, sourceFractions: 1, alphaBeta: 0.5,
+            target: .dosePerFraction(1e300)
+        )
+        #expect(result.fractions == 1)
+    }
 }
 
 // MARK: - Boundary
