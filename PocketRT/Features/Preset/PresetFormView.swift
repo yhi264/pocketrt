@@ -76,10 +76,10 @@ struct PresetFormView: View {
     private func load() {
         guard let e = existing else { return }
         name = e.name
-        totalDose = e.totalDose == e.totalDose.rounded() ? "\(Int(e.totalDose))" : String(format: "%.2f", e.totalDose)
+        totalDose = DoseFormat.doseString(e.totalDose)
         fractions = "\(e.fractions)"
         if let ab = e.alphaBeta {
-            alphaBeta = ab == ab.rounded() ? "\(Int(ab))" : String(format: "%.1f", ab)
+            alphaBeta = DoseFormat.alphaBetaString(ab)
         }
         note = e.note ?? ""
     }

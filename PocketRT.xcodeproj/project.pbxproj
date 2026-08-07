@@ -26,6 +26,7 @@
 		3E51B2E2A0C5F2A9FA670158 /* ScheduleCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A409AA6DEFE32AF5155C5974 /* ScheduleCalculatorTests.swift */; };
 		4552C3EF102E38ADDB8A0018 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 71EBE754C3F46BF4BD58C7AF /* Assets.xcassets */; };
 		469C46CF9534315CC78B1DF7 /* MultiCourseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372E72E2AE301DE230F3A266 /* MultiCourseView.swift */; };
+		477D22208E701FD350D62412 /* DoseFormattingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A7D1F2FC645AEE2391B568 /* DoseFormattingTests.swift */; };
 		48CC431916295C1CA62FDAA3 /* PresetStoreModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C0FE64810FE026A176FAA1 /* PresetStoreModelTests.swift */; };
 		4A9195156FCB03D834939BEF /* OARConversionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42ACC1F638CEB7A65BB2C1A9 /* OARConversionView.swift */; };
 		4AA3D59BF9F3E2D4AE8B4401 /* InstitutionalPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE346DC621E3615B8C716F0 /* InstitutionalPreset.swift */; };
@@ -127,6 +128,7 @@
 		B8ABBA260F084B4F353C22DD /* PresetSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetSelection.swift; sourceTree = "<group>"; };
 		BC21908CECF6DE3C2E614209 /* SimpleCalcView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleCalcView.swift; sourceTree = "<group>"; };
 		BE461BECAC6EC78360986F7C /* MultiCourseViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCourseViewModel.swift; sourceTree = "<group>"; };
+		C1A7D1F2FC645AEE2391B568 /* DoseFormattingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseFormattingTests.swift; sourceTree = "<group>"; };
 		C1C0FE64810FE026A176FAA1 /* PresetStoreModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetStoreModelTests.swift; sourceTree = "<group>"; };
 		C4047D609C635DED901DD143 /* PlanQualityIndicesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanQualityIndicesTests.swift; sourceTree = "<group>"; };
 		C67E9C5ECB7442F50D2FAF9A /* CitationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationTests.swift; sourceTree = "<group>"; };
@@ -283,6 +285,7 @@
 			children = (
 				C67E9C5ECB7442F50D2FAF9A /* CitationTests.swift */,
 				389EE412D580EA5881C58EC8 /* ConformityCriteriaTests.swift */,
+				C1A7D1F2FC645AEE2391B568 /* DoseFormattingTests.swift */,
 				B0174B42026B01E20FA5AB10 /* InstitutionalPresetStoreTests.swift */,
 				3D0371E0484FA3C01FC7645D /* LocalizationModelTests.swift */,
 				15BDCBF5C827C3B1C09A70FA /* LocalizationTests.swift */,
@@ -472,6 +475,7 @@
 			files = (
 				F689CA742AC5D737415939FA /* CitationTests.swift in Sources */,
 				F32FA587C3E9A7509C9FF6ED /* ConformityCriteriaTests.swift in Sources */,
+				477D22208E701FD350D62412 /* DoseFormattingTests.swift in Sources */,
 				C4D872CDEDBEB9B47D5754C8 /* InstitutionalPresetStoreTests.swift in Sources */,
 				E13368F03AF95A61C2CFE458 /* LQCoreTests.swift in Sources */,
 				FBBBDE8A47F18A0E45ABD3E3 /* LocalizationModelTests.swift in Sources */,

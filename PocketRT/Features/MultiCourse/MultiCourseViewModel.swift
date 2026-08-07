@@ -8,9 +8,9 @@ final class CourseInput: Identifiable {
     var alphaBetaText: String
 
     init(totalDose: Double = 60, fractions: Int = 30, alphaBeta: Double = 10) {
-        self.totalDoseText = totalDose == totalDose.rounded() ? "\(Int(totalDose))" : String(format: "%.2f", totalDose)
+        self.totalDoseText = DoseFormat.doseString(totalDose)
         self.fractionsText = "\(fractions)"
-        self.alphaBetaText = alphaBeta == alphaBeta.rounded() ? "\(Int(alphaBeta))" : String(format: "%.1f", alphaBeta)
+        self.alphaBetaText = DoseFormat.alphaBetaString(alphaBeta)
     }
 
     var totalDose: Double? { Double(totalDoseText) }
@@ -77,9 +77,7 @@ final class MultiCourseViewModel {
         course.totalDoseText = DoseFormat.doseString(selection.totalDose)
         course.fractionsText = "\(selection.fractions)"
         if let ab = selection.alphaBeta {
-            course.alphaBetaText = ab == ab.rounded()
-                ? "\(Int(ab))"
-                : String(format: "%.1f", ab)
+            course.alphaBetaText = DoseFormat.alphaBetaString(ab)
         }
     }
 }

@@ -80,9 +80,7 @@ final class SimpleCalcViewModel {
         totalDoseText = DoseFormat.doseString(selection.totalDose)
         fractionsText = "\(selection.fractions)"
         if let ab = selection.alphaBeta {
-            alphaBetaText = ab == ab.rounded()
-                ? "\(Int(ab))"
-                : String(format: "%.1f", ab)
+            alphaBetaText = DoseFormat.alphaBetaString(ab)
         }
         appliedPreset = selection
     }

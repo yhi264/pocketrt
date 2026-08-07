@@ -90,6 +90,10 @@ final class PresetStoreModel {
     }
 }
 
+/// `Error` に準拠しているのは実際に `throw` されるからではなく、
+/// `decodeAndValidate` の戻り値 `Result<InstitutionalPresetData, ImportResult>`
+/// の失敗側の型として使うため（`Result` の `Failure` は `Error` 制約を持つ）。
+/// この型が実際に `throw`/`catch` される経路はない。
 enum ImportResult: Error, Equatable, Sendable {
     case success(added: Int, updated: Int)
     /// 壊れた保存ファイルを、読み込んだ内容で置き換えた
