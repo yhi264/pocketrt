@@ -260,6 +260,41 @@ grep -rn '"[ぁ-んァ-ヶ一-龠]' PocketRT/Features/*/[A-Za-z]*ViewModel.swift
 
 - [ ] ①②③ いずれも出力なし（②は `LocalizedStringKey` 型の変数を渡している場合のみ許容）
 
+さらに、**ローカライズ型を文字列補間に入れていないか**を調べる。
+
+```bash
+cd app
+python3 - <<'EOF'
+import re, glob
+decl = re.compile(r'\b(?:let|var)\s+(\w+)\s*:\s*LocalizedString(?:Key|Resource)'
+                  r'|(\w+)\s*:\s*LocalizedString(?:Key|Resource)\s*[,)]')
+hits = []
+for path in glob.glob('PocketRT/**/*.swift', recursive=True):
+    src = open(path, encoding='utf-8').read()
+    names = {m.group(1) or m.group(2) for m in decl.finditer(src)} - {None}
+    if not names: continue
+    for i, line in enumerate(src.splitlines(), 1):
+        if line.strip().startswith('//'): continue
+        for m in re.finditer(r'\\\((\w+)\)', line):
+            if m.group(1) in names:
+                hits.append((path, i, line.strip()[:100]))
+print(f'ローカライズ型の文字列補間: {len(hits)} 件')
+for p, i, l in hits: print(f'  {p}:{i}  {l}')
+EOF
+```
+
+- [ ] 0 件であること
+
+  > 【退行監視】`LocalizedStringKey` には文字列補間の専用オーバーロードが無いため、
+  > `"\(title) (\(count))"` のように書くと汎用版に解決され、`String(describing:)` の結果
+  > ——`LocalizedStringKey(key: "強制照射日", hasFormatting: false, arguments: [])`——が
+  > **そのまま画面に出る。** 2026-08-07 に予定タブの「強制照射日」「強制休止日」で実際に発生した。
+  > この行は初回コミットから存在し、`title` が `String` だった頃は正しく動いていた。
+  > ローカライズ対応で型を変えたときに補間箇所が追随せず壊れた。
+  >
+  > **単体テストでも 10 回を超えるコードレビューでも検出されず、シミュレータの目視だけが捕まえた。**
+  > 型は正しく、ビルドも通り、文字列は String Catalog に載る。壊れるのは実行時の表示だけである。
+
   > 【退行監視】`Text` には `LocalizedStringKey` を取る初期化子と `StringProtocol` を取る初期化子があり、
   > **後者に解決されると文字列が String Catalog に載らない**。単に未翻訳になるのではなく、
   > 翻訳作業から不可視になる。これまで `Text("出典: " + ...)` で2箇所、
