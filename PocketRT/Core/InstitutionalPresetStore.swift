@@ -36,6 +36,18 @@ struct InstitutionalPresetStore {
         return dir.appendingPathComponent("institutional-presets.json")
     }
 
+    /// アプリが実際に使う保存先の store を作る。
+    ///
+    /// `defaultURL()` が失敗しうる（Application Support の解決に失敗する）
+    /// ことを呼び出し側に押し付けず、ここで一箇所にまとめる。
+    /// 失敗時に一時ディレクトリへフォールバックしてはならない。一時ディレクトリは
+    /// OS が任意に消しうるため、利用者に「登録なし」に見える形で登録が
+    /// 消えかねない。呼び出し側は `try?` で受け、失敗を `loadFailure` として
+    /// 扱うこと。
+    static func `default`() throws -> InstitutionalPresetStore {
+        InstitutionalPresetStore(fileURL: try defaultURL())
+    }
+
     /// 読み込む。
     ///
     /// ファイルがない場合だけ空を返す（初回起動として正常）。

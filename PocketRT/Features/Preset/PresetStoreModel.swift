@@ -12,14 +12,23 @@ final class PresetStoreModel {
     /// 保存に失敗したときの理由。nil なら直近の保存は成功している。
     private(set) var lastSaveError: String?
 
-    @ObservationIgnored private let store: InstitutionalPresetStore
+    @ObservationIgnored private let store: InstitutionalPresetStore?
 
     /// 読み込みに失敗したか。失敗している間は保存しない。
     /// 空のまま上書きすると、読めなかっただけの登録が本当に消えるため。
     private(set) var loadFailure: String?
 
-    init(store: InstitutionalPresetStore) {
+    /// `store` が `nil` になるのは、保存先そのものが決まらなかった場合
+    /// （`InstitutionalPresetStore.default()` の失敗）。ここで一時ディレクトリ
+    /// などにフォールバックせず、`loadFailure` を立てて空のまま扱う。
+    /// 一時ディレクトリへ黙って保存すると、利用者には「登録なし」に見え、
+    /// OS がファイルを消せば登録も静かに消える。
+    init(store: InstitutionalPresetStore?) {
         self.store = store
+        guard let store else {
+            loadFailure = String(localized: "保存先を用意できませんでした。この端末では自施設プリセットを保存できません。")
+            return
+        }
         do {
             let data = try store.load()
             presets = data.presets
@@ -64,9 +73,10 @@ final class PresetStoreModel {
     }
 
     fileprivate func persist() {
-        // 読み込みに失敗している間は保存しない。空の状態で上書きすると、
-        // 読めなかっただけで残っていた登録が本当に消える。
-        guard loadFailure == nil else { return }
+        // 読み込みに失敗している間（保存先が決まらなかった場合を含む）は
+        // 保存しない。空の状態で上書きすると、読めなかっただけで残っていた
+        // 登録が本当に消える。
+        guard loadFailure == nil, let store else { return }
         let data = InstitutionalPresetData(
             schemaVersion: InstitutionalPresetStore.currentSchemaVersion,
             presets: presets,

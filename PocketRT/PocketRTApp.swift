@@ -3,10 +3,11 @@ import SwiftUI
 @main
 struct PocketRTApp: App {
     @AppStorage("hasAcceptedDisclaimer") private var hasAcceptedDisclaimer = false
-    @State private var presetStore = PresetStoreModel(
-        store: InstitutionalPresetStore(
-            fileURL: (try? InstitutionalPresetStore.defaultURL())
-                ?? FileManager.default.temporaryDirectory.appendingPathComponent("institutional-presets.json")))
+    // 保存先の解決に失敗した場合、一時ディレクトリへはフォールバックしない。
+    // 一時ディレクトリは OS が任意に消しうるため、利用者には「登録なし」に
+    // 見える形で登録が消えかねない。失敗は PresetStoreModel 側で
+    // loadFailure として扱う。
+    @State private var presetStore = PresetStoreModel(store: try? InstitutionalPresetStore.default())
 
     var body: some Scene {
         WindowGroup {

@@ -100,6 +100,18 @@ struct PresetStoreModelTests {
         #expect(isDir.boolValue, "persist() が働いてディレクトリを上書きしてはいけない")
     }
 
+    @Test("store が nil（保存先が決まらない）場合も loadFailure が立ち、保存しない")
+    func nilStoreSetsLoadFailure() throws {
+        let model = PresetStoreModel(store: nil)
+        #expect(model.loadFailure != nil, "保存先が決まらなかったことを利用者に伝えられなければならない")
+        #expect(model.presets.isEmpty)
+
+        // persist() が何もしないこと（クラッシュしない、状態が変わらないことで確認する）
+        model.add(InstitutionalPreset(id: "x", name: "追加", totalDose: 60, fractions: 20,
+                                      alphaBeta: nil, note: nil, createdAt: Date(timeIntervalSince1970: 0)))
+        #expect(model.loadFailure != nil)
+    }
+
     @Test("非表示にしていない内蔵プリセットは全件見える")
     func nothingHiddenByDefault() throws {
         let store = tempStore()
