@@ -69,6 +69,19 @@ struct InstitutionalPresetStoreTests {
         }
     }
 
+    @Test("ファイルは存在するが読めない場合はエラーを返す（内容の解釈エラーとは区別する）")
+    func throwsOnUnreadableFile() throws {
+        let url = tempURL()
+        defer { try? FileManager.default.removeItem(at: url) }
+        // fileURL の位置にディレクトリを作ると、fileExists は true を返すが
+        // Data(contentsOf:) は失敗する。権限や I/O 障害で読めない状況を
+        // 確実に再現できる。
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        #expect(throws: InstitutionalPresetStoreError.unreadableFile) {
+            try InstitutionalPresetStore(fileURL: url).load()
+        }
+    }
+
     @Test("未知の schemaVersion は読み込まずエラーを返す")
     func rejectsUnknownSchemaVersion() throws {
         let url = tempURL()

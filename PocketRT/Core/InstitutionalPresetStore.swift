@@ -8,6 +8,11 @@ enum InstitutionalPresetStoreError: Error, Equatable {
     /// 利用者の登録が消える。ファイルがない場合（正常な初回起動）とは
     /// 区別しなければならない。
     case corruptedContent
+    /// ファイルは存在するがバイト列として読み出せない（権限・データ保護・
+    /// I/O 障害など）。内容を解釈する以前の問題なので corruptedContent とは
+    /// 分ける。ここでも空を返すと、ファイルがない場合と区別がつかなくなり、
+    /// 次の保存で読めなかっただけの登録を上書きしてしまう。
+    case unreadableFile
 }
 
 /// 自施設プリセットを JSON ファイルに保存する。
@@ -34,16 +39,22 @@ struct InstitutionalPresetStore {
     /// 読み込む。
     ///
     /// ファイルがない場合だけ空を返す（初回起動として正常）。
-    /// ファイルが存在するのに読めない場合（構文エラー・型不一致・
-    /// schemaVersion 欠落）は `.corruptedContent` を投げる。ここで空を
-    /// 返してしまうと、呼び出し側がそれを「未登録」と誤認して上書き保存し、
-    /// 利用者の登録を消しかねない。「読めなかった」ことと「何もなかった」
-    /// ことは呼び出し側が区別できなければならない。
+    /// ファイルは存在するがバイト列として読み出せない場合（権限・データ
+    /// 保護・I/O 障害など）は `.unreadableFile` を投げる。ファイルは存在
+    /// するが内容を解釈できない場合（構文エラー・型不一致・schemaVersion
+    /// 欠落）は `.corruptedContent` を投げる。いずれも、ここで空を返して
+    /// 呼び出し側に上書きさせると、利用者の登録が消える。「読めなかった」
+    /// ことと「何もなかった」ことは呼び出し側が区別できなければならない。
     /// schemaVersion が既知だが未対応の場合は `.unsupportedSchemaVersion` を
     /// 投げる。将来の形式を空と誤認して上書き保存すると、その端末の登録が
     /// 消えるため。
     func load() throws -> InstitutionalPresetData {
-        guard let raw = try? Data(contentsOf: fileURL) else { return .empty }
+        guard FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false)) else {
+            return .empty
+        }
+        guard let raw = try? Data(contentsOf: fileURL) else {
+            throw InstitutionalPresetStoreError.unreadableFile
+        }
 
         // schemaVersion だけ先に読む。全体のデコードに失敗しても、
         // 未知の形式であることは判別できるようにする。

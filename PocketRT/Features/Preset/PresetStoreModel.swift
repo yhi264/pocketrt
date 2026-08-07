@@ -26,6 +26,12 @@ final class PresetStoreModel {
             hiddenBuiltInKeys = Set(data.hiddenBuiltInKeys)
         } catch InstitutionalPresetStoreError.unsupportedSchemaVersion(let v) {
             loadFailure = String(localized: "保存データが新しい形式です（version \(v)）。アプリを更新してください。誤って上書きしないよう、変更は保存されません。")
+        } catch InstitutionalPresetStoreError.unreadableFile {
+            // 内容が壊れているのではなく、開けなかった（権限・データ保護・I/O 障害など）。
+            // 原因が違うので、利用者が取れる行動も違う。端末のロック解除やアプリの
+            // 再起動で直ることがある一方、内容が壊れている場合は書き出しからの
+            // 復旧が必要になる。同じ文言にすると誤った対処に誘導しかねない。
+            loadFailure = String(localized: "保存データを開けませんでした。端末のロックを解除してからアプリを再起動すると読めることがあります。誤って上書きしないよう、変更は保存されません。")
         } catch {
             loadFailure = String(localized: "保存データを読めませんでした。誤って上書きしないよう、変更は保存されません。")
         }

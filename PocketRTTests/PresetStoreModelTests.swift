@@ -79,6 +79,27 @@ struct PresetStoreModelTests {
         #expect(after == broken, "読めなかっただけの登録を上書きで消してはいけない")
     }
 
+    @Test("ファイルが存在するのに読めない場合も loadFailure が立ち、保存を止める")
+    func unreadableFileSetsLoadFailure() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-unreadable-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        // fileURL の位置にディレクトリを作ると、fileExists は true を返すが
+        // Data(contentsOf:) は失敗する。
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+
+        let model = PresetStoreModel(store: InstitutionalPresetStore(fileURL: url))
+        #expect(model.loadFailure != nil, "開けなかったことを利用者に伝えられなければならない")
+        #expect(model.presets.isEmpty)
+
+        // この状態で編集しても保存が走らない（ディレクトリのままであること）
+        model.add(InstitutionalPreset(id: "x", name: "追加", totalDose: 60, fractions: 20,
+                                      alphaBeta: nil, note: nil, createdAt: Date(timeIntervalSince1970: 0)))
+        var isDir: ObjCBool = false
+        #expect(FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir))
+        #expect(isDir.boolValue, "persist() が働いてディレクトリを上書きしてはいけない")
+    }
+
     @Test("非表示にしていない内蔵プリセットは全件見える")
     func nothingHiddenByDefault() throws {
         let store = tempStore()
