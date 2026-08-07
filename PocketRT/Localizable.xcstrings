@@ -7,15 +7,8 @@
     " " : {
 
     },
-    "%@ (%lld)" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ (%2$lld)"
-          }
-        }
-      }
+    " (%lld)" : {
+
     },
     "%@ 個別休止" : {
 
