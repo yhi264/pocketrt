@@ -91,6 +91,11 @@ struct PlanQualityView: View {
                             Text(summary)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            // 群や線量レベルが併記されていると、どれに対する基準なのかが
+                            // 読み取れない。表は比と割合だけで定義されており共通である。
+                            Text(ConformityCriteria.scopeNote)
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
                             ForEach(vm.selectedProtocol.citations) { c in
                                 HStack(spacing: 6) {
                                     Text(c.formattedReference)

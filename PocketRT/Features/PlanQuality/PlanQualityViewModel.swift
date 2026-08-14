@@ -35,7 +35,7 @@ enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
         case .none:
             nil
         case .rtog0915:
-            "対象は手術不能の末梢型（中枢気管支から 2 cm 以上）T1-2 N0M0 非小細胞肺癌。34 Gy/1 Fr と 48 Gy/4 Fr を比較した第 2 相ランダム化試験。"
+            "対象は手術不能の末梢型（中枢気管支から 2 cm 以上）T1-2 N0M0 非小細胞肺癌。34 Gy/1 Fr（第 1 群）と 48 Gy/4 Fr（第 2 群）を比較した第 2 相ランダム化試験。"
         case .rtog0813:
             "対象は手術不能の中心型 T1-2（5 cm 以下）N0M0 非小細胞肺癌。10〜12 Gy/Fr の 5 分割で線量漸増した第 1/2 相試験。最大耐容線量は 12.0 Gy/Fr。"
         }

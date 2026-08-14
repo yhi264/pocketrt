@@ -70,6 +70,45 @@ struct ConformityCitationTests {
         #expect(note.contains("この表そのものは含みません"))
     }
 
+    @Test("判定表が線量分割によらないことが示されている")
+    func scopeIsStatedAsFractionationIndependent() {
+        // RTOG 0915 は 34 Gy/1 Fr と 48 Gy/4 Fr の 2 群を持つ。群が併記されていると
+        // 「どちらの群に対する基準か」が読み取れない。表の量は比と処方線量比だけで、
+        // 絶対線量を含まないので群によらず共通である。それを述べていること。
+        let note = String(localized: ConformityCriteria.scopeNote)
+        #expect(note.contains("絶対線量を含みません"))
+        #expect(note.contains("共通"))
+    }
+
+    @Test("R50% の定義が原典間で食い違うことと、採用した定義が示されている")
+    func r50DefinitionDiscrepancyIsDisclosed() {
+        // RTOG 0915 の本文は R50% を「34 Gy または 12 Gy の等線量体積」と記しており、
+        // どちらも処方線量の 50% にならない。アプリは表の見出しと 0813 に従う。
+        // この差を伝えないと、0915 の本文どおりに計算した人がアプリと違う値を得る。
+        let note = String(localized: ConformityCriteria.r50DefinitionNote)
+        #expect(note.contains("食い違"))
+        // 「処方線量の 50%」だけを見ると、食い違いを述べた側の文
+        // （いずれも処方線量の 50% になりません）でも成立してしまう。
+        // アプリが何を採用したかの一文そのものを固定する。
+        #expect(note.contains("本アプリは"))
+        #expect(note.contains("「処方線量の 50% の等線量体積 ÷ PTV 体積」として計算します"))
+        // 0915 側の記述を挙げていること。これが無いと食い違いの内容が伝わらない
+        #expect(note.contains("34 Gy"))
+        #expect(note.contains("12 Gy"))
+    }
+
+    @Test("判定表は絶対線量を持たない")
+    func tableContainsNoAbsoluteDose() {
+        // scopeNote の主張がコードの実体と一致していることを固定する。
+        // 表に絶対線量の列が足されたら、この主張は嘘になる。
+        for row in ConformityCriteria.table {
+            // R100% / R50% は比、D2cm は処方線量比 %。いずれも Gy ではない。
+            #expect(row.r50None > 0 && row.r50None < 10, "R50% が比の範囲を外れている")
+            #expect(row.d2cmNone > 0 && row.d2cmNone <= 100, "D2cm が % の範囲を外れている")
+            #expect(row.d2cmMinor > 0 && row.d2cmMinor <= 100, "D2cm が % の範囲を外れている")
+        }
+    }
+
     @Test("原典の誤植を補正したことが利用者に示されている")
     func correctionIsDisclosed() {
         // 黙って直すと、原典と突き合わせた人が食い違いに戸惑う

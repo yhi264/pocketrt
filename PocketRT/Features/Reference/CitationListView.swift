@@ -85,6 +85,16 @@ struct CitationListView: View {
                         .padding(.vertical, 2)
                 }
 
+                Text(ConformityCriteria.scopeNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+
+                // 原典の一方の記述と計算方法が異なる。0915 の本文どおりに
+                // R50% を求めた人はアプリと違う数値を得るので、必ず伝える。
+                Text(ConformityCriteria.r50DefinitionNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+
                 Text(ConformityCriteria.correctionNote)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
