@@ -84,22 +84,26 @@ struct PlanQualityView: View {
                         // 併記すると畳んだ側が長くなって切れる。Menu なら畳んだ表示と
                         // 行の表示を別々に指定できる。
                         Menu {
-                            protocolButton(.none)
+                            protocolButton(.none, label: ProtocolSelection.none.displayName)
 
                             // 自施設の基準を先に、内蔵を後に置く（D1 の PresetSheet と同じ順）。
                             // まだ登録が無い間はセクションごと出さない。空のセクション見出しは
                             // 「登録できる場所がある」というノイズにしかならない。
+                            //
+                            // .custom(p.id) には名前が無い（値のコピーではなく id を持つ設計。
+                            // 削除・編集への追随のため）。ここでは実物の p.name を label に
+                            // 直接渡す。ProtocolSelection.menuLabel には解決させない。
                             if !customProtocolStore.protocols.isEmpty {
                                 Section("自施設の基準") {
                                     ForEach(customProtocolStore.protocols) { p in
-                                        protocolButton(.custom(p))
+                                        protocolButton(.custom(p.id), label: p.name)
                                     }
                                 }
                             }
 
                             Section("内蔵") {
                                 ForEach(BuiltInProtocol.allCases) { p in
-                                    protocolButton(.builtIn(p))
+                                    protocolButton(.builtIn(p), label: p.menuLabel)
                                 }
                             }
 
@@ -110,7 +114,7 @@ struct PlanQualityView: View {
                             }
                         } label: {
                             HStack {
-                                Text(vm.selectedProtocol.displayName)
+                                Text(vm.selectedProtocolDisplayName)
                                 Image(systemName: "chevron.up.chevron.down")
                                     .font(.caption2)
                                 Spacer()
@@ -118,9 +122,18 @@ struct PlanQualityView: View {
                             .contentShape(Rectangle())
                         }
                         .accessibilityLabel("プロトコル")
-                        .accessibilityValue(vm.selectedProtocol.displayName)
+                        .accessibilityValue(vm.selectedProtocolDisplayName)
                         .sheet(isPresented: $showCustomProtocolEditor) {
                             CustomProtocolEditorView(model: customProtocolStore)
+                        }
+                        // customProtocolStore.protocols（削除・編集の唯一の発生源）と
+                        // vm.customProtocols を同期させる。selectedProtocol が
+                        // .custom(id) を持つとき、判定のたびにここから id で引く。
+                        // 値のコピーを vm 側に持たせないことで、削除・編集後も判定が
+                        // 古い内容のまま出続ける事故を防ぐ（外部レビューで検出）。
+                        .onAppear { vm.customProtocols = customProtocolStore.protocols }
+                        .onChange(of: customProtocolStore.protocols) { _, newValue in
+                            vm.customProtocols = newValue
                         }
 
                         // 名前と分割数だけでは、その表が自分の症例に当てはまるかを
@@ -281,12 +294,18 @@ struct PlanQualityView: View {
     /// 試験番号だけでは、どの部位のどの線量分割に対する基準なのかを選ぶ
     /// 時点で判断できない。1 つの Text にまとめる（メニューの行は複数 Text
     /// を並べても 2 行にならないことがあるため）。
+    ///
+    /// `label` を呼び出し側から明示的に渡す。`selection.menuLabel` に解決
+    /// させないのは、`.custom(id)` が id しか持たず名前を解決できないため
+    /// （値のコピーを持つと削除・編集への追随が壊れる。上のコメント参照）。
+    /// `.custom` を渡す呼び出し側は、一覧から得た実物の `CustomProtocol.name`
+    /// をここで直接渡す。
     @ViewBuilder
-    private func protocolButton(_ selection: ProtocolSelection) -> some View {
+    private func protocolButton(_ selection: ProtocolSelection, label: String) -> some View {
         Button {
             vm.selectedProtocol = selection
         } label: {
-            Text(selection.menuLabel)
+            Text(label)
             if vm.selectedProtocol == selection {
                 Image(systemName: "checkmark")
             }

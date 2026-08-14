@@ -176,12 +176,22 @@ struct PlanQualityViewModelTests {
         #expect(vm.judgementBlockKind == .incompleteInput)
     }
 
-    // MARK: - 利用者定義プロトコル（.custom）— 判定はまだ配線されていない（Task 5.5）
+    // MARK: - 利用者定義プロトコル（.custom）
 
-    private func customSelection(name: String = "当院基準") -> ProtocolSelection {
-        .custom(CustomProtocol(id: "c1", name: name, note: nil,
-                               thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: nil)],
-                               createdAt: Date(timeIntervalSince1970: 0)))
+    /// `.custom` は id しか持たない（値のコピーではない。外部レビュー指摘により
+    /// 変更。削除・編集への追随のため）。テストでは `vm.customProtocols` に登録
+    /// してから `vm.selectedProtocol = .custom(id)` で選択する 2 段階が必要になる。
+    private func select(_ vm: PlanQualityViewModel, _ p: CustomProtocol) {
+        vm.customProtocols = [p]
+        vm.selectedProtocol = .custom(p.id)
+    }
+
+    private func customProtocol(
+        id: String = UUID().uuidString, name: String = "当院基準",
+        thresholds: [MetricKey: MetricThreshold] = [.r50: MetricThreshold(within: 4.5, tolerated: nil)]
+    ) -> CustomProtocol {
+        CustomProtocol(id: id, name: name, note: nil, thresholds: thresholds,
+                       createdAt: Date(timeIntervalSince1970: 0))
     }
 
     @Test(".custom では線量分割の一致検査が働かない（検討された線量分割という概念が無い）")
@@ -190,11 +200,77 @@ struct PlanQualityViewModelTests {
         // 検討された線量分割という概念そのものが無いので、これを理由に
         // 判定がブロックされてはいけない。
         let vm = makeBaselineVM()
-        vm.selectedProtocol = customSelection()
+        select(vm, customProtocol())
         vm.fractionsText = "2"
         #expect(vm.judgementBlockedReason == nil,
                 "線量分割の一致検査（RTOG 用）が .custom に対して働いている: \(vm.judgementBlockedReason ?? "")")
         #expect(vm.selectedProtocol.studiedSchedules == nil)
+    }
+
+    // MARK: - 選択中の基準が削除・編集された場合（外部レビューで検出した実バグ）
+
+    @Test("選択中の基準を削除すると（customProtocols から消えると）、判定が出なくなる")
+    func deletingSelectedCustomProtocolStopsJudgement() {
+        let vm = makeBaselineVM()
+        let p = customProtocol(name: "厳しい基準", thresholds: [.r50: MetricThreshold(within: 3.0, tolerated: nil)])
+        select(vm, p)
+        #expect(vm.r50Deviation == .major, "前提: 削除前は判定が出ている")
+
+        // 削除 = customProtocols からその id を取り除く。selectedProtocol は
+        // 触らない（id をそのまま持ち続ける。これが値ではなく id を持つ設計の要）。
+        vm.customProtocols = []
+
+        #expect(vm.r50Deviation == nil, "削除したプロトコルの閾値で判定が出続けている")
+        #expect(vm.d2cmDeviation == nil)
+        #expect(vm.r100Deviation == nil)
+    }
+
+    @Test("選択中の基準を削除すると、なぜ判定が出ないのかが判定パネルから分かる（黙って .none 扱いにしない）")
+    func deletingSelectedCustomProtocolExplainsWhy() {
+        let vm = makeBaselineVM()
+        let p = customProtocol()
+        select(vm, p)
+        vm.customProtocols = []
+
+        #expect(vm.judgementBlockedReason != nil, "削除されたのに判定がブロックされていない")
+        #expect(vm.judgementBlockKind == .selectedCustomProtocolDeleted)
+        // .incompleteInput（入力を足せば解決する）と区別する。選び直すしかないため。
+        #expect(vm.judgementBlockKind != .incompleteInput)
+        // 見出しの表示名も「もう無い」ことが分かる文言にする（元の名前を出し続けない）。
+        #expect(vm.selectedProtocolDisplayName != p.name)
+    }
+
+    @Test("選択中の基準を編集すると（customProtocols の内容が変わると）、判定は新しい閾値で行われる")
+    func editingSelectedCustomProtocolUpdatesJudgement() {
+        // makeBaselineVM: r50Value ≈ 4.09（v50=90.0 / tv=22.0）
+        let vm = makeBaselineVM()
+        let original = customProtocol(name: "編集前", thresholds: [.r50: MetricThreshold(within: 10.0, tolerated: nil)])
+        select(vm, original)
+        #expect(vm.r50Deviation == .perProtocol, "前提: 編集前は緩い閾値（10.0）で per protocol")
+
+        // 編集 = 同じ id で内容だけ変える（CustomProtocolStoreModel.update と同じ形）。
+        var edited = original
+        edited.name = "編集後"
+        edited.thresholds = [.r50: MetricThreshold(within: 3.0, tolerated: nil)]
+        vm.customProtocols = [edited]
+
+        #expect(vm.r50Deviation == .major,
+                "編集前の閾値（10.0）のまま判定されている。id は同じでも内容の変更が反映されていない")
+        #expect(vm.selectedProtocolDisplayName == "編集後", "名前の変更も反映されていない")
+    }
+
+    @Test(".builtIn と .none は customProtocols の変化の影響を受けない")
+    func builtInAndNoneUnaffectedByCustomProtocolsChanges() {
+        let vm = makeBaselineVM() // .builtIn(.rtog0915)
+        vm.customProtocols = [customProtocol()]
+        #expect(vm.r50Deviation == .perProtocol, ".builtIn の判定が customProtocols の内容に影響されている")
+        vm.customProtocols = []
+        #expect(vm.r50Deviation == .perProtocol)
+
+        vm.selectedProtocol = .none
+        vm.customProtocols = [customProtocol()]
+        #expect(vm.judgementBlockedReason != nil)
+        #expect(vm.judgementBlockKind == .incompleteInput, ".none が customProtocols の内容に影響されている")
     }
 
     // MARK: - .custom の閾値が実際の判定に使われる（Task 5.5・判定の配線）
@@ -211,7 +287,7 @@ struct PlanQualityViewModelTests {
         let strict = CustomProtocol(id: "c2", name: "厳しい基準", note: nil,
                                     thresholds: [.r50: MetricThreshold(within: 3.0, tolerated: nil)],
                                     createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(strict)
+        select(vm, strict)
         #expect(vm.r50Value != nil)
         #expect(vm.r50Value! > 3.0, "テスト設計の前提が崩れている（r50Value が within を超えていない）")
         #expect(vm.r50Deviation == .major,
@@ -225,7 +301,7 @@ struct PlanQualityViewModelTests {
         let p = CustomProtocol(id: "c3", name: "3 段階基準", note: nil,
                                thresholds: [.r50: MetricThreshold(within: 4.0, tolerated: 4.2)],
                                createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(p)
+        select(vm, p)
         let v = vm.r50Value!
         #expect(v > 4.0 && v < 4.2, "テスト設計の前提が崩れている: r50Value=\(v)")
         #expect(vm.r50Deviation == .minor)
@@ -238,7 +314,7 @@ struct PlanQualityViewModelTests {
         let p = CustomProtocol(id: "c4", name: "R50のみ規定", note: nil,
                                thresholds: [.r50: MetricThreshold(within: 10.0, tolerated: nil)],
                                createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(p)
+        select(vm, p)
         #expect(vm.r50Deviation != nil, "定めている指標まで nil になっている")
         #expect(vm.r100Deviation == nil, "閾値の無い指標が判定されてしまっている")
         #expect(vm.d2cmDeviation == nil, "閾値の無い指標が判定されてしまっている")
@@ -268,7 +344,7 @@ struct PlanQualityViewModelTests {
         let p = CustomProtocol(id: "c6", name: "R50のみ規定", note: nil,
                                thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: nil)],
                                createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(p)
+        select(vm, p)
         let summary = vm.customThresholdSummary
         #expect(summary.contains("R50%"))
         #expect(!summary.contains("R100%"), "未設定の指標が現れている")
@@ -282,7 +358,7 @@ struct PlanQualityViewModelTests {
         let p = CustomProtocol(id: "c7", name: "3段階基準", note: nil,
                                thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: 5.5)],
                                createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(p)
+        select(vm, p)
         let summary = vm.customThresholdSummary
         #expect(summary.contains("4.5"), "within が出ていない: \(summary)")
         #expect(summary.contains("5.5"), "tolerated が出ていない（3 段階なのに 1 つしか示していない）: \(summary)")
@@ -294,7 +370,7 @@ struct PlanQualityViewModelTests {
         let p = CustomProtocol(id: "c8", name: "2段階基準", note: nil,
                                thresholds: [.d2cm: MetricThreshold(within: 60.0, tolerated: nil)],
                                createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(p)
+        select(vm, p)
         let summary = vm.customThresholdSummary
         #expect(summary.contains("60"), "within が出ていない: \(summary)")
         // tolerated が無いので "/" で区切られた 2 つ目の数値が無いこと
@@ -308,7 +384,7 @@ struct PlanQualityViewModelTests {
         let vm = makeBaselineVM()
         let p = CustomProtocol(id: "c9", name: "空の基準", note: nil,
                                thresholds: [:], createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(p)
+        select(vm, p)
         #expect(vm.customThresholdSummary.isEmpty)
     }
 
@@ -331,7 +407,7 @@ struct PlanQualityViewModelTests {
         let strict = CustomProtocol(id: "c5", name: "厳しい基準", note: nil,
                                     thresholds: [.r50: MetricThreshold(within: 3.0, tolerated: nil)],
                                     createdAt: Date(timeIntervalSince1970: 0))
-        vm.selectedProtocol = .custom(strict)
+        select(vm, strict)
         #expect(vm.r50Deviation == .major)
         #expect(vm.r50Deviation?.customDisplayName == "基準を超える")
     }
@@ -360,7 +436,7 @@ struct PlanQualityViewModelTests {
         // .custom を理由に止まっているのか判別できない。範囲内（22.0）の
         // ままにするのが本体（team-lead 指摘）。
         let vm = makeBaselineVM() // tv = 22.0（RTOG の表の範囲内）
-        vm.selectedProtocol = customSelection()
+        select(vm, customProtocol())
         #expect(vm.limits == nil,
                 ".custom を選んでいるのに RTOG の許容値が漏れている（許容値表示に RTOG の数値が出る事故）")
     }
@@ -383,7 +459,7 @@ struct PlanQualityViewModelTests {
     @Test(".custom では利用者定義の帰属になる")
     func attributionNoteIsUserDefinedForCustom() {
         let vm = makeBaselineVM()
-        vm.selectedProtocol = customSelection()
+        select(vm, customProtocol())
         #expect(vm.attributionNote == .userDefined)
     }
 
@@ -406,7 +482,7 @@ struct PlanQualityViewModelTests {
         #expect(vm.attributionNote != .userDefined)
         #expect(vm.attributionNote != .none)
 
-        vm.selectedProtocol = customSelection()
+        select(vm, customProtocol())
         #expect(vm.attributionNote == .userDefined)
         #expect(vm.attributionNote != .publishedProtocol)
         #expect(vm.attributionNote != .none)
@@ -423,7 +499,7 @@ struct PlanQualityViewModelTests {
         // 有無（issues の矛盾等）に関わらず、選択が .custom である限り
         // attributionNote は .userDefined のまま変わらないことを確認する。
         let vm = makeBaselineVM()
-        vm.selectedProtocol = customSelection()
+        select(vm, customProtocol())
         vm.tvPIVText = "30.0" // PTV∩PIV が PTV を超える矛盾入力（issues を発生させる）
         #expect(!vm.issues.isEmpty)
         #expect(vm.judgementBlockedReason != nil, "矛盾入力なので判定はブロックされているはず")

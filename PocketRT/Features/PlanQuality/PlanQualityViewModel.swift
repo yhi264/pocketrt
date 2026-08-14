@@ -17,6 +17,37 @@ final class PlanQualityViewModel {
     var fractionsText = ""     // 分割数
     var selectedProtocol: ProtocolSelection = .none
 
+    /// 現在登録されている自施設の基準の一覧。View 側
+    /// （`CustomProtocolStoreModel.protocols`）と同期させる（`PlanQualityView`
+    /// の `.onAppear` / `.onChange`）。`selectedProtocol` が `.custom(id)` の
+    /// とき、判定のたびにここから id で引く。値のコピーを持たないことで、
+    /// 選択後に削除・編集されても判定が古い内容のまま出続ける事故を防ぐ。
+    var customProtocols: [CustomProtocol] = []
+
+    /// `selectedProtocol` が `.custom(id)` のとき、現在の内容を id で解決する。
+    /// 削除されていれば `nil`（「もう無い」）。値のコピーではなく都度この
+    /// 配列から引くことで、削除・編集に自動的に追随する。
+    private var resolvedCustomProtocol: CustomProtocol? {
+        guard case .custom(let id) = selectedProtocol else { return nil }
+        return customProtocols.first { $0.id == id }
+    }
+
+    /// 判定パネルの見出しに出す、選択中のプロトコルの表示名。
+    ///
+    /// `ProtocolSelection.displayName` は `.custom` の実名を解決できない
+    /// （id しか持たないため）。ここで `customProtocols` から実際の名前を
+    /// 引く。削除されていれば「もう無い」ことが利用者に分かる文言にする。
+    /// 黙って「判定しない」に戻すと、なぜ判定が消えたのか画面から分からない
+    /// （このアプリは「どの経路も黙って終わらない」を原則にしている）。
+    var selectedProtocolDisplayName: String {
+        switch selectedProtocol {
+        case .none, .builtIn:
+            selectedProtocol.displayName
+        case .custom:
+            resolvedCustomProtocol?.name ?? String(localized: "削除された基準")
+        }
+    }
+
     // 正の値のみ受け付ける。0・負値・非数値・非有限（inf/nan）は nil
     //
     // Double("1e309") や Double("inf") は +∞ を返し、∞ > 0 は真になるため
@@ -93,6 +124,10 @@ final class PlanQualityViewModel {
         case incompleteInput
         /// 入力を足しても解決しない。公表プロトコルの適用範囲外
         case outsideProtocolScope
+        /// 選択していた自施設の基準が削除された。入力を足しても解決しない
+        /// （選び直すしかない）ので `incompleteInput` とは分ける。黙って
+        /// `.none` 扱いにすると、なぜ判定が消えたのか利用者から分からない。
+        case selectedCustomProtocolDeleted
     }
 
     /// 判定パネルに出す帰属の文言。
@@ -141,6 +176,12 @@ final class PlanQualityViewModel {
             return String(localized: "プロトコルが選択されていません")
 
         case .custom:
+            guard resolvedCustomProtocol != nil else {
+                // 選択していた基準が削除された。黙って「判定しない」扱いに
+                // せず、理由を出す。選び直すしかないので、入力を足しても
+                // 解決しない旨が伝わる文言にする。
+                return String(localized: "選択していた基準は削除されました。プロトコルを選び直してください")
+            }
             if !issues.isEmpty {
                 return String(localized: "入力に矛盾があるため判定できません")
             }
@@ -190,6 +231,9 @@ final class PlanQualityViewModel {
             return .incompleteInput
 
         case .custom:
+            guard resolvedCustomProtocol != nil else {
+                return .selectedCustomProtocolDeleted
+            }
             return issues.isEmpty ? nil : .incompleteInput
 
         case .builtIn:
@@ -249,7 +293,7 @@ final class PlanQualityViewModel {
     /// 「入力待ち」と「範囲外」を混同しないよう別扱いにした経緯、D1 で
     /// 「登録なし」と「読めていない」を分けた経緯と同じ理由。
     func isThresholdUnconfigured(_ key: MetricKey) -> Bool {
-        guard case .custom(let p) = selectedProtocol else { return false }
+        guard let p = resolvedCustomProtocol else { return false }
         return p.thresholds[key] == nil
     }
 
@@ -271,7 +315,7 @@ final class PlanQualityViewModel {
     /// `.builtIn` / `.none` では空文字列を返す。呼び出し側（View）は
     /// 空なら表示行そのものを出さない。
     var customThresholdSummary: String {
-        guard case .custom(let p) = selectedProtocol else { return "" }
+        guard let p = resolvedCustomProtocol else { return "" }
         return MetricKey.allCases.compactMap { key -> String? in
             guard let t = p.thresholds[key] else { return nil }
             var text = "\(key.displayName) < \(DoseFormat.plainString(t.within))（基準内）"
@@ -288,8 +332,8 @@ final class PlanQualityViewModel {
         case .builtIn:
             guard let limits else { return nil }
             return ConformityCriteria.judge(value: v, none: limits.r50None, minor: limits.r50Minor)
-        case .custom(let p):
-            guard judgementBlockedReason == nil, let t = p.thresholds[.r50] else { return nil }
+        case .custom:
+            guard judgementBlockedReason == nil, let t = resolvedCustomProtocol?.thresholds[.r50] else { return nil }
             return ConformityCriteria.judge(value: v, upperNone: t.within, upperMinor: t.tolerated)
         case .none:
             return nil
@@ -302,8 +346,8 @@ final class PlanQualityViewModel {
         case .builtIn:
             guard let limits else { return nil }
             return ConformityCriteria.judge(value: v, none: limits.d2cmNone, minor: limits.d2cmMinor)
-        case .custom(let p):
-            guard judgementBlockedReason == nil, let t = p.thresholds[.d2cm] else { return nil }
+        case .custom:
+            guard judgementBlockedReason == nil, let t = resolvedCustomProtocol?.thresholds[.d2cm] else { return nil }
             return ConformityCriteria.judge(value: v, upperNone: t.within, upperMinor: t.tolerated)
         case .none:
             return nil
@@ -317,8 +361,8 @@ final class PlanQualityViewModel {
             guard judgementBlockedReason == nil else { return nil }
             return ConformityCriteria.judge(
                 value: v, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor)
-        case .custom(let p):
-            guard judgementBlockedReason == nil, let t = p.thresholds[.r100] else { return nil }
+        case .custom:
+            guard judgementBlockedReason == nil, let t = resolvedCustomProtocol?.thresholds[.r100] else { return nil }
             return ConformityCriteria.judge(value: v, upperNone: t.within, upperMinor: t.tolerated)
         case .none:
             return nil

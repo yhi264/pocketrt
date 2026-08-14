@@ -58,16 +58,15 @@ struct ConformityCitationTests {
 
     @Test("利用者定義は出典を持てない（型として持てない。実行時のガードではない）")
     func customCarriesNoAttribution() {
-        let custom = CustomProtocol(id: "c1", name: "当院基準", note: nil,
-                                    thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: nil)],
-                                    createdAt: Date(timeIntervalSince1970: 0))
-        let selection = ProtocolSelection.custom(custom)
+        // .custom は id だけを持つ（値のコピーではない。外部レビュー指摘により変更。
+        // PlanQualityViewModel が customProtocols から都度 id で解決する）。
+        // この型単体では名前を解決できないため、displayName/menuLabel の
+        // 具体的な値はここでは検証しない（PlanQualityViewModelTests が担当）。
+        let selection = ProtocolSelection.custom("c1")
         #expect(selection.citations.isEmpty)
         #expect(selection.summary == nil)
         #expect(selection.studiedSchedules == nil)
         #expect(selection.selectionDetail == nil)
-        #expect(selection.displayName == "当院基準")
-        #expect(selection.menuLabel == selection.displayName, "custom は線量分割の併記が無い")
     }
 
     @Test("判定用の文献がプリセットの出典一覧に混ざっていない")

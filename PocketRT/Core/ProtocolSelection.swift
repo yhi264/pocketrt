@@ -145,21 +145,33 @@ enum BuiltInProtocol: String, CaseIterable, Identifiable, Sendable {
 enum ProtocolSelection: Identifiable, Equatable, Sendable {
     case none
     case builtIn(BuiltInProtocol)
-    case custom(CustomProtocol)
+    /// `CustomProtocol.id`。**値のコピーではなく id を持つ。** 選択後に対象が
+    /// 削除・編集されても判定が古い内容のまま出続ける事故を防ぐため
+    /// （外部レビューで検出。値を持たせていたときは、削除しても一覧からは
+    /// 消えるのに判定は消えたプロトコルの閾値で出続け、編集しても判定が
+    /// 古い閾値のままだった）。実際の内容は `PlanQualityViewModel` が
+    /// `customProtocols` から都度 id で引く。この型単体では名前も閾値も
+    /// 解決できない。
+    case custom(String)
 
     var id: String {
         switch self {
         case .none: "none"
         case .builtIn(let p): "builtin_\(p.rawValue)"
-        case .custom(let p): "custom_\(p.id)"
+        case .custom(let id): "custom_\(id)"
         }
     }
 
+    /// `custom` は id しか持たないため、実際の名前を解決できない。
+    /// 呼び出し側が名前を必要とする場合（判定パネルの見出し等）は
+    /// `PlanQualityViewModel.selectedProtocolDisplayName` を使うこと。
+    /// ここでの `custom` の値は、削除されていない前提でも実名を返せない
+    /// ことを示す汎用の文言であり、UI にそのまま出すことは想定していない。
     var displayName: String {
         switch self {
         case .none: String(localized: "判定しない")
         case .builtIn(let p): p.displayName
-        case .custom(let p): p.name
+        case .custom: String(localized: "自施設の基準")
         }
     }
 
