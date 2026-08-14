@@ -152,20 +152,22 @@ struct TwoSidedDeviationJudgementTests {
         #expect(ConformityCriteria.judge(value: 100, upperNone: 4.5) == .major)
     }
 
-    @Test("下限のみ・3段階: lowerNone より大きければ基準内、下回るほど段階が悪化する")
+    @Test("下限のみ・3段階: lowerNone 以上なら基準内、下回るほど段階が悪化する")
     func lowerOnlyThreeStage() {
-        // lowerNone: 1.0, lowerMinor: 0.9 のような下限判定（頭部定位照射 PITV を想定した形）
+        // lowerNone: 1.0, lowerMinor: 0.9 のような下限判定（頭部定位照射 PITV を想定した形）。
+        // 上限側と非対称に、lowerNone は含む（原典 Shaw 1993 が明示している境界のため）。
         #expect(ConformityCriteria.judge(value: 1.1, lowerNone: 1.0, lowerMinor: 0.9) == .perProtocol)
-        #expect(ConformityCriteria.judge(value: 1.0, lowerNone: 1.0, lowerMinor: 0.9) == .minor, "境界（lowerNone ちょうど）は基準内ではなく悪い側")
+        #expect(ConformityCriteria.judge(value: 1.0, lowerNone: 1.0, lowerMinor: 0.9) == .perProtocol, "lowerNone ちょうどは基準内（原典が明示している境界）")
         #expect(ConformityCriteria.judge(value: 0.95, lowerNone: 1.0, lowerMinor: 0.9) == .minor)
-        #expect(ConformityCriteria.judge(value: 0.9, lowerNone: 1.0, lowerMinor: 0.9) == .major, "境界（lowerMinor ちょうど）は minor ではなく major")
+        #expect(ConformityCriteria.judge(value: 0.9, lowerNone: 1.0, lowerMinor: 0.9) == .major, "lowerMinor ちょうどは major（原典が定めておらず安全側に倒す）")
         #expect(ConformityCriteria.judge(value: 0.5, lowerNone: 1.0, lowerMinor: 0.9) == .major)
     }
 
-    @Test("下限のみ・2段階（lowerMinor 省略）: lowerNone より大きければ基準内、それ以外は major")
+    @Test("下限のみ・2段階（lowerMinor 省略）: lowerNone 以上なら基準内、それ以外は major")
     func lowerOnlyTwoStage() {
         #expect(ConformityCriteria.judge(value: 1.1, lowerNone: 1.0) == .perProtocol)
-        #expect(ConformityCriteria.judge(value: 1.0, lowerNone: 1.0) == .major)
+        #expect(ConformityCriteria.judge(value: 1.0, lowerNone: 1.0) == .perProtocol, "lowerNone ちょうどは基準内")
+        #expect(ConformityCriteria.judge(value: 0.999, lowerNone: 1.0) == .major)
         #expect(ConformityCriteria.judge(value: 0, lowerNone: 1.0) == .major)
     }
 
@@ -173,10 +175,10 @@ struct TwoSidedDeviationJudgementTests {
     func bothSides() {
         // 頭部定位照射 PITV を想定した形: upperNone 2.0 / upperMinor 2.5 / lowerNone 1.0 / lowerMinor 0.9
         #expect(ConformityCriteria.judge(value: 1.5, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .perProtocol, "範囲の中央")
-        #expect(ConformityCriteria.judge(value: 1.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .minor, "下限境界ちょうどは悪い側")
-        #expect(ConformityCriteria.judge(value: 0.9, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "下限の minor 境界ちょうどは major")
-        #expect(ConformityCriteria.judge(value: 2.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .minor, "上限境界ちょうどは悪い側")
-        #expect(ConformityCriteria.judge(value: 2.5, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "上限の minor 境界ちょうどは major")
+        #expect(ConformityCriteria.judge(value: 1.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .perProtocol, "下限境界ちょうどは基準内（原典が明示）")
+        #expect(ConformityCriteria.judge(value: 0.9, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "下限の minor 境界ちょうどは major（原典が定めていない境界は安全側）")
+        #expect(ConformityCriteria.judge(value: 2.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .minor, "上限境界ちょうどは悪い側（変更なし）")
+        #expect(ConformityCriteria.judge(value: 2.5, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "上限の minor 境界ちょうどは major（変更なし）")
         #expect(ConformityCriteria.judge(value: 0.1, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "下限を大きく下回る")
         #expect(ConformityCriteria.judge(value: 10.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "上限を大きく上回る")
     }
@@ -186,6 +188,29 @@ struct TwoSidedDeviationJudgementTests {
         #expect(ConformityCriteria.judge(value: 1.0) == nil)
         #expect(ConformityCriteria.judge(value: 0) == nil)
         #expect(ConformityCriteria.judge(value: -100) == nil)
+    }
+
+    // MARK: - Shaw 1993 PITV の実値での境界固定（D4 で使う値。仕様 §2.3 / data-sources.md §B6）
+
+    @Test("Shaw 1993 PITV の実値（lowerNone 1.0, lowerMinor 0.9, upperNone 2.0, upperMinor 2.5）で境界を固定する")
+    func shaw1993PITVBoundaries() {
+        let judge = { (value: Double) in
+            ConformityCriteria.judge(value: value, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9)
+        }
+        // 原典: "between 1.0 and 2.0" で per protocol
+        #expect(judge(1.0) == .perProtocol, "下限 1.0 ちょうど（原典が明示: between 1.0 and 2.0）")
+        #expect(judge(1.5) == .perProtocol)
+        // 原典: "less than 1.0 but greater than 0.9" が minor
+        #expect(judge(0.99) == .minor, "1.0 未満は minor（原典に明示）")
+        #expect(judge(0.91) == .minor)
+        // 原典が値を定めていない下限側の境界（0.9 ちょうど）は安全側で major
+        #expect(judge(0.9) == .major)
+        #expect(judge(0.5) == .major)
+        // 上限側は既存の judge(value:none:minor:) の境界規約のまま（変更していない）
+        #expect(judge(2.0) == .minor, "上限 2.0 ちょうどは minor（既存の判定表と同じ境界規約）")
+        #expect(judge(2.4) == .minor)
+        #expect(judge(2.5) == .major, "上限 2.5 ちょうどは major")
+        #expect(judge(3.0) == .major)
     }
 
     // MARK: - 段階名の出典切り替え（仕様 §3.1）

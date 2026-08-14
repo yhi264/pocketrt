@@ -192,13 +192,19 @@ enum ConformityCriteria {
     ///   minor、`upperMinor` 以上は major の 3 段階になる。`upperMinor` を
     ///   省略すると、`upperNone` 未満か否かだけの 2 段階（基準内 / major）
     ///   になる。境界の扱いは `judge(value:none:minor:)` と同じ（`<` で
-    ///   厳密に判定する）。
-    /// - 下限側（`value` が大きいほど良い方向）: 上限側の鏡像。`lowerNone`
-    ///   より大きければ基準内。`lowerMinor` を指定すると、`lowerMinor` 未満
-    ///   `lowerNone` 以下は minor、`lowerMinor` 以下は major の 3 段階に
-    ///   なる。省略すると 2 段階になる。境界は上限側と対称に、ちょうど
-    ///   境界の値は「基準内」側ではなく悪い側に倒す（`judge(value:none:minor:)`
-    ///   の境界の向きをそのまま鏡映しにしたもの）。
+    ///   厳密に判定する。ちょうど `upperNone` は基準内に含まれない）。
+    /// - 下限側（`value` が大きいほど良い方向）: `lowerNone` **以上**なら
+    ///   基準内（上限側と非対称で、`lowerNone` ちょうどを含む）。`lowerMinor`
+    ///   を指定すると、`lowerMinor` 未満は major、`lowerMinor` 以上
+    ///   `lowerNone` 未満は minor の 3 段階になる。省略すると 2 段階になる。
+    ///
+    ///   **上限は境界を含まず、下限は境界を含む。この非対称は意図的。**
+    ///   仕様上「境界は安全側（重い方）に倒す」のは原典が値を定めていない
+    ///   境界だけであり、原典が明示している境界にはそのまま従う。Shaw 1993
+    ///   の PITV は「between 1.0 and 2.0 で per protocol」「1.0 未満
+    ///   （0.9 より大きい）が minor」と明示しており、`lowerNone`（1.0）
+    ///   ちょうどは per protocol、`lowerMinor`（0.9）ちょうどは原典が
+    ///   定めていないので安全側に倒して major になる。
     /// - 上限・下限は独立に指定でき、どちらも省略できる。両方指定した場合は
     ///   両側とも判定し、悪い方の段階を返す。
     /// - 上限・下限のどちらも指定しない場合は判定できないので `nil` を返す。
@@ -222,14 +228,16 @@ enum ConformityCriteria {
         }
 
         if let lowerNone {
-            // 下限側は上限側の鏡像。符号を反転させれば同じ判定ロジックを
-            // そのまま使い回せる（`-value < -lowerNone` は `value > lowerNone`
-            // と同値）。境界の扱いも上限側と対称になる。
+            // 下限側は上限側の単純な鏡像ではない。`lowerNone` は含む
+            // （`value >= lowerNone` が基準内）。上限側と違い符号反転による
+            // 再利用はできないため、書き下す。
             let lowerLevel: DeviationLevel
-            if let lowerMinor {
-                lowerLevel = judge(value: -value, none: -lowerNone, minor: -lowerMinor)
+            if value >= lowerNone {
+                lowerLevel = .perProtocol
+            } else if let lowerMinor, value > lowerMinor {
+                lowerLevel = .minor
             } else {
-                lowerLevel = -value < -lowerNone ? .perProtocol : .major
+                lowerLevel = .major
             }
             level = worse(level, lowerLevel)
         }
