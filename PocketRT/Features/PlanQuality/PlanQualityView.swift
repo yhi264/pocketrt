@@ -3,6 +3,7 @@ import SwiftUI
 struct PlanQualityView: View {
     @State private var vm = PlanQualityViewModel()
     @Environment(CustomProtocolStoreModel.self) private var customProtocolStore
+    @State private var showCustomProtocolEditor = false
 
     var body: some View {
         NavigationStack {
@@ -101,6 +102,12 @@ struct PlanQualityView: View {
                                     protocolButton(.builtIn(p))
                                 }
                             }
+
+                            Button {
+                                showCustomProtocolEditor = true
+                            } label: {
+                                Label("自施設の基準を管理…", systemImage: "square.and.pencil")
+                            }
                         } label: {
                             HStack {
                                 Text(vm.selectedProtocol.displayName)
@@ -112,6 +119,9 @@ struct PlanQualityView: View {
                         }
                         .accessibilityLabel("プロトコル")
                         .accessibilityValue(vm.selectedProtocol.displayName)
+                        .sheet(isPresented: $showCustomProtocolEditor) {
+                            CustomProtocolEditorView(model: customProtocolStore)
+                        }
 
                         // 名前と分割数だけでは、その表が自分の症例に当てはまるかを
                         // 判断できない。何を調べた試験なのかをここで示し、

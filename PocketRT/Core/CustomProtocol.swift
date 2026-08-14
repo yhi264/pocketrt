@@ -91,7 +91,7 @@ enum CustomProtocolValidationError: Error, Equatable, Sendable {
     /// 閾値が 1 つも入力されていない
     case noThresholds
 
-    /// 編集画面は 4 指標 × 2 欄（基準内 / 許容）が並ぶため、メッセージは
+    /// 編集画面は 3 指標 × 2 欄（基準内 / 許容）が並ぶため、メッセージは
     /// どの指標のことかを名指しする。範囲の値は `range(for:)` からその場で
     /// 導く（リテラルで書くと、範囲の定数を変えたときに文言が置き去りになる）。
     var message: LocalizedStringResource {
