@@ -95,6 +95,37 @@ final class PlanQualityViewModel {
         case outsideProtocolScope
     }
 
+    /// 判定パネルに出す帰属の文言。
+    ///
+    /// `.builtIn` の判定は「本判定は公表された表の参照であり…」が成立する
+    /// （表が RTOG という外部の公表物だから。仕様 §1.2）。`.custom` の判定は
+    /// 利用者が登録した基準によるものであり、公表プロトコルへの適合を示す
+    /// ものではない。**判定と帰属は一体で、判定が出るのに帰属が無い状態を
+    /// 作ってはならない**（利用者が「基準内」という段階名だけを見ても、
+    /// それが誰の基準かが画面から分からなくなる）。
+    ///
+    /// `selectedProtocol` の 3 ケースにそのまま対応する 1 つのプロパティに
+    /// しているのは、2 つの文言が同時に出ないことを型で保証するため
+    /// （enum は同時に 2 つの case になれない）。View 側の if/else の
+    /// 組み方に依存させると、分岐を書き換えたときに同時表示の事故が
+    /// 起こりうる。ここに 1 箇所へ集約し、テストで固定できるようにした。
+    enum AttributionNote: Equatable, Sendable {
+        /// `.builtIn` — 公表プロトコル（RTOG 0813 / 0915）の判定である旨
+        case publishedProtocol
+        /// `.custom` — 利用者が登録した基準による判定である旨
+        case userDefined
+        /// `.none` — 判定そのものが無いので、帰属を出す必要が無い
+        case none
+    }
+
+    var attributionNote: AttributionNote {
+        switch selectedProtocol {
+        case .none: .none
+        case .builtIn: .publishedProtocol
+        case .custom: .userDefined
+        }
+    }
+
     /// 判定が適用できない理由。nil なら適用できる。
     ///
     /// `.builtIn` と `.custom` で判定できる条件が違う。`.custom` の閾値は

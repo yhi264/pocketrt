@@ -309,6 +309,64 @@ struct PlanQualityViewModelTests {
         #expect(vm.limits == nil)
     }
 
+    // MARK: - attributionNote（判定パネルの帰属）— 判定と帰属は一体、2 つの文言は同時に出ない
+
+    @Test(".builtIn では公表プロトコルの帰属になる")
+    func attributionNoteIsPublishedProtocolForBuiltIn() {
+        let vm = makeBaselineVM() // selectedProtocol = .builtIn(.rtog0915)
+        #expect(vm.attributionNote == .publishedProtocol)
+    }
+
+    @Test(".custom では利用者定義の帰属になる")
+    func attributionNoteIsUserDefinedForCustom() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = customSelection()
+        #expect(vm.attributionNote == .userDefined)
+    }
+
+    @Test(".none では帰属を出さない")
+    func attributionNoteIsNoneWhenNoProtocolSelected() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .none
+        #expect(vm.attributionNote == .none)
+    }
+
+    @Test("attributionNote は 3 状態のうちちょうど 1 つで、公表プロトコル用と利用者定義用の文言が同時に出ることはない")
+    func attributionNoteIsMutuallyExclusive() {
+        // AttributionNote は selectedProtocol から一意に決まる 1 つの enum なので、
+        // .publishedProtocol と .userDefined が同時に真になることは型として無い。
+        // ここでは 3 ケースそれぞれで、他の 2 つと異なることを網羅的に確認する。
+        let vm = makeBaselineVM()
+
+        vm.selectedProtocol = .builtIn(.rtog0915)
+        #expect(vm.attributionNote == .publishedProtocol)
+        #expect(vm.attributionNote != .userDefined)
+        #expect(vm.attributionNote != .none)
+
+        vm.selectedProtocol = customSelection()
+        #expect(vm.attributionNote == .userDefined)
+        #expect(vm.attributionNote != .publishedProtocol)
+        #expect(vm.attributionNote != .none)
+
+        vm.selectedProtocol = .none
+        #expect(vm.attributionNote == .none)
+        #expect(vm.attributionNote != .publishedProtocol)
+        #expect(vm.attributionNote != .userDefined)
+    }
+
+    @Test(".custom の帰属は判定がブロックされていても（矛盾入力中でも）常時出る（折りたたまない）")
+    func attributionNoteForCustomIsAlwaysPresentEvenWhenBlocked() {
+        // 仕様 §3.3「常時出す。折りたたまない」。judgementBlockedReason の
+        // 有無（issues の矛盾等）に関わらず、選択が .custom である限り
+        // attributionNote は .userDefined のまま変わらないことを確認する。
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = customSelection()
+        vm.tvPIVText = "30.0" // PTV∩PIV が PTV を超える矛盾入力（issues を発生させる）
+        #expect(!vm.issues.isEmpty)
+        #expect(vm.judgementBlockedReason != nil, "矛盾入力なので判定はブロックされているはず")
+        #expect(vm.attributionNote == .userDefined, "判定がブロックされていても帰属は消えてはいけない")
+    }
+
     @Test("PTV∩PIV が PTV を超える矛盾入力は issues を報告し判定を止める")
     func tvPIVExceedsTVBlocksJudgement() {
         let vm = makeBaselineVM()

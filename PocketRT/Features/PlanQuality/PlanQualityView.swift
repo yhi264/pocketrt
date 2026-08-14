@@ -169,15 +169,23 @@ struct PlanQualityView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            // 「本判定は公表された表の参照」は RTOG の判定にだけ言える主張であり、
-                            // .custom の判定にそのまま出すと出典が無いのに公表プロトコルへの適合を
-                            // 示しているかのように読める。帰属の文言そのもの（Task 7 で追加）は
-                            // まだ無いが、少なくとも RTOG の主張を誤って出さないよう、ここで
-                            // .builtIn に限定しておく。
-                            if case .builtIn = vm.selectedProtocol {
+                            // 判定と帰属は一体（仕様 §1.2）。判定が出るのに帰属が無い状態を
+                            // 作らない。vm.attributionNote が selectedProtocol の 3 ケースに
+                            // 排他的に対応するので、2 つの文言が同時に出ることはない
+                            // （型で保証。PlanQualityViewModelTests で固定）。
+                            switch vm.attributionNote {
+                            case .publishedProtocol:
                                 Text("出典: \(ConformityCriteria.sourceLabel)。表にない PTV 体積は原典 Note 1 に従い線形補間しています。本判定は公表された表の参照であり、推奨や指示ではありません。")
                                     .font(.caption2)
                                     .foregroundStyle(.tertiary)
+                            case .userDefined:
+                                // 常時表示。折りたたまない（仕様 §3.3）。「Per protocol」同様、
+                                // ここでも公表プロトコルへの適合という誤解を避ける文言にする。
+                                Text("この判定は利用者が登録した基準によるものです。公表されたプロトコルへの適合を示すものではありません。")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            case .none:
+                                EmptyView()
                             }
                         }
                     }
