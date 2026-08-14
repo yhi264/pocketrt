@@ -83,6 +83,25 @@ struct PlanQualityView: View {
                             }
                         }
                         .pickerStyle(.menu)
+
+                        // 名前と分割数だけでは、その表が自分の症例に当てはまるかを
+                        // 判断できない。何を調べた試験なのかをここで示し、
+                        // 書誌情報は出典一覧（情報画面）で確認できるようにする。
+                        if let summary = vm.selectedProtocol.summary {
+                            Text(summary)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            ForEach(vm.selectedProtocol.citations) { c in
+                                HStack(spacing: 6) {
+                                    Text(c.formattedReference)
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
+                                    if let url = c.url {
+                                        Link("開く", destination: url).font(.caption2)
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     ResultCard(title: "判定", isDisabled: vm.judgementBlockKind == .incompleteInput) {

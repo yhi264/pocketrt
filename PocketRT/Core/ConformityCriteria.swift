@@ -44,6 +44,27 @@ enum ConformityCriteria {
     /// 表の出典表示に使う文字列
     static let sourceLabel = "RTOG 0813 / 0915 Table 1"
 
+    /// 判定表がどこから来たのかの説明。
+    ///
+    /// **この表は公表論文には載っていない。**論文（RTOG 0813 は J Clin Oncol 2019、
+    /// RTOG 0915 は Int J Radiat Oncol Biol Phys 2015）が報告するのは試験の設計と
+    /// 結果であり、適合性の表そのものは各試験のプロトコル文書にある。
+    /// 「PMID を開けば表を確認できる」と読めてはならないので、由来を明示する。
+    static let provenanceNote: LocalizedStringResource = """
+        判定表は RTOG 0813 / 0915 のプロトコル文書 Table 1（いずれも p.16「Conformality of \
+        Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in \
+        Heterogeneous Tissue」）から転記しています。両プロトコルの表は逐字照合の結果、\
+        誤植を含めて完全に同一でした。下に挙げた論文は各試験の設計と結果を報告するもので、\
+        この表そのものは含みません。
+        """
+
+    /// 転記にあたって加えた補正。黙って直すと、原典と突き合わせた人が食い違いに戸惑う。
+    static let correctionNote: LocalizedStringResource = """
+        原典の 3 箇所（PTV 3.8 cc の R100% Minor、PTV 126.0 / 163.0 cc の D2cm Minor）は \
+        不等号の向きが他の全行と逆に記されています。値が単調増加していることから誤植と判断し、\
+        他の行に揃えて転記しています。
+        """
+
     /// 体積に依存しない許容値
     static let r100None = 1.2
     static let r100Minor = 1.5

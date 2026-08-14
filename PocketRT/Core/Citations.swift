@@ -115,13 +115,44 @@ enum Citations {
         journal: "Radiother Oncol", year: 1999,
         pmid: "10577696")
 
+    // MARK: - 品質指標の逸脱判定に用いるプロトコル
+    //
+    // ここに置く 2 件は、線量分割プリセットの出典ではなく、品質タブの
+    // 逸脱判定表（ConformityCriteria）の背景にある試験である。
+    //
+    // **重要**: 判定に使う Table 1 は、下記の公表論文ではなく各試験の
+    // プロトコル文書に載っている。論文は試験の設計と結果を報告するもので、
+    // 適合性の表そのものは含まない。したがって「この論文を見れば表を
+    // 確認できる」と読めてはならない。表の出所は ConformityCriteria の
+    // 帰属表示と出典一覧の注記で別に示す（app/docs/data-sources.md §B2）。
+
+    static let rtog0915 = Citation(
+        id: "rtog0915", shortLabel: "RTOG 0915",
+        authors: "Videtic GM, Hu C, Singh AK, et al.",
+        title: "A Randomized Phase 2 Study Comparing 2 Stereotactic Body Radiation Therapy Schedules for Medically Inoperable Patients With Stage I Peripheral Non-Small Cell Lung Cancer: NRG Oncology RTOG 0915 (NCCTG N0927).",
+        journal: "Int J Radiat Oncol Biol Phys", year: 2015,
+        pmid: "26530743", doi: "10.1016/j.ijrobp.2015.07.2260")
+
+    static let rtog0813 = Citation(
+        id: "rtog0813", shortLabel: "RTOG 0813",
+        authors: "Bezjak A, Paulus R, Gaspar LE, et al.",
+        title: "Safety and Efficacy of a Five-Fraction Stereotactic Body Radiotherapy Schedule for Centrally Located Non-Small-Cell Lung Cancer: NRG Oncology/RTOG 0813 Trial.",
+        journal: "J Clin Oncol", year: 2019,
+        pmid: "30943123", doi: "10.1200/JCO.18.00622")
+
+    /// 逸脱判定に関わる文献。`all`（線量分割プリセットの出典）とは別に持つ。
+    /// 混ぜると、プリセットの出典一覧に判定用の文献が紛れ込む。
+    static let conformity: [Citation] = [rtog0915, rtog0813]
+
     static let all: [Citation] = [
         chhip, startB, fastForward, whelan, jcog0403, jrosg10_1, jcog0303, jcog0909, rtog9005, boneMetsMeta,
         jastroHeadNeck, jastroProstate, jastroBreast, jastroWholeBrain, jastroAcoustic,
         stupp, bonePainTrial
     ]
 
+    /// id から引く。`all`（プリセットの出典）と `conformity`（判定表の背景）の
+    /// 両方を探す。片方だけを探すと、呼び出し元が増えたときに黙って nil を返す。
     static func byID(_ id: String) -> Citation? {
-        all.first { $0.id == id }
+        all.first { $0.id == id } ?? conformity.first { $0.id == id }
     }
 }

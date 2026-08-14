@@ -70,8 +70,33 @@ struct CitationListView: View {
                     }
                 }
             }
+
+            // 品質タブの逸脱判定は「Per protocol / Minor / Major」という、
+            // プリセットの表示より強い臨床的な言明をする。この画面はアプリが
+            // 何を根拠にしているかを確かめる場所なので、判定の根拠もここで
+            // 確認できなければならない。プリセットの出典とは節を分ける。
+            Section {
+                Text(ConformityCriteria.provenanceNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                ForEach(Citations.conformity) { c in
+                    CitationRow(citation: c)
+                        .padding(.vertical, 2)
+                }
+
+                Text(ConformityCriteria.correctionNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+
+                Text("表にない PTV 体積は、原典 Note 1「For values of PTV dimension or volume not specified, linear interpolation between table entries is required.」に従って線形補間します。表の範囲（1.8〜163.0 cc）の外では原典に規定がないため、外挿せず判定しません。")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            } header: {
+                Text("品質指標の逸脱判定")
+            }
         }
-        .navigationTitle("プリセットの出典")
+        .navigationTitle("出典")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

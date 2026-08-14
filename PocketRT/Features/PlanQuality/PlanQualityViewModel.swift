@@ -24,6 +24,31 @@ enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
         case .rtog0813: 5...5
         }
     }
+
+    /// 何を調べた試験なのかを 1 行で示す。
+    ///
+    /// 名前と分割数だけでは、その表が自分の症例に当てはまるかを判断できない。
+    /// 対象集団と検討された線量分割を出す。詳しい書誌情報と、判定表が
+    /// 論文ではなくプロトコル文書に由来することは出典一覧で示す。
+    var summary: LocalizedStringResource? {
+        switch self {
+        case .none:
+            nil
+        case .rtog0915:
+            "対象は手術不能の末梢型（中枢気管支から 2 cm 以上）T1-2 N0M0 非小細胞肺癌。34 Gy/1 Fr と 48 Gy/4 Fr を比較した第 2 相ランダム化試験。"
+        case .rtog0813:
+            "対象は手術不能の中心型 T1-2（5 cm 以下）N0M0 非小細胞肺癌。10〜12 Gy/Fr の 5 分割で線量漸増した第 1/2 相試験。最大耐容線量は 12.0 Gy/Fr。"
+        }
+    }
+
+    /// 判定表の背景にある文献。`.none` では判定しないので空。
+    var citations: [Citation] {
+        switch self {
+        case .none:     []
+        case .rtog0915: [Citations.rtog0915]
+        case .rtog0813: [Citations.rtog0813]
+        }
+    }
 }
 
 @Observable
