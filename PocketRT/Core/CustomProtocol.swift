@@ -76,27 +76,30 @@ enum CustomProtocolValidationError: Error, Equatable, Sendable {
     case nameEmpty
     case nameTooLong
     case noteTooLong
-    /// R100% / R50% の閾値が範囲外（0.1〜20）
-    case ratioThresholdOutOfRange
-    /// D2cm / V20 の閾値が範囲外（0.1〜200%）
-    case percentThresholdOutOfRange
+    /// 指標の閾値が範囲外。範囲は指標ごとに異なる（`CustomProtocolValidator.range(for:)`）。
+    case thresholdOutOfRange(MetricKey)
     /// 「基準内」が空欄なのに「許容」だけが入力されている
-    case toleratedWithoutWithin
+    case toleratedWithoutWithin(MetricKey)
     /// `tolerated` が `within` より大きくない
-    case toleratedNotGreaterThanWithin
+    case toleratedNotGreaterThanWithin(MetricKey)
     /// 閾値が 1 つも入力されていない
     case noThresholds
 
+    /// 編集画面は 4 指標 × 2 欄（基準内 / 許容）が並ぶため、メッセージは
+    /// どの指標のことかを名指しする。範囲の値は `range(for:)` からその場で
+    /// 導く（リテラルで書くと、範囲の定数を変えたときに文言が置き去りになる）。
     var message: LocalizedStringResource {
         switch self {
-        case .nameEmpty:                    "名前を入力してください"
-        case .nameTooLong:                  "名前は 40 文字までです"
-        case .noteTooLong:                  "メモは 100 文字までです"
-        case .ratioThresholdOutOfRange:     "R100% / R50% の閾値は 0.1〜20 で入力してください"
-        case .percentThresholdOutOfRange:   "D2cm / V20 の閾値は 0.1〜200 で入力してください"
-        case .toleratedWithoutWithin:       "「基準をやや超える」だけでは判定に使えません。「基準内」も入力してください"
-        case .toleratedNotGreaterThanWithin: "「基準をやや超える」の閾値は「基準内」より大きい値にしてください"
-        case .noThresholds:                 "少なくとも 1 つの指標に閾値を入力してください"
+        case .nameEmpty:    "名前を入力してください"
+        case .nameTooLong:  "名前は 40 文字までです"
+        case .noteTooLong:  "メモは 100 文字までです"
+        case .thresholdOutOfRange(let key):
+            "\(key.displayName) の閾値は \(CustomProtocolValidator.rangeDescription(for: key)) で入力してください"
+        case .toleratedWithoutWithin(let key):
+            "\(key.displayName) の「基準をやや超える」だけでは判定に使えません。「基準内」も入力してください"
+        case .toleratedNotGreaterThanWithin(let key):
+            "\(key.displayName) の「基準をやや超える」の閾値は「基準内」より大きい値にしてください"
+        case .noThresholds: "少なくとも 1 つの指標に閾値を入力してください"
         }
     }
 }
@@ -114,18 +117,22 @@ enum CustomProtocolValidator {
     /// D2cm / V20 の閾値の範囲（処方線量比 %）
     private static let percentRange = 0.1...200.0
 
-    private static func range(for key: MetricKey) -> ClosedRange<Double> {
+    static func range(for key: MetricKey) -> ClosedRange<Double> {
         switch key {
         case .r100, .r50: ratioRange
         case .d2cm, .v20: percentRange
         }
     }
 
-    private static func rangeError(for key: MetricKey) -> CustomProtocolValidationError {
-        switch key {
-        case .r100, .r50: .ratioThresholdOutOfRange
-        case .d2cm, .v20: .percentThresholdOutOfRange
-        }
+    /// エラーメッセージに出す範囲の文字列表現。`range(for:)` から都度導く。
+    /// 上下限が整数値なら小数点以下を付けない（"0.1〜20"）。
+    static func rangeDescription(for key: MetricKey) -> String {
+        let r = range(for: key)
+        return "\(formatBound(r.lowerBound))〜\(formatBound(r.upperBound))"
+    }
+
+    private static func formatBound(_ value: Double) -> String {
+        value == value.rounded() ? String(Int(value)) : String(value)
     }
 
     /// 有限であることを必ず確認する。
@@ -148,15 +155,15 @@ enum CustomProtocolValidator {
 
             guard !trimmedWithin.isEmpty else {
                 // 「基準内」が空欄のとき、「許容」だけが入っていても判定に使えない。
-                guard trimmedTolerated.isEmpty else { return .failure(.toleratedWithoutWithin) }
+                guard trimmedTolerated.isEmpty else { return .failure(.toleratedWithoutWithin(key)) }
                 continue // 両方空欄 = この指標は未設定
             }
 
-            guard let within = finite(trimmedWithin) else { return .failure(rangeError(for: key)) }
+            guard let within = finite(trimmedWithin) else { return .failure(.thresholdOutOfRange(key)) }
 
             var tolerated: Double?
             if !trimmedTolerated.isEmpty {
-                guard let t = finite(trimmedTolerated) else { return .failure(rangeError(for: key)) }
+                guard let t = finite(trimmedTolerated) else { return .failure(.thresholdOutOfRange(key)) }
                 tolerated = t
             }
             numeric[key] = MetricThreshold(within: within, tolerated: tolerated)
@@ -188,15 +195,15 @@ enum CustomProtocolValidator {
             let validRange = range(for: key)
 
             guard threshold.within.isFinite, validRange.contains(threshold.within) else {
-                return .failure(rangeError(for: key))
+                return .failure(.thresholdOutOfRange(key))
             }
 
             if let tolerated = threshold.tolerated {
                 guard tolerated.isFinite, validRange.contains(tolerated) else {
-                    return .failure(rangeError(for: key))
+                    return .failure(.thresholdOutOfRange(key))
                 }
                 guard tolerated > threshold.within else {
-                    return .failure(.toleratedNotGreaterThanWithin)
+                    return .failure(.toleratedNotGreaterThanWithin(key))
                 }
             }
         }
