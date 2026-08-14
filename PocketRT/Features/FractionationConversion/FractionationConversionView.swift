@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct OARConversionView: View {
-    @State private var vm = OARConversionViewModel()
+struct FractionationConversionView: View {
+    @State private var vm = FractionationConversionViewModel()
 
     var body: some View {
         NavigationStack {
@@ -46,8 +46,8 @@ struct OARConversionView: View {
                     Group {
                         Text("換算後の分割").font(.headline)
                         Picker("方式", selection: $vm.mode) {
-                            Text("分割数指定").tag(OARConversionMode.fractions)
-                            Text("1回線量指定").tag(OARConversionMode.dosePerFraction)
+                            Text("分割数指定").tag(FractionationConversionMode.fractions)
+                            Text("1回線量指定").tag(FractionationConversionMode.dosePerFraction)
                         }
                         .pickerStyle(.segmented)
 

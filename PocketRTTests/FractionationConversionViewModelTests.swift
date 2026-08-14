@@ -6,10 +6,10 @@ import Testing
 /// 換算は BED を保つように行う。元の線量分割の BED / EQD2 を換算先の上に
 /// 出すことで、一致しているかを利用者が目で確かめられるようにしている。
 @Suite("線量分割換算")
-struct OARConversionViewModelTests {
+struct FractionationConversionViewModelTests {
 
-    private func makeVM() -> OARConversionViewModel {
-        let vm = OARConversionViewModel()
+    private func makeVM() -> FractionationConversionViewModel {
+        let vm = FractionationConversionViewModel()
         vm.sourceDoseText = "50"
         vm.sourceFractionsText = "25"
         vm.alphaBetaText = "3"

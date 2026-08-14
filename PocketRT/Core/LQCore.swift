@@ -39,7 +39,7 @@ enum LQCore {
     /// 次第で `Int` に変換できない・非有限になるなど、実行時にトラップしうる
     /// 経路は関数内で防ぎ、範囲外の入力には他の異常系と同じ退化した結果
     /// （`fractions: 0` など）を返す。
-    static func convertConstraint(
+    static func convertFractionation(
         sourceDose: Double, sourceFractions: Int, alphaBeta: Double,
         target: ConversionTarget
     ) -> ConversionResult {

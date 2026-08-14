@@ -18,7 +18,7 @@ struct PocketRTApp: App {
                 MultiCourseView()
                     .tabItem { Label("合算", systemImage: "sum") }
 
-                OARConversionView()
+                FractionationConversionView()
                     .tabItem { Label("換算", systemImage: "arrow.left.arrow.right") }
 
                 ScheduleView()

@@ -36,7 +36,9 @@ struct ConformityLimits: Sendable, Equatable {
 ///
 /// **両プロトコルの Table 1 は完全に同一**であることを原典 PDF の逐字照合で確認済み
 /// （app/docs/data-sources.md）。したがって表は 1 つだけ持つ。
-/// 0813 は中心型・5 分割、0915 は末梢型・1〜4 分割で、違いは処方線量と OAR 制約にある。
+/// 0813 は中心型で 5 分割 10〜12 Gy/回、0915 は末梢型で 34 Gy/1 Fr と 48 Gy/4 Fr の
+/// 2 群であり、違いは処方線量と OAR 制約にある。0915 を「1〜4 分割」と書くと、
+/// 試験が検討していない 2・3 分割を含んでしまう（`ProtocolSelection.studiedSchedules`）。
 ///
 /// 本判定は**公表された表の参照**であり、推奨や指示ではない。
 enum ConformityCriteria {

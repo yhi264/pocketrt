@@ -1,16 +1,16 @@
 import Foundation
 
-enum OARConversionMode: Hashable {
+enum FractionationConversionMode: Hashable {
     case fractions
     case dosePerFraction
 }
 
 @Observable
-final class OARConversionViewModel {
+final class FractionationConversionViewModel {
     var sourceDoseText: String = "50"
     var sourceFractionsText: String = "25"
     var alphaBetaText: String = "3"
-    var mode: OARConversionMode = .fractions
+    var mode: FractionationConversionMode = .fractions
     var targetFractionsText: String = "10"
     var targetDoseFxText: String = "3.0"
 
@@ -82,7 +82,7 @@ final class OARConversionViewModel {
         case .fractions: .fractions(targetFractions ?? 0)
         case .dosePerFraction: .dosePerFraction(targetDoseFx ?? 0)
         }
-        return LQCore.convertConstraint(
+        return LQCore.convertFractionation(
             sourceDose: D, sourceFractions: n, alphaBeta: ab, target: target
         )
     }

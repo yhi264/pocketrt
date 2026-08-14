@@ -101,12 +101,12 @@ struct LQCoreCumulativeTests {
 
 // MARK: - Convert: fractions mode
 
-@Suite("LQCore.convertConstraint.fractions")
+@Suite("LQCore.convertFractionation.fractions")
 struct LQCoreConvertFractionsTests {
 
     @Test("50Gy/25Fr (α/β=3) → 10Fr 換算で D≈37.2 Gy")
     func standardToHypo() {
-        let result = LQCore.convertConstraint(
+        let result = LQCore.convertFractionation(
             sourceDose: 50.0, sourceFractions: 25, alphaBeta: 3.0,
             target: .fractions(10)
         )
@@ -120,7 +120,7 @@ struct LQCoreConvertFractionsTests {
 
     @Test("28Gy/10Fr (α/β=3) → 3Fr 換算")
     func conversionHigherHypo() {
-        let result = LQCore.convertConstraint(
+        let result = LQCore.convertFractionation(
             sourceDose: 28.0, sourceFractions: 10, alphaBeta: 3.0,
             target: .fractions(3)
         )
@@ -135,12 +135,12 @@ struct LQCoreConvertFractionsTests {
 
 // MARK: - Convert: dosePerFraction mode
 
-@Suite("LQCore.convertConstraint.dosePerFraction")
+@Suite("LQCore.convertFractionation.dosePerFraction")
 struct LQCoreConvertDoseTests {
 
     @Test("50Gy/25Fr (α/β=3) → 3Gy/Fr 指定で n=14 D=42.0")
     func standardToDoseFx() {
-        let result = LQCore.convertConstraint(
+        let result = LQCore.convertFractionation(
             sourceDose: 50.0, sourceFractions: 25, alphaBeta: 3.0,
             target: .dosePerFraction(3.0)
         )
@@ -152,7 +152,7 @@ struct LQCoreConvertDoseTests {
 
     @Test("28Gy/10Fr (α/β=3) → 8Gy/Fr 指定で n=2 D=16.0")
     func sbrtToSingleFraction() {
-        let result = LQCore.convertConstraint(
+        let result = LQCore.convertFractionation(
             sourceDose: 28.0, sourceFractions: 10, alphaBeta: 3.0,
             target: .dosePerFraction(8.0)
         )
@@ -165,9 +165,9 @@ struct LQCoreConvertDoseTests {
     func extremelySmallDoseFractionDoesNotCrash() {
         // n_b_real = BED / (d_b * (1 + d_b/alphaBeta)) は d_b が 0 に近いほど
         // 発散する。呼び出し元（ViewModel）は d_b を 0.1〜30 に制限しているが、
-        // convertConstraint 自体はその検証を持たない純粋関数なので、
+        // convertFractionation 自体はその検証を持たない純粋関数なので、
         // 範囲外の入力を直接渡してもトラップしないことを確かめる。
-        let result = LQCore.convertConstraint(
+        let result = LQCore.convertFractionation(
             sourceDose: 200.0, sourceFractions: 1, alphaBeta: 0.5,
             target: .dosePerFraction(1e-300)
         )
@@ -191,7 +191,7 @@ struct LQCoreConvertDoseTests {
         // ここで確かめたいのは、denom が Infinity に発散する側の経路も
         // （guard に入る側の経路と同様に）決定的な値を返し、クラッシュしたり
         // NaN が紛れ込んだりしないこと。
-        let result = LQCore.convertConstraint(
+        let result = LQCore.convertFractionation(
             sourceDose: 200.0, sourceFractions: 1, alphaBeta: 0.5,
             target: .dosePerFraction(1e300)
         )
