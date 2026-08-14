@@ -58,6 +58,15 @@ enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
         return schedules.map(\.compactLabel).joined(separator: "・")
     }
 
+    /// プルダウンの各行に出す文字列。部位と線量分割を 1 行にまとめる。
+    ///
+    /// 畳んだときは `displayName` だけを出すので、ここが長くても
+    /// 選択後の表示は短いままになる。
+    var menuLabel: String {
+        guard let detail = selectionDetail else { return displayName }
+        return "\(displayName)  \(detail)"
+    }
+
     /// 何を調べた試験なのかを 1 行で示す。
     ///
     /// 名前と分割数だけでは、その表が自分の症例に当てはまるかを判断できない。

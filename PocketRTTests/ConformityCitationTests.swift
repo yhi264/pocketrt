@@ -83,6 +83,19 @@ struct ConformityCitationTests {
     @Test("判定しないは線量分割を出さない")
     func noneHasNoSelectionDetail() {
         #expect(ProtocolSelection.none.selectionDetail == nil)
+        // 畳んだ表示にも余計な区切りが出ないこと
+        #expect(ProtocolSelection.none.menuLabel == ProtocolSelection.none.displayName)
+    }
+
+    @Test("プルダウンの行は部位と線量分割の両方を含む")
+    func menuLabelCarriesBothSiteAndSchedule() {
+        // 畳んだときは displayName だけを出すので、行が長くても
+        // 選択後の表示は短いままになる
+        for p in ProtocolSelection.allCases {
+            #expect(p.menuLabel.hasPrefix(p.displayName))
+            guard let detail = p.selectionDetail else { continue }
+            #expect(p.menuLabel.contains(detail), "\(p.rawValue) の行に線量分割が無い")
+        }
     }
 
     @Test("選択肢の線量分割は検討された線量分割と一致する")
