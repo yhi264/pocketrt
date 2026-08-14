@@ -1,16 +1,35 @@
 import Foundation
 
 /// 逸脱の段階。原典 Note 2 により「minor を超えるものは major」。
+///
+/// 段階名は出典によって使い分ける（仕様 §3.1）。「Per protocol」は RTOG の
+/// プロトコル遵守を指す語であり、利用者が自分で登録した基準に対してこの語を
+/// 出すのは語の誤用になる。段階そのもの（3 段階の重み付け・色）は出典に
+/// よらず共通で、変わるのは表示名だけ。
 enum DeviationLevel: String, Sendable {
     case perProtocol
     case minor
     case major
 
+    /// 公表プロトコル（RTOG 0813 / 0915 など）向けの表示名。**これが既定であり、
+    /// 挙動を変えてはならない。** 出荷判定に使われている画面がこれを直接
+    /// 参照している。
     var displayName: String {
         switch self {
         case .perProtocol: String(localized: "Per protocol")
         case .minor:       String(localized: "Minor deviation")
         case .major:       String(localized: "Major deviation")
+        }
+    }
+
+    /// 利用者定義の基準向けの表示名（仕様 §3.1）。「基準内 / 基準をやや超える /
+    /// 基準を超える」。「逸脱（deviation）」も「プロトコルからの逸脱」を
+    /// 含意するので使わない。
+    var customDisplayName: String {
+        switch self {
+        case .perProtocol: String(localized: "基準内")
+        case .minor:       String(localized: "基準をやや超える")
+        case .major:       String(localized: "基準を超える")
         }
     }
 }
@@ -148,9 +167,86 @@ enum ConformityCriteria {
     }
 
     /// 値を許容値と照合する。表の表記が `<` のため境界値は厳密に判定する。
+    ///
+    /// **この関数の挙動を変えてはならない。** RTOG 0813 / 0915 の判定表
+    /// （出荷判定に使われている）が直接呼んでいる（`PlanQualityViewModel`）。
+    /// 片側判定（値が小さいほど良い）のみを扱う。両側判定が要る場合は
+    /// 下の `judge(value:upperNone:upperMinor:lowerNone:lowerMinor:)` を使う
+    /// （この関数はそちらの内部実装としても使われる）。
     static func judge(value: Double, none: Double, minor: Double) -> DeviationLevel {
         if value < none { return .perProtocol }
         if value < minor { return .minor }
         return .major
+    }
+
+    /// 値を許容範囲と照合する（両側判定）。
+    ///
+    /// RTOG 0813 / 0915 の判定表はすべて片側（値が小さいほど良い）だが、
+    /// 頭部定位照射の判定基準（Shaw 1993 の PITV 等）や利用者定義の基準には
+    /// 両側（下限・上限の両方を持つ）ものがある。この関数は D2（自施設の
+    /// 判定基準）専用ではなく、両側判定を要る経路すべてで共通に使う
+    /// （仕様 §2.3）。
+    ///
+    /// - 上限側（`value` が小さいほど良い方向）: `upperNone` 未満なら基準内。
+    ///   `upperMinor` を指定すると、`upperNone` 以上 `upperMinor` 未満は
+    ///   minor、`upperMinor` 以上は major の 3 段階になる。`upperMinor` を
+    ///   省略すると、`upperNone` 未満か否かだけの 2 段階（基準内 / major）
+    ///   になる。境界の扱いは `judge(value:none:minor:)` と同じ（`<` で
+    ///   厳密に判定する）。
+    /// - 下限側（`value` が大きいほど良い方向）: 上限側の鏡像。`lowerNone`
+    ///   より大きければ基準内。`lowerMinor` を指定すると、`lowerMinor` 未満
+    ///   `lowerNone` 以下は minor、`lowerMinor` 以下は major の 3 段階に
+    ///   なる。省略すると 2 段階になる。境界は上限側と対称に、ちょうど
+    ///   境界の値は「基準内」側ではなく悪い側に倒す（`judge(value:none:minor:)`
+    ///   の境界の向きをそのまま鏡映しにしたもの）。
+    /// - 上限・下限は独立に指定でき、どちらも省略できる。両方指定した場合は
+    ///   両側とも判定し、悪い方の段階を返す。
+    /// - 上限・下限のどちらも指定しない場合は判定できないので `nil` を返す。
+    ///   呼び出し側はこれを「この指標は判定しない」の意味に使ってよい
+    ///   （0 や「基準内」にしてはならない。仕様 §2.2 / §4.4 系の要件）。
+    static func judge(value: Double,
+                       upperNone: Double? = nil, upperMinor: Double? = nil,
+                       lowerNone: Double? = nil, lowerMinor: Double? = nil) -> DeviationLevel? {
+        guard upperNone != nil || lowerNone != nil else { return nil }
+
+        var level = DeviationLevel.perProtocol
+
+        if let upperNone {
+            let upperLevel: DeviationLevel
+            if let upperMinor {
+                upperLevel = judge(value: value, none: upperNone, minor: upperMinor)
+            } else {
+                upperLevel = value < upperNone ? .perProtocol : .major
+            }
+            level = worse(level, upperLevel)
+        }
+
+        if let lowerNone {
+            // 下限側は上限側の鏡像。符号を反転させれば同じ判定ロジックを
+            // そのまま使い回せる（`-value < -lowerNone` は `value > lowerNone`
+            // と同値）。境界の扱いも上限側と対称になる。
+            let lowerLevel: DeviationLevel
+            if let lowerMinor {
+                lowerLevel = judge(value: -value, none: -lowerNone, minor: -lowerMinor)
+            } else {
+                lowerLevel = -value < -lowerNone ? .perProtocol : .major
+            }
+            level = worse(level, lowerLevel)
+        }
+
+        return level
+    }
+
+    /// 2 つの段階のうち、より重い方を返す（perProtocol < minor < major）。
+    private static func worse(_ a: DeviationLevel, _ b: DeviationLevel) -> DeviationLevel {
+        severityRank(a) >= severityRank(b) ? a : b
+    }
+
+    private static func severityRank(_ level: DeviationLevel) -> Int {
+        switch level {
+        case .perProtocol: 0
+        case .minor: 1
+        case .major: 2
+        }
     }
 }

@@ -100,4 +100,111 @@ struct DeviationJudgementTests {
         // ちょうど minor の値は minor ではなく major
         #expect(ConformityCriteria.judge(value: 5.5, none: 4.5, minor: 5.5) == .major)
     }
+
+    // MARK: - 0813 / 0915 の判定結果が変わっていないことの固定（仕様 §2.3 改定の影響確認）
+
+    @Test("R100%（体積によらず一定）の判定結果は改定前と変わらない。境界値を含む")
+    func r100JudgementUnchanged() {
+        #expect(ConformityCriteria.judge(value: 1.1, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 1.2, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor) == .minor)
+        #expect(ConformityCriteria.judge(value: 1.5, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor) == .major)
+    }
+
+    @Test("V20（体積によらず一定）の判定結果は改定前と変わらない。境界値を含む")
+    func v20JudgementUnchanged() {
+        #expect(ConformityCriteria.judge(value: 9.9, none: ConformityCriteria.v20None, minor: ConformityCriteria.v20Minor) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 10.0, none: ConformityCriteria.v20None, minor: ConformityCriteria.v20Minor) == .minor)
+        #expect(ConformityCriteria.judge(value: 15.0, none: ConformityCriteria.v20None, minor: ConformityCriteria.v20Minor) == .major)
+    }
+
+    @Test("R50% / D2cm（PTV 22.0 cc の行）の判定結果は改定前と変わらない。境界値を含む")
+    func volumeDependentJudgementUnchanged() {
+        let l = ConformityCriteria.limits(ptvVolume: 22.0)!
+        // r50: None 4.5, Minor 5.5
+        #expect(ConformityCriteria.judge(value: 4.4, none: l.r50None, minor: l.r50Minor) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 4.5, none: l.r50None, minor: l.r50Minor) == .minor)
+        #expect(ConformityCriteria.judge(value: 5.5, none: l.r50None, minor: l.r50Minor) == .major)
+        // d2cm: None 54.0, Minor 63.0
+        #expect(ConformityCriteria.judge(value: 53.9, none: l.d2cmNone, minor: l.d2cmMinor) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 54.0, none: l.d2cmNone, minor: l.d2cmMinor) == .minor)
+        #expect(ConformityCriteria.judge(value: 63.0, none: l.d2cmNone, minor: l.d2cmMinor) == .major)
+    }
+}
+
+@Suite("ConformityCriteria 両側判定（仕様 §2.3）")
+struct TwoSidedDeviationJudgementTests {
+
+    // MARK: - 上限のみ・下限のみ・両方・どちらも無し
+
+    @Test("上限のみ: 従来の片側判定と同じ結果になる（judge(value:none:minor:) の結果と一致）")
+    func upperOnlyMatchesSingleSidedJudge() {
+        for value in [4.0, 4.5, 5.0, 5.5, 6.0] {
+            let expected = ConformityCriteria.judge(value: value, none: 4.5, minor: 5.5)
+            let actual = ConformityCriteria.judge(value: value, upperNone: 4.5, upperMinor: 5.5)
+            #expect(actual == expected, "value=\(value)")
+        }
+    }
+
+    @Test("上限のみ・2段階（upperMinor 省略）: upperNone 未満なら基準内、それ以外は major")
+    func upperOnlyTwoStage() {
+        #expect(ConformityCriteria.judge(value: 4.4, upperNone: 4.5) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 4.5, upperNone: 4.5) == .major)
+        #expect(ConformityCriteria.judge(value: 100, upperNone: 4.5) == .major)
+    }
+
+    @Test("下限のみ・3段階: lowerNone より大きければ基準内、下回るほど段階が悪化する")
+    func lowerOnlyThreeStage() {
+        // lowerNone: 1.0, lowerMinor: 0.9 のような下限判定（頭部定位照射 PITV を想定した形）
+        #expect(ConformityCriteria.judge(value: 1.1, lowerNone: 1.0, lowerMinor: 0.9) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 1.0, lowerNone: 1.0, lowerMinor: 0.9) == .minor, "境界（lowerNone ちょうど）は基準内ではなく悪い側")
+        #expect(ConformityCriteria.judge(value: 0.95, lowerNone: 1.0, lowerMinor: 0.9) == .minor)
+        #expect(ConformityCriteria.judge(value: 0.9, lowerNone: 1.0, lowerMinor: 0.9) == .major, "境界（lowerMinor ちょうど）は minor ではなく major")
+        #expect(ConformityCriteria.judge(value: 0.5, lowerNone: 1.0, lowerMinor: 0.9) == .major)
+    }
+
+    @Test("下限のみ・2段階（lowerMinor 省略）: lowerNone より大きければ基準内、それ以外は major")
+    func lowerOnlyTwoStage() {
+        #expect(ConformityCriteria.judge(value: 1.1, lowerNone: 1.0) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 1.0, lowerNone: 1.0) == .major)
+        #expect(ConformityCriteria.judge(value: 0, lowerNone: 1.0) == .major)
+    }
+
+    @Test("両方: 範囲外（下限未満・上限以上）が逸脱。範囲内は基準内")
+    func bothSides() {
+        // 頭部定位照射 PITV を想定した形: upperNone 2.0 / upperMinor 2.5 / lowerNone 1.0 / lowerMinor 0.9
+        #expect(ConformityCriteria.judge(value: 1.5, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .perProtocol, "範囲の中央")
+        #expect(ConformityCriteria.judge(value: 1.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .minor, "下限境界ちょうどは悪い側")
+        #expect(ConformityCriteria.judge(value: 0.9, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "下限の minor 境界ちょうどは major")
+        #expect(ConformityCriteria.judge(value: 2.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .minor, "上限境界ちょうどは悪い側")
+        #expect(ConformityCriteria.judge(value: 2.5, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "上限の minor 境界ちょうどは major")
+        #expect(ConformityCriteria.judge(value: 0.1, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "下限を大きく下回る")
+        #expect(ConformityCriteria.judge(value: 10.0, upperNone: 2.0, upperMinor: 2.5, lowerNone: 1.0, lowerMinor: 0.9) == .major, "上限を大きく上回る")
+    }
+
+    @Test("どちらも無し: 判定できないので nil を返す（0 や基準内にしない）")
+    func neitherSideReturnsNil() {
+        #expect(ConformityCriteria.judge(value: 1.0) == nil)
+        #expect(ConformityCriteria.judge(value: 0) == nil)
+        #expect(ConformityCriteria.judge(value: -100) == nil)
+    }
+
+    // MARK: - 段階名の出典切り替え（仕様 §3.1）
+
+    @Test("段階名が出典で切り替わる")
+    func displayNameDiffersBySource() {
+        #expect(DeviationLevel.perProtocol.displayName != DeviationLevel.perProtocol.customDisplayName)
+        #expect(DeviationLevel.minor.displayName != DeviationLevel.minor.customDisplayName)
+        #expect(DeviationLevel.major.displayName != DeviationLevel.major.customDisplayName)
+
+        #expect(DeviationLevel.perProtocol.customDisplayName == "基準内")
+        #expect(DeviationLevel.minor.customDisplayName == "基準をやや超える")
+        #expect(DeviationLevel.major.customDisplayName == "基準を超える")
+    }
+
+    @Test("公表プロトコル側の段階名が変わっていない")
+    func publishedProtocolDisplayNameUnchanged() {
+        #expect(DeviationLevel.perProtocol.displayName == "Per protocol")
+        #expect(DeviationLevel.minor.displayName == "Minor deviation")
+        #expect(DeviationLevel.major.displayName == "Major deviation")
+    }
 }
