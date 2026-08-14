@@ -153,15 +153,50 @@ Coverage は数値指標ではなく「90% / 80% 等線量線が標的を完全�
 計算例は境界そのものを踏んでいないため、上記 3 箇所の未定義は解消されない。
 **実装時にどう扱うかを決め、アプリ内に明示する。**（0813 / 0915 で誤植の補正を明示したのと同じ扱い）
 
-### 併せて入手した文書（未照合）
+### 併せて入手した文書（照合済み・2026-08-14）
 
-利用者が同時に提供。本仕様では未使用。
+利用者が同時に提供。**両方を通読した結果、どちらも逸脱判定の閾値を持たない。**
+Shaw 1993 が per protocol / minor / major の閾値を持つ唯一の文書である。
+次に同じ調査をする人が読み直さずに済むよう、何が書かれていたかを残す。
 
-- Halvorsen PH, et al. AAPM-RSS Medical Physics Practice Guideline 9.a. for SRS-SBRT.
-  *J Appl Clin Med Phys.* 2017. DOI 10.1002/acm2.12146
-- Shakeshaft J, et al. Clinical Trial Credentialing for Stereotactic Radiosurgery and Radiotherapy of
-  Brain Metastases: Recommendations From the TROG SRS Technical Working Group.
-  *J Med Imaging Radiat Oncol.* 2026;70(2):226-236. DOI 10.1111/1754-9485.70064
+#### Halvorsen PH, et al. AAPM-RSS Medical Physics Practice Guideline 9.a. for SRS-SBRT
+
+*J Appl Clin Med Phys.* 2017;18(5):10-21. DOI 10.1002/acm2.12146
+
+**判定基準は無い。** Table 1〜3 は**装置の QA 許容値**である（レーザー位置合わせ 1 mm、
+放射線アイソセントリシティ 1.0 mm、出力恒常性 ±3%、E2E 線量評価 ±5% 等）。
+機械の QA であって、計画の品質を段階分けする基準ではない。
+
+§4.b.g に「標的被覆・線量落ち・適合性指標・重要臓器の線量目標を明記し放射線腫瘍医が
+署名すべき」とあるが、数値の閾値は示されていない。
+
+#### Shakeshaft J, et al. TROG SRS Technical Working Group
+
+*J Med Imaging Radiat Oncol.* 2026;70(2):226-236. DOI 10.1111/1754-9485.70064
+
+**判定基準は無い。** Table 1〜5 はすべて手順・文書化の勧告（"Document…" "Confirm…"）、
+Table 6 は幾何学的精度の監査結果であって基準ではない。
+
+ただし **§3.3.7 Dose Distribution Metrics に、本アプリに関わる記述が 3 つある。**
+
+> Required dose metrics (such as near-max, near-min, conformity index) should be defined in the
+> trial protocol. Note that some dose metrics, for example, conformity index, have multiple
+> definitions and therefore the protocol should define the expected calculation method. ...
+> It is recommended that the ICRU 91 Conformity Index, Gradient Index, near-maximum, and
+> near-minimum doses are reported as a minimum requirement. As discussed in ICRU 91, where
+> multiple PTVs are close to each other are likely to be present (as is commonly the case with BM),
+> calculation of the gradient index may not be possible. Therefore, it may be helpful to include in
+> the trial protocol reporting of additional metrics which have clinical relevance, such as normal
+> brain V12Gy (or V10Gy) excluding CTVs.
+
+| 記述 | 本アプリへの意味 |
+|---|---|
+| 適合性指数には**複数の定義**があり、どの計算方法かを定めるべき | **既存の設計判断の裏づけ。** アプリは CI (RTOG) と CI (Paddick) を別ラベルで併記しており、`manual-tests.md` §1.1 に「ラベルのない数値は曖昧で危険」という理由付きの確認項目がある |
+| 標的が近接して複数ある場合、**gradient index は計算できないことがある** | **アプリの穴。** GI (Paddick) を無条件に計算・表示しており、この但し書きが無い。多発脳転移は頭部 SRS の主要な適応である |
+| 正常脳 **V12Gy**（または V10Gy、CTV 除く）が臨床的に意味を持つ | アプリは計算していない。将来の候補 |
+
+§3.3.8 は「処方と報告は ICRU Report 91 に従うことを強く推奨する」としている。
+ICRU 91 は本アプリで未参照。
 
 ---
 
