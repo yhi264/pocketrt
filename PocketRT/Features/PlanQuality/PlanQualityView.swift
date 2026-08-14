@@ -76,7 +76,7 @@ struct PlanQualityView: View {
                     Divider()
 
                     Group {
-                        Text("指標プロトコル").font(.headline)
+                        Text("プロトコル").font(.headline)
                         // Picker(.menu) ではなく Menu を使う。Picker は畳んだときの
                         // 表示が選択行のラベルそのものになるため、行に線量分割まで
                         // 併記すると畳んだ側が長くなって切れる。Menu なら畳んだ表示と
@@ -105,7 +105,7 @@ struct PlanQualityView: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .accessibilityLabel("指標プロトコル")
+                        .accessibilityLabel("プロトコル")
                         .accessibilityValue(vm.selectedProtocol.displayName)
 
                         // 名前と分割数だけでは、その表が自分の症例に当てはまるかを

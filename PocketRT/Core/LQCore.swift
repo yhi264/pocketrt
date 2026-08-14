@@ -31,7 +31,7 @@ enum LQCore {
         }
     }
 
-    /// OAR 制約換算
+    /// 線量分割換算。OAR の制約に限らず、腫瘍の処方にも同じ式が使える
     /// sourceDose/sourceFractions/alphaBeta から BED を計算し、target に応じて変換
     ///
     /// 入力の臨床的な妥当性（線量・分割数・α/β の範囲）はここでは検証しない。

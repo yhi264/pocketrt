@@ -19,13 +19,13 @@ struct Course: Hashable, Identifiable {
     }
 }
 
-/// OAR制約換算の指定方式
+/// 線量分割換算の指定方式
 enum ConversionTarget: Hashable {
     case fractions(Int)
     case dosePerFraction(Double)
 }
 
-/// OAR制約換算の結果
+/// 線量分割換算の結果
 struct ConversionResult: Hashable {
     let totalDose: Double
     let dosePerFraction: Double
