@@ -155,4 +155,115 @@ struct CustomProtocolStoreModelTests {
         #expect(model.loadFailure != nil, "直っていないファイルを読み直しても復旧してはいけない")
         #expect(model.protocols.isEmpty)
     }
+
+    // MARK: - 失敗の種類ごとの復旧経路（仕様 §4.4）
+
+    @Test("失敗の種類が保持され、呼び出し側から判別できる（内容破損）")
+    func loadFailureKindForCorruptedContent() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-custom-protocol-kind-corrupted-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"schemaVersion":1,"protocols":"not-an-array"}"#.utf8).write(to: url)
+
+        let model = CustomProtocolStoreModel(store: CustomProtocolStore(fileURL: url))
+        #expect(model.loadFailureKind == .corruptedContent)
+    }
+
+    @Test("失敗の種類が保持され、呼び出し側から判別できる（読み取り不能）")
+    func loadFailureKindForUnreadableFile() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-custom-protocol-kind-unreadable-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+
+        let model = CustomProtocolStoreModel(store: CustomProtocolStore(fileURL: url))
+        #expect(model.loadFailureKind == .unreadableFile)
+    }
+
+    @Test("失敗の種類が保持され、呼び出し側から判別できる（未対応バージョン）")
+    func loadFailureKindForUnsupportedSchemaVersion() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-custom-protocol-kind-version-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"schemaVersion":99,"protocols":[]}"#.utf8).write(to: url)
+
+        let model = CustomProtocolStoreModel(store: CustomProtocolStore(fileURL: url))
+        #expect(model.loadFailureKind == .unsupportedSchemaVersion(99))
+    }
+
+    @Test("未対応バージョンのとき、破棄のメソッドは何もしない")
+    func discardDoesNothingForUnsupportedSchemaVersion() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-custom-protocol-discard-version-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let original = #"{"schemaVersion":99,"protocols":[]}"#
+        try Data(original.utf8).write(to: url)
+
+        let model = CustomProtocolStoreModel(store: CustomProtocolStore(fileURL: url))
+        #expect(model.loadFailureKind == .unsupportedSchemaVersion(99))
+
+        let discarded = model.discardCorruptedData()
+
+        #expect(discarded == false, "アプリを更新すれば読めるはずのデータを破棄してはいけない")
+        #expect(model.loadFailure != nil, "詰みが解除されてはいけない")
+        #expect(model.loadFailureKind == .unsupportedSchemaVersion(99))
+        let after = try String(contentsOf: url, encoding: .utf8)
+        #expect(after == original, "ファイルが書き換えられてはいけない")
+    }
+
+    @Test("読み取り不能のとき、破棄のメソッドは何もしない")
+    func discardDoesNothingForUnreadableFile() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-custom-protocol-discard-unreadable-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+
+        let model = CustomProtocolStoreModel(store: CustomProtocolStore(fileURL: url))
+        #expect(model.loadFailureKind == .unreadableFile)
+
+        let discarded = model.discardCorruptedData()
+
+        #expect(discarded == false, "権限・I/O 障害で開けないだけのデータを破棄してはいけない")
+        #expect(model.loadFailure != nil, "詰みが解除されてはいけない")
+        #expect(model.loadFailureKind == .unreadableFile)
+        var isDir: ObjCBool = false
+        #expect(FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir))
+        #expect(isDir.boolValue, "ディレクトリのままであること（上書きされていない）")
+    }
+
+    @Test("内容破損のときだけ破棄が働き、その後に登録できる状態になる")
+    func discardWorksForCorruptedContentAndAllowsRegistration() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pocketrt-custom-protocol-discard-corrupted-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"schemaVersion":1,"protocols":"not-an-array"}"#.utf8).write(to: url)
+
+        let model = CustomProtocolStoreModel(store: CustomProtocolStore(fileURL: url))
+        #expect(model.loadFailureKind == .corruptedContent)
+
+        let discarded = model.discardCorruptedData()
+
+        #expect(discarded == true)
+        #expect(model.loadFailure == nil, "破棄したら詰みが解除され、保存を再開できなければならない")
+        #expect(model.loadFailureKind == nil)
+        #expect(model.protocols.isEmpty)
+
+        // 破棄後に登録できる（保存が再開している）ことを確認する
+        model.add(sample("破棄後に登録したもの"))
+        let reloaded = CustomProtocolStoreModel(store: CustomProtocolStore(fileURL: url))
+        #expect(reloaded.protocols.map(\.name) == ["破棄後に登録したもの"])
+    }
+
+    @Test("hasStore == false のときは破棄も含めて何も働かない")
+    func discardDoesNothingWhenStoreIsNil() throws {
+        let model = CustomProtocolStoreModel(store: nil)
+        #expect(!model.hasStore)
+        #expect(model.loadFailure != nil)
+
+        let discarded = model.discardCorruptedData()
+
+        #expect(discarded == false, "破棄して書き直す保存先がそもそも無い")
+        #expect(model.loadFailure != nil, "保存先が無い状態が解除されてはいけない")
+        #expect(!model.hasStore)
+    }
 }
