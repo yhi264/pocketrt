@@ -129,6 +129,30 @@ enum ProtocolSelection {
 
 ---
 
+## Task 5.5: 判定の配線（2026-08-14 追加）
+
+**当初の計画に欠けていた。** Task 4 で汎用の両側 `judge` を作り、Task 5 で `.custom` を
+選べるようにしたが、**選ばれた `CustomProtocol` の閾値を実際の判定に使う配線がどのタスクにも
+入っていない。** 実装時に指摘を受けて気づいた。
+
+配線が無いと、`.custom` を選んだとき**帰属は利用者定義に変わるのに、判定は RTOG の数値の
+まま出る**。利用者は自施設の基準で判定されたと思い、実際には RTOG の閾値による結果を見る。
+**間違った結果が、正しい見た目で出る。**
+
+Task 5 では暫定的に `.custom` の判定を止めてある。ここで解消する。
+
+- `r100Deviation` / `r50Deviation` / `d2cmDeviation` が、選択中のプロトコルに応じて
+  判定の基準を切り替える
+- `.builtIn` は従来どおり `ConformityCriteria` の表を使う。**判定結果が 1 つも変わらないこと**
+- `.custom` は選ばれた `CustomProtocol` の `thresholds` を使い、両側 `judge` を呼ぶ
+- 閾値の無い指標は `nil`。**0 や「基準内」にしない**
+- 段階名が `.custom` では `customDisplayName` になる
+
+**テスト**: 内蔵の判定結果が不変であること（境界値を含む）、利用者定義の閾値が実際に使われる
+こと、閾値の無い指標が判定されないこと、段階名が切り替わること。
+
+---
+
 ## Task 6: 編集画面
 
 `Features/PlanQuality/CustomProtocolEditorView.swift` を新規作成する。
