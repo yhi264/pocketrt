@@ -126,13 +126,12 @@ enum CustomProtocolValidator {
 
     /// エラーメッセージに出す範囲の文字列表現。`range(for:)` から都度導く。
     /// 上下限が整数値なら小数点以下を付けない（"0.1〜20"）。
+    ///
+    /// 整形は `DoseFormat.plainString` に寄せる。独自の整形処理をここに
+    /// 置かないこと（`Core/DoseFormatting.swift` 冒頭のコメントを参照）。
     static func rangeDescription(for key: MetricKey) -> String {
         let r = range(for: key)
-        return "\(formatBound(r.lowerBound))〜\(formatBound(r.upperBound))"
-    }
-
-    private static func formatBound(_ value: Double) -> String {
-        value == value.rounded() ? String(Int(value)) : String(value)
+        return "\(DoseFormat.plainString(r.lowerBound))〜\(DoseFormat.plainString(r.upperBound))"
     }
 
     /// 有限であることを必ず確認する。
