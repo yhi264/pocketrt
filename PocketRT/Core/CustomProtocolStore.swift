@@ -32,6 +32,12 @@ enum CustomProtocolStoreError: Error, Equatable {
 /// （`InstitutionalPresetStore.swift` と実装は共有していない。理由は
 /// Task 2 報告を参照）。
 ///
+/// **`InstitutionalPresetStore` と構造が同一（データ構造とファイル名しか
+/// 違わない）。片方でここに起因する欠陥が見つかったら、もう片方も同じ
+/// 欠陥を持っていないか必ず確認すること。** D1 はこの構造で実際に 5 件の
+/// 欠陥（うち 1 件は復旧不能なクラッシュ）を出した実績がある。共通化は
+/// G2 提出後に行う予定（ROADMAP）。それまでは 2 箇所を手で揃える。
+///
 /// 保存先の URL を注入できるようにしてある。テストで実際のアプリの
 /// 保存先を触らずに検証するため。
 struct CustomProtocolStore {

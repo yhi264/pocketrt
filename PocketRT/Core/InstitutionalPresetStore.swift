@@ -17,6 +17,13 @@ enum InstitutionalPresetStoreError: Error, Equatable {
 
 /// 自施設プリセットを JSON ファイルに保存する。
 ///
+/// **`Core/CustomProtocolStore.swift`（D2・自施設の判定基準）と構造が同一
+/// （データ構造とファイル名しか違わない）。片方でここに起因する欠陥が
+/// 見つかったら、もう片方も同じ欠陥を持っていないか必ず確認すること。**
+/// この store は過去に 5 件の欠陥（うち 1 件は復旧不能なクラッシュ）を
+/// 出した実績がある。共通化は G2 提出後に行う予定（ROADMAP）。それまでは
+/// 2 箇所を手で揃える。
+///
 /// 保存先の URL を注入できるようにしてある。テストで実際のアプリの
 /// 保存先を触らずに検証するため。
 struct InstitutionalPresetStore {
