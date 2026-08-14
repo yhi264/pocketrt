@@ -64,6 +64,28 @@
 
 **方針: 安全側に寄せる。** 境界の値は重い方の段階に入れる。臨床判断を促す側に倒す。
 
+**この方針は、原典が定めていない境界にだけ適用する。原典が明示している境界には適用しない。**
+（2026-08-14 追記。実装時に指摘を受けて補った。書いていなかったために、下記の
+PITV = 1.0 を minor と判定する実装が生まれかけた。）
+
+原典が明示している境界の例:
+
+> This ratio shall be **between 1.0 and 2.0**; and if achieved, there will be no deviation from
+> protocol. PITV ratios **less than 1.0** but greater than 0.9 shall be classified as minor deviations.
+
+minor は「1.0 未満」と明示されているので、**PITV = 1.0 は per protocol である。曖昧ではない。**
+安全側に倒す対象ではない。
+
+まとめると、基準内の範囲は次のようになる。
+
+```
+per protocol の範囲 = [1.0, 2.0)
+```
+
+下限を含み上限を含まない非対称な形だが、これが原典の記述と一致する。
+上限の 2.0 が per protocol でないのは、原典が "between 1.0 and 2.0" と "between 2.0 and 2.5" の
+両方に 2.0 を含めており曖昧なため、安全側に倒した結果である。
+
 | 箇所 | 原典 | 本アプリの扱い |
 |---|---|---|
 | MDPD ちょうど 2.5 | "greater than 2 but less than 2.5" → minor、"greater than 2.5" → major | **major** |
