@@ -181,24 +181,55 @@ open /Users/yoshiki/SynologyDrive/Claude_code/clinical/projects/rtcalc-ios/app/P
 
 **保存データが壊れたときの振る舞い**（§4.6 の作り方を流用）
 
-保存ファイルを壊してから起動する。シミュレータならパスは次で得られる。
+保存ファイルを壊してから起動する。
+
+**前提が 2 つある。どちらかを外すと手順が成立しない。**
+
+1. **シミュレータが起動していること。** `booted` は起動中の端末を指す。停止していると
+   `No devices are booted` で失敗する。Xcode から ⌘R した状態で行う
+2. **自施設の基準を 1 件以上登録してあること。** `custom-protocols.json` はアプリが保存する
+   ときに初めて作られる。1 件も作っていないとファイルが存在せず、何を壊しているのか
+   分からない状態になる
 
 ```bash
+# 1. アプリで自施設の基準を 1 件登録してから、アプリを終了する
+xcrun simctl terminate booted jp.yoshiki.PocketRT
+
+# 2. ファイルが存在することを確かめる（存在しなければ手順 1 に戻る）
 CONT=$(xcrun simctl get_app_container booted jp.yoshiki.PocketRT data)
+ls -l "$CONT/Library/Application Support/custom-protocols.json"
+
+# 3. 壊す
 echo '{"schemaVersion":1,"protocols":"not-an-array"}' \
   > "$CONT/Library/Application Support/custom-protocols.json"
+
+# 4. 起動し直す（Xcode から ⌘R でもよい）
+xcrun simctl launch booted jp.yoshiki.PocketRT
 ```
+
+**アプリを終了してから壊すこと。** 起動したまま書き換えても、メモリ上の状態が残っている
+ので読み直されない。逆に、その状態で何か操作すると `persist()` が走り、壊したファイルが
+上書きされて元に戻る。
 
 - [ ] 編集画面の**先頭**に「保存データを読めませんでした」の警告と「保存データを破棄」の
       導線が出る
 - [ ] 破棄に**確認**が出る。読めなくなった保存データを失うことと、取り消せないことが表示される
 - [ ] 破棄すると警告が消え、以後は登録・保存できる
 
-続けて `schemaVersion` を将来の値にして再現する。
+続けて `schemaVersion` を将来の値にして再現する。**同じくアプリを終了してから壊す。**
 
 ```bash
+xcrun simctl terminate booted jp.yoshiki.PocketRT
 echo '{"schemaVersion":99,"protocols":[]}' \
   > "$CONT/Library/Application Support/custom-protocols.json"
+xcrun simctl launch booted jp.yoshiki.PocketRT
+```
+
+確認の後、`schemaVersion` が `99` のままであることを見ると、**保存が止まっていた**ことも
+分かる（`1` に戻っていたら上書きされている）。
+
+```bash
+cat "$CONT/Library/Application Support/custom-protocols.json"
 ```
 
 - [ ] **編集画面の先頭に警告のみ出る。再読み込みも破棄のボタンも出ない**【退行監視】
