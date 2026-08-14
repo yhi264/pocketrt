@@ -93,114 +93,175 @@ final class PlanQualityViewModel {
         case incompleteInput
         /// 入力を足しても解決しない。公表プロトコルの適用範囲外
         case outsideProtocolScope
-        /// 利用者定義の基準が選ばれている。この基準による判定はまだ配線されて
-        /// いない（Task 5.5 で解消予定）。ここで RTOG の数値で判定してしまうと、
-        /// 帰属だけが利用者定義に変わり、判定結果は RTOG のままという食い違いが
-        /// 起きる。間違った結果を正しい見た目で出すより、判定しないほうが安全。
-        case customProtocolNotYetSupported
     }
 
     /// 判定が適用できない理由。nil なら適用できる。
+    ///
+    /// `.builtIn` と `.custom` で判定できる条件が違う。`.custom` の閾値は
+    /// PTV 体積に依存しない固定値なので（仕様 §2.1）、`.builtIn` のような
+    /// 「PTV 体積が表の範囲内か」「検討された線量分割と一致するか」の検査は
+    /// 意味を持たない。そもそもその概念が無い（`studiedSchedules` が常に
+    /// nil）。パネル全体を止めるのは、どの指標であっても判定にならない
+    /// 明確な理由（プロトコル未選択・入力の矛盾）に限る。個々の指標の
+    /// 入力待ち・未設定は行ごとに表す（`PlanQualityView` 側）。
     var judgementBlockedReason: String? {
-        if selectedProtocol == .none {
+        switch selectedProtocol {
+        case .none:
             return String(localized: "プロトコルが選択されていません")
-        }
-        if case .custom = selectedProtocol {
-            // 利用者定義の基準による判定はまだ実装していない。RTOG の数値で
-            // 判定すると、帰属は利用者定義なのに結果は RTOG 基準という
-            // 食い違いが利用者から見えなくなる（正しい見た目で間違った結果）。
-            return String(localized: "この基準による判定は未実装です")
-        }
-        guard let tv else {
-            return String(localized: "PTV 体積が未入力です")
-        }
-        guard ConformityCriteria.limits(ptvVolume: tv) != nil else {
-            let lower = ConformityCriteria.table.first?.ptvVolume ?? 0
-            let upper = ConformityCriteria.table.last?.ptvVolume ?? 0
-            return String(localized: "PTV 体積が表の範囲（\(lower, specifier: "%.1f")〜\(upper, specifier: "%.1f") cc）外のため判定できません")
-        }
-        if let schedules = selectedProtocol.studiedSchedules, let n = fractions {
-            // 何が一致しないのかを分けて伝える。「一致しません」だけでは、
-            // 入力を直せばよいのか、そもそも別のプロトコルを選ぶべきなのかが
-            // 判断できない。
-            let sameFractions = schedules.filter { $0.fractions == n }
-            if sameFractions.isEmpty {
-                let label = selectedProtocol.expectedFractionsLabel ?? ""
-                return String(localized: "このプロトコルが検討したのは \(label) 分割です。入力は \(n) 分割のため判定できません")
+
+        case .custom:
+            if !issues.isEmpty {
+                return String(localized: "入力に矛盾があるため判定できません")
             }
-            // 分割数は合っている。次に 1 回線量を見る
-            if let rx, rx > 0 {
-                let perFraction = rx / Double(n)
-                if !sameFractions.contains(where: { $0.matches(fractions: n, dosePerFraction: perFraction) }) {
-                    let studied = sameFractions.map(\.label).formatted(.list(type: .or, width: .narrow))
-                    return String(localized: "このプロトコルが \(n) 分割で検討したのは \(studied)です。入力は \(DoseFormat.doseString(rx)) Gy（\(DoseFormat.doseString(perFraction)) Gy/回）のため判定できません")
+            return nil
+
+        case .builtIn:
+            guard let tv else {
+                return String(localized: "PTV 体積が未入力です")
+            }
+            guard ConformityCriteria.limits(ptvVolume: tv) != nil else {
+                let lower = ConformityCriteria.table.first?.ptvVolume ?? 0
+                let upper = ConformityCriteria.table.last?.ptvVolume ?? 0
+                return String(localized: "PTV 体積が表の範囲（\(lower, specifier: "%.1f")〜\(upper, specifier: "%.1f") cc）外のため判定できません")
+            }
+            if let schedules = selectedProtocol.studiedSchedules, let n = fractions {
+                // 何が一致しないのかを分けて伝える。「一致しません」だけでは、
+                // 入力を直せばよいのか、そもそも別のプロトコルを選ぶべきなのかが
+                // 判断できない。
+                let sameFractions = schedules.filter { $0.fractions == n }
+                if sameFractions.isEmpty {
+                    let label = selectedProtocol.expectedFractionsLabel ?? ""
+                    return String(localized: "このプロトコルが検討したのは \(label) 分割です。入力は \(n) 分割のため判定できません")
+                }
+                // 分割数は合っている。次に 1 回線量を見る
+                if let rx, rx > 0 {
+                    let perFraction = rx / Double(n)
+                    if !sameFractions.contains(where: { $0.matches(fractions: n, dosePerFraction: perFraction) }) {
+                        let studied = sameFractions.map(\.label).formatted(.list(type: .or, width: .narrow))
+                        return String(localized: "このプロトコルが \(n) 分割で検討したのは \(studied)です。入力は \(DoseFormat.doseString(rx)) Gy（\(DoseFormat.doseString(perFraction)) Gy/回）のため判定できません")
+                    }
                 }
             }
+            if fractions == nil {
+                return String(localized: "分割数が未入力です")
+            }
+            if !issues.isEmpty {
+                return String(localized: "入力に矛盾があるため判定できません")
+            }
+            return nil
         }
-        if fractions == nil {
-            return String(localized: "分割数が未入力です")
-        }
-        if !issues.isEmpty {
-            return String(localized: "入力に矛盾があるため判定できません")
-        }
-        return nil
     }
 
     /// `judgementBlockedReason` の種別。両者はブロックの有無について必ず一致する。
     var judgementBlockKind: JudgementBlockKind? {
-        if selectedProtocol == .none {
+        switch selectedProtocol {
+        case .none:
             return .incompleteInput
-        }
-        if case .custom = selectedProtocol {
-            return .customProtocolNotYetSupported
-        }
-        guard let tv else {
-            return .incompleteInput
-        }
-        guard ConformityCriteria.limits(ptvVolume: tv) != nil else {
-            return .outsideProtocolScope
-        }
-        // 分割数・線量のいずれが外れていても、入力を足しても解決しないので
-        // 適用範囲外。判定できない理由の生成と同じ条件で分岐させる。
-        if let schedules = selectedProtocol.studiedSchedules, let n = fractions {
-            let sameFractions = schedules.filter { $0.fractions == n }
-            if sameFractions.isEmpty {
+
+        case .custom:
+            return issues.isEmpty ? nil : .incompleteInput
+
+        case .builtIn:
+            guard let tv else {
+                return .incompleteInput
+            }
+            guard ConformityCriteria.limits(ptvVolume: tv) != nil else {
                 return .outsideProtocolScope
             }
-            if let rx, rx > 0 {
-                let perFraction = rx / Double(n)
-                if !sameFractions.contains(where: { $0.matches(fractions: n, dosePerFraction: perFraction) }) {
+            // 分割数・線量のいずれが外れていても、入力を足しても解決しないので
+            // 適用範囲外。判定できない理由の生成と同じ条件で分岐させる。
+            if let schedules = selectedProtocol.studiedSchedules, let n = fractions {
+                let sameFractions = schedules.filter { $0.fractions == n }
+                if sameFractions.isEmpty {
                     return .outsideProtocolScope
                 }
+                if let rx, rx > 0 {
+                    let perFraction = rx / Double(n)
+                    if !sameFractions.contains(where: { $0.matches(fractions: n, dosePerFraction: perFraction) }) {
+                        return .outsideProtocolScope
+                    }
+                }
             }
+            if fractions == nil {
+                return .incompleteInput
+            }
+            if !issues.isEmpty {
+                return .incompleteInput
+            }
+            return nil
         }
-        if fractions == nil {
-            return .incompleteInput
-        }
-        if !issues.isEmpty {
-            return .incompleteInput
-        }
-        return nil
     }
 
+    /// RTOG の表から引いた許容値。`.builtIn` のときだけ意味を持つ。
+    ///
+    /// `ConformityCriteria.limits(ptvVolume:)` は PTV 体積だけから引けて
+    /// しまうため、`selectedProtocol` を見ずに呼ぶと `.custom` を選んでいても
+    /// 値が返ってしまう（`.custom` の閾値は PTV 体積に依存しないので、
+    /// この表とは無関係）。ここで `.builtIn` に限定し、`.custom` では
+    /// 常に nil にする。呼び出し側（View の許容値表示）が RTOG の数値を
+    /// 誤って出さないための唯一の防波堤なので、ここで確実に止める。
     var limits: ConformityLimits? {
-        guard judgementBlockedReason == nil, let tv else { return nil }
+        guard case .builtIn = selectedProtocol, judgementBlockedReason == nil, let tv else { return nil }
         return ConformityCriteria.limits(ptvVolume: tv)
     }
 
+    /// 選択中のプロトコルが該当指標の閾値を持たない場合 `true`。
+    ///
+    /// `.builtIn`（RTOG の表は 3 指標すべてを持つ）と `.none` では常に
+    /// `false`。`.custom` は施設が定めていない指標を持てる（仕様 §2.2:
+    /// 「すべての指標を必須にしない」）。
+    ///
+    /// 「閾値が無いので判定していない」と「値が未入力で判定していない」は
+    /// 別の状態である。どちらも `xxxDeviation` は nil を返すため
+    /// （0 や「基準内」にしないという要件上、区別せず nil にまとめている）、
+    /// 呼び出し側（View）がこれを見て文言を出し分ける。品質タブで
+    /// 「入力待ち」と「範囲外」を混同しないよう別扱いにした経緯、D1 で
+    /// 「登録なし」と「読めていない」を分けた経緯と同じ理由。
+    func isThresholdUnconfigured(_ key: MetricKey) -> Bool {
+        guard case .custom(let p) = selectedProtocol else { return false }
+        return p.thresholds[key] == nil
+    }
+
     var r50Deviation: DeviationLevel? {
-        guard let limits, let v = r50Value else { return nil }
-        return ConformityCriteria.judge(value: v, none: limits.r50None, minor: limits.r50Minor)
+        guard let v = r50Value else { return nil }
+        switch selectedProtocol {
+        case .builtIn:
+            guard let limits else { return nil }
+            return ConformityCriteria.judge(value: v, none: limits.r50None, minor: limits.r50Minor)
+        case .custom(let p):
+            guard judgementBlockedReason == nil, let t = p.thresholds[.r50] else { return nil }
+            return ConformityCriteria.judge(value: v, upperNone: t.within, upperMinor: t.tolerated)
+        case .none:
+            return nil
+        }
     }
 
     var d2cmDeviation: DeviationLevel? {
-        guard let limits, let v = d2cmValue else { return nil }
-        return ConformityCriteria.judge(value: v, none: limits.d2cmNone, minor: limits.d2cmMinor)
+        guard let v = d2cmValue else { return nil }
+        switch selectedProtocol {
+        case .builtIn:
+            guard let limits else { return nil }
+            return ConformityCriteria.judge(value: v, none: limits.d2cmNone, minor: limits.d2cmMinor)
+        case .custom(let p):
+            guard judgementBlockedReason == nil, let t = p.thresholds[.d2cm] else { return nil }
+            return ConformityCriteria.judge(value: v, upperNone: t.within, upperMinor: t.tolerated)
+        case .none:
+            return nil
+        }
     }
 
     var r100Deviation: DeviationLevel? {
-        guard judgementBlockedReason == nil, let v = ciRTOG else { return nil }
-        return ConformityCriteria.judge(
-            value: v, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor)
+        guard let v = ciRTOG else { return nil }
+        switch selectedProtocol {
+        case .builtIn:
+            guard judgementBlockedReason == nil else { return nil }
+            return ConformityCriteria.judge(
+                value: v, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor)
+        case .custom(let p):
+            guard judgementBlockedReason == nil, let t = p.thresholds[.r100] else { return nil }
+            return ConformityCriteria.judge(value: v, upperNone: t.within, upperMinor: t.tolerated)
+        case .none:
+            return nil
+        }
     }
 }

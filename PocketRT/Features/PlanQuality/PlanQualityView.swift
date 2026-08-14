@@ -138,8 +138,7 @@ struct PlanQualityView: View {
                         }
                     }
 
-                    ResultCard(title: "判定", isDisabled: vm.judgementBlockKind == .incompleteInput
-                                                       || vm.judgementBlockKind == .customProtocolNotYetSupported) {
+                    ResultCard(title: "判定", isDisabled: vm.judgementBlockKind == .incompleteInput) {
                         VStack(alignment: .leading, spacing: 8) {
                             if let reason = vm.judgementBlockedReason {
                                 if vm.judgementBlockKind == .outsideProtocolScope {
@@ -152,9 +151,17 @@ struct PlanQualityView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             } else {
-                                deviationRow("R100% (= CI RTOG)", vm.r100Deviation)
-                                deviationRow("R50%", vm.r50Deviation)
-                                deviationRow("D2cm", vm.d2cmDeviation)
+                                // .custom では段階名を customDisplayName（基準内/基準をやや超える/
+                                // 基準を超える）に切り替える。「Per protocol」は RTOG のプロトコル
+                                // 遵守を指す語で、利用者が自分で登録した基準に出すのは語の誤用になる
+                                // （仕様 §3.1）。
+                                let isCustom: Bool = { if case .custom = vm.selectedProtocol { true } else { false } }()
+                                deviationRow("R100% (= CI RTOG)", vm.r100Deviation,
+                                             unconfigured: vm.isThresholdUnconfigured(.r100), useCustomNaming: isCustom)
+                                deviationRow("R50%", vm.r50Deviation,
+                                             unconfigured: vm.isThresholdUnconfigured(.r50), useCustomNaming: isCustom)
+                                deviationRow("D2cm", vm.d2cmDeviation,
+                                             unconfigured: vm.isThresholdUnconfigured(.d2cm), useCustomNaming: isCustom)
                                 if let l = vm.limits {
                                     Text(String(format: String(localized: "許容値: R50%% < %.2f (none) / < %.2f (minor)、D2cm < %.1f%% / < %.1f%%"),
                                                 l.r50None, l.r50Minor, l.d2cmNone, l.d2cmMinor))
@@ -162,9 +169,16 @@ struct PlanQualityView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            Text("出典: \(ConformityCriteria.sourceLabel)。表にない PTV 体積は原典 Note 1 に従い線形補間しています。本判定は公表された表の参照であり、推奨や指示ではありません。")
-                                .font(.caption2)
-                                .foregroundStyle(.tertiary)
+                            // 「本判定は公表された表の参照」は RTOG の判定にだけ言える主張であり、
+                            // .custom の判定にそのまま出すと出典が無いのに公表プロトコルへの適合を
+                            // 示しているかのように読める。帰属の文言そのもの（Task 7 で追加）は
+                            // まだ無いが、少なくとも RTOG の主張を誤って出さないよう、ここで
+                            // .builtIn に限定しておく。
+                            if case .builtIn = vm.selectedProtocol {
+                                Text("出典: \(ConformityCriteria.sourceLabel)。表にない PTV 体積は原典 Note 1 に従い線形補間しています。本判定は公表された表の参照であり、推奨や指示ではありません。")
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
+                            }
                         }
                     }
                 }
@@ -193,15 +207,30 @@ struct PlanQualityView: View {
         }
     }
 
+    /// 指標 1 行の逸脱判定表示。
+    ///
+    /// `level == nil` になる理由は 2 つあり、区別する。
+    /// - `unconfigured`（`.custom` で施設がその指標の閾値を定めていない）→「未設定」
+    /// - それ以外（値が未入力）→「入力待ち」
+    /// 「判定していない」ことと「基準内」であることは違う。区別せず一括りに
+    /// すると、施設が定めていない指標なのか、単に入力が済んでいないだけなのか
+    /// が利用者から見分けられない（品質タブの「入力待ち」と「範囲外」を
+    /// 混同しないよう別扱いにした経緯、D1 の「登録なし」と「読めていない」を
+    /// 分けた経緯と同じ理由）。
     @ViewBuilder
-    private func deviationRow(_ label: String, _ level: DeviationLevel?) -> some View {
+    private func deviationRow(_ label: String, _ level: DeviationLevel?,
+                              unconfigured: Bool = false, useCustomNaming: Bool = false) -> some View {
         HStack {
             Text(label).font(.callout)
             Spacer()
             if let level {
-                Text(level.displayName)
+                Text(useCustomNaming ? level.customDisplayName : level.displayName)
                     .font(.callout.bold())
                     .foregroundStyle(color(for: level))
+            } else if unconfigured {
+                Text("未設定")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
             } else {
                 Text("入力待ち")
                     .font(.caption)

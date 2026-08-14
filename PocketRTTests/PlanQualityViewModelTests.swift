@@ -184,39 +184,103 @@ struct PlanQualityViewModelTests {
                                createdAt: Date(timeIntervalSince1970: 0)))
     }
 
-    @Test(".custom を選ぶと、入力が RTOG 0915 の判定範囲と一致していても判定できない")
-    func customProtocolBlocksJudgementEvenWithValidInput() {
-        // makeBaselineVM は RTOG 0915 で判定可能な入力（全指標 Per protocol）。
-        // .custom に切り替えるだけで判定が止まることを確認する。
-        let vm = makeBaselineVM()
-        vm.selectedProtocol = customSelection()
-        #expect(vm.judgementBlockedReason != nil,
-                ".custom を選んだのに判定が通っている（RTOG の数値で判定される危険な状態）")
-        #expect(vm.judgementBlockKind == .customProtocolNotYetSupported)
-    }
-
-    @Test(".custom を選んでいる間、判定結果（r50/d2cm/r100 Deviation）は常に nil")
-    func customProtocolYieldsNoDeviation() {
-        let vm = makeBaselineVM()
-        vm.selectedProtocol = customSelection()
-        #expect(vm.r50Deviation == nil, "RTOG の数値で判定されてしまっている")
-        #expect(vm.d2cmDeviation == nil, "RTOG の数値で判定されてしまっている")
-        #expect(vm.r100Deviation == nil, "RTOG の数値で判定されてしまっている")
-        #expect(vm.limits == nil)
-    }
-
     @Test(".custom では線量分割の一致検査が働かない（検討された線量分割という概念が無い）")
     func customProtocolSkipsStudiedScheduleCheck() {
-        // RTOG 0915 なら弾かれる分割数（2 分割）でも、.custom では
-        // 「分割が一致しない」ではなく「未実装」という別の理由でブロックされる。
-        // studiedSchedules が nil（.custom は持てない）なので、
-        // 一致検査そのものが走らないことを確認する。
+        // RTOG 0915 なら弾かれる分割数（2 分割）でも、.custom には
+        // 検討された線量分割という概念そのものが無いので、これを理由に
+        // 判定がブロックされてはいけない。
         let vm = makeBaselineVM()
         vm.selectedProtocol = customSelection()
         vm.fractionsText = "2"
-        let reason = vm.judgementBlockedReason ?? ""
-        #expect(!reason.contains("分割"), "線量分割の一致検査（RTOG 用）が .custom に対して働いている: \(reason)")
+        #expect(vm.judgementBlockedReason == nil,
+                "線量分割の一致検査（RTOG 用）が .custom に対して働いている: \(vm.judgementBlockedReason ?? "")")
         #expect(vm.selectedProtocol.studiedSchedules == nil)
+    }
+
+    // MARK: - .custom の閾値が実際の判定に使われる（Task 5.5・判定の配線）
+
+    @Test("RTOG の閾値なら per protocol になる値でも、.custom の（より厳しい）閾値では major になる")
+    func customProtocolThresholdOverridesRTOGValue() {
+        // makeBaselineVM: v50=90.0, tv=22.0 → r50Value ≈ 4.09。
+        // RTOG 0915（PTV 22.0cc）の r50None は 4.5 なので、RTOG の数値で
+        // 判定されていれば per protocol になる値。.custom の within を
+        // 3.0（RTOG より厳しい）にして、実際に .custom の閾値で判定されて
+        // いることを確認する。RTOG の数値が使われていれば、この値は
+        // per protocol になってしまうはず。
+        let vm = makeBaselineVM()
+        let strict = CustomProtocol(id: "c2", name: "厳しい基準", note: nil,
+                                    thresholds: [.r50: MetricThreshold(within: 3.0, tolerated: nil)],
+                                    createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(strict)
+        #expect(vm.r50Value != nil)
+        #expect(vm.r50Value! > 3.0, "テスト設計の前提が崩れている（r50Value が within を超えていない）")
+        #expect(vm.r50Deviation == .major,
+                "RTOG の数値（r50None=4.5）のままなら per protocol になるはずの値。.custom の閾値（3.0）が使われていない")
+    }
+
+    @Test(".custom の tolerated ありは 3 段階で判定される")
+    func customProtocolThreeStageJudgement() {
+        // r50Value ≈ 4.09（v50=90.0 / tv=22.0）を within と tolerated の間に収める
+        let vm = makeBaselineVM()
+        let p = CustomProtocol(id: "c3", name: "3 段階基準", note: nil,
+                               thresholds: [.r50: MetricThreshold(within: 4.0, tolerated: 4.2)],
+                               createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(p)
+        let v = vm.r50Value!
+        #expect(v > 4.0 && v < 4.2, "テスト設計の前提が崩れている: r50Value=\(v)")
+        #expect(vm.r50Deviation == .minor)
+    }
+
+    @Test(".custom で閾値を定めていない指標は nil を返す（0 や基準内にしない）")
+    func customProtocolMissingThresholdYieldsNilNotZero() {
+        let vm = makeBaselineVM()
+        // R50% だけを定めた基準（施設が R100% / D2cm を定めていない想定）
+        let p = CustomProtocol(id: "c4", name: "R50のみ規定", note: nil,
+                               thresholds: [.r50: MetricThreshold(within: 10.0, tolerated: nil)],
+                               createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(p)
+        #expect(vm.r50Deviation != nil, "定めている指標まで nil になっている")
+        #expect(vm.r100Deviation == nil, "閾値の無い指標が判定されてしまっている")
+        #expect(vm.d2cmDeviation == nil, "閾値の無い指標が判定されてしまっている")
+        #expect(vm.isThresholdUnconfigured(.r100))
+        #expect(vm.isThresholdUnconfigured(.d2cm))
+        #expect(!vm.isThresholdUnconfigured(.r50))
+    }
+
+    @Test("isThresholdUnconfigured は .builtIn と .none では常に false")
+    func isThresholdUnconfiguredFalseForBuiltInAndNone() {
+        let vm = makeBaselineVM()
+        for key in MetricKey.allCases {
+            #expect(!vm.isThresholdUnconfigured(key))
+        }
+        vm.selectedProtocol = .none
+        for key in MetricKey.allCases {
+            #expect(!vm.isThresholdUnconfigured(key))
+        }
+    }
+
+    @Test(".custom の段階名は customDisplayName（基準内/基準をやや超える/基準を超える）に対応する")
+    func customProtocolDeviationMapsToCustomDisplayName() {
+        // ConformityCriteriaTests で customDisplayName 自体は固定済み。ここでは
+        // .custom の判定結果（DeviationLevel）が実際にその表示名系列に載る
+        // 値であることを、ViewModel 経由で確かめる。
+        let vm = makeBaselineVM()
+        let strict = CustomProtocol(id: "c5", name: "厳しい基準", note: nil,
+                                    thresholds: [.r50: MetricThreshold(within: 3.0, tolerated: nil)],
+                                    createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(strict)
+        #expect(vm.r50Deviation == .major)
+        #expect(vm.r50Deviation?.customDisplayName == "基準を超える")
+    }
+
+    @Test(".builtIn の判定結果は判定配線後も変わらない（境界値、RTOG 0915・PTV 22.0cc）")
+    func builtInDeviationUnchangedAtBoundaryAfterWiring() {
+        let vm = makeBaselineVM()
+        vm.v50Text = "99.0" // r50Value = 99.0 / 22.0 = 4.5 ちょうど（r50None の境界）
+        #expect(vm.r50Value != nil)
+        #expect(abs(vm.r50Value! - 4.5) < 0.0001)
+        #expect(vm.r50Deviation == .minor,
+                "境界ちょうどは per protocol ではなく minor のはず（表記が < のため。ConformityCriteria の規約）")
     }
 
     @Test("PTV∩PIV が PTV を超える矛盾入力は issues を報告し判定を止める")
