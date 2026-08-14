@@ -283,6 +283,32 @@ struct PlanQualityViewModelTests {
                 "境界ちょうどは per protocol ではなく minor のはず（表記が < のため。ConformityCriteria の規約）")
     }
 
+    // MARK: - limits（RTOG の許容値）は .builtIn 以外で必ず nil（唯一の防波堤）
+
+    @Test(".builtIn を選び PTV 体積が表の範囲内なら limits は値を返す")
+    func limitsReturnsValueForBuiltInWithinRange() {
+        let vm = makeBaselineVM() // tv = 22.0（表の範囲内）、selectedProtocol = .builtIn(.rtog0915)
+        #expect(vm.limits != nil)
+    }
+
+    @Test(".custom を選ぶと、PTV 体積が RTOG の表の範囲内であっても limits は nil")
+    func limitsIsNilForCustomEvenWithinRTOGRange() {
+        // PTV 体積を範囲外にすると、別の理由（範囲外）で nil になり、
+        // .custom を理由に止まっているのか判別できない。範囲内（22.0）の
+        // ままにするのが本体（team-lead 指摘）。
+        let vm = makeBaselineVM() // tv = 22.0（RTOG の表の範囲内）
+        vm.selectedProtocol = customSelection()
+        #expect(vm.limits == nil,
+                ".custom を選んでいるのに RTOG の許容値が漏れている（許容値表示に RTOG の数値が出る事故）")
+    }
+
+    @Test(".none を選ぶと limits は nil")
+    func limitsIsNilForNone() {
+        let vm = makeBaselineVM() // tv = 22.0（RTOG の表の範囲内）
+        vm.selectedProtocol = .none
+        #expect(vm.limits == nil)
+    }
+
     @Test("PTV∩PIV が PTV を超える矛盾入力は issues を報告し判定を止める")
     func tvPIVExceedsTVBlocksJudgement() {
         let vm = makeBaselineVM()
