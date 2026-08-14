@@ -48,6 +48,16 @@ enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
             .formatted(.list(type: .or, width: .narrow))
     }
 
+    /// 選択肢に併記する線量分割。「34 Gy/1 Fr・48 Gy/4 Fr」の形。
+    ///
+    /// 試験番号と部位だけでは、その選択肢が自分の症例に当てはまるかを
+    /// 選ぶ時点で判断できない。`studiedSchedules` から導くので、
+    /// 検討された線量分割を直せばこの表示も追随する。
+    var selectionDetail: String? {
+        guard let schedules = studiedSchedules, !schedules.isEmpty else { return nil }
+        return schedules.map(\.compactLabel).joined(separator: "・")
+    }
+
     /// 何を調べた試験なのかを 1 行で示す。
     ///
     /// 名前と分割数だけでは、その表が自分の症例に当てはまるかを判断できない。
@@ -94,6 +104,18 @@ struct StudiedSchedule: Sendable, Hashable {
         n == fractions
             && d >= dosePerFraction.lowerBound - Self.tolerance
             && d <= dosePerFraction.upperBound + Self.tolerance
+    }
+
+    /// 「34 Gy/1 Fr」「50〜60 Gy/5 Fr」のような、一覧に併記する短い表示
+    var compactLabel: String {
+        let lo = dosePerFraction.lowerBound
+        let hi = dosePerFraction.upperBound
+        let totalLo = DoseFormat.doseString(lo * Double(fractions))
+        if lo == hi {
+            return "\(totalLo) Gy/\(fractions) Fr"
+        }
+        let totalHi = DoseFormat.doseString(hi * Double(fractions))
+        return "\(totalLo)〜\(totalHi) Gy/\(fractions) Fr"
     }
 
     /// 「48 Gy（12 Gy/回）」「50〜60 Gy（10〜12 Gy/回）」のような表示

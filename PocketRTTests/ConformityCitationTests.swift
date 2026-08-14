@@ -70,6 +70,40 @@ struct ConformityCitationTests {
         #expect(note.contains("この表そのものは含みません"))
     }
 
+    @Test("選択肢に部位と線量分割が併記される")
+    func selectionShowsSiteAndSchedule() {
+        // 試験番号だけでは、どの部位のどの線量分割に対する基準なのかが
+        // 選ぶ時点で分からない。部位は displayName に、線量分割はその下に出す。
+        #expect(ProtocolSelection.rtog0915.displayName.contains("末梢"))
+        #expect(ProtocolSelection.rtog0813.displayName.contains("中心"))
+        #expect(ProtocolSelection.rtog0915.selectionDetail == "34 Gy/1 Fr・48 Gy/4 Fr")
+        #expect(ProtocolSelection.rtog0813.selectionDetail == "50〜60 Gy/5 Fr")
+    }
+
+    @Test("判定しないは線量分割を出さない")
+    func noneHasNoSelectionDetail() {
+        #expect(ProtocolSelection.none.selectionDetail == nil)
+    }
+
+    @Test("選択肢の線量分割は検討された線量分割と一致する")
+    func selectionDetailMatchesStudiedSchedules() {
+        // selectionDetail は studiedSchedules から導く。別々に持つと、
+        // 片方だけ直したときに表示と判定が食い違う。
+        for p in ProtocolSelection.allCases {
+            guard let schedules = p.studiedSchedules else {
+                #expect(p.selectionDetail == nil)
+                continue
+            }
+            let detail = p.selectionDetail ?? ""
+            for s in schedules {
+                #expect(detail.contains(s.compactLabel),
+                        "\(p.rawValue) の表示に \(s.compactLabel) が無い")
+                // 分割数が表示に含まれること（判定が使う値と同じもの）
+                #expect(s.compactLabel.contains("/\(s.fractions) Fr"))
+            }
+        }
+    }
+
     @Test("判定表が線量分割によらないことが示されている")
     func scopeIsStatedAsFractionationIndependent() {
         // RTOG 0915 は 34 Gy/1 Fr と 48 Gy/4 Fr の 2 群を持つ。群が併記されていると

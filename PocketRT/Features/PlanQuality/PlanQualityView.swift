@@ -77,12 +77,19 @@ struct PlanQualityView: View {
 
                     Group {
                         Text("プロトコル逸脱判定").font(.headline)
-                        Picker("プロトコル", selection: $vm.selectedProtocol) {
+                        // 選択肢が 3 つしかないので、たたまずに全て見せる。
+                        // メニューにすると、開くまでどの部位のどの線量分割なのかが
+                        // 分からず、試験番号だけで選ぶことになる。
+                        VStack(spacing: 0) {
                             ForEach(ProtocolSelection.allCases) { p in
-                                Text(p.displayName).tag(p)
+                                if p != ProtocolSelection.allCases.first {
+                                    Divider()
+                                }
+                                protocolRow(p)
                             }
                         }
-                        .pickerStyle(.menu)
+                        .background(Color(.secondarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
 
                         // 名前と分割数だけでは、その表が自分の症例に当てはまるかを
                         // 判断できない。何を調べた試験なのかをここで示し、
@@ -161,6 +168,42 @@ struct PlanQualityView: View {
                     .foregroundStyle(.tertiary)
             }
         }
+    }
+
+    /// プロトコルの選択肢 1 行。
+    ///
+    /// 試験番号だけでは、どの部位のどの線量分割に対する基準なのかが
+    /// 選ぶ時点で分からない。部位は `displayName` に、検討された線量分割は
+    /// その下に併記する。
+    @ViewBuilder
+    private func protocolRow(_ p: ProtocolSelection) -> some View {
+        let isSelected = vm.selectedProtocol == p
+        Button {
+            vm.selectedProtocol = p
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.displayName)
+                        .font(.callout)
+                        .foregroundStyle(.primary)
+                    if let detail = p.selectionDetail {
+                        Text(detail)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
     @ViewBuilder
