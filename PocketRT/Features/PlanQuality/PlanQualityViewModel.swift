@@ -16,13 +16,28 @@ enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// プロトコルが想定する分割数
-    var expectedFractions: ClosedRange<Int>? {
+    /// プロトコルが実際に検討した分割数。
+    ///
+    /// 範囲ではなく集合で持つ。RTOG 0915 が検討したのは 34 Gy/1 Fr と
+    /// 48 Gy/4 Fr の 2 群だけで、**2 分割と 3 分割は含まれない**。
+    /// `1...4` の範囲で持っていると、試験が扱っていない分割数を
+    /// 「プロトコルに一致」と表示してしまう。
+    ///
+    /// RTOG 0813 は 5 分割のみ。線量漸増は 1 回線量（10〜12 Gy）で
+    /// 行われており、分割数は変わらない。
+    var expectedFractions: Set<Int>? {
         switch self {
         case .none:     nil
-        case .rtog0915: 1...4
-        case .rtog0813: 5...5
+        case .rtog0915: [1, 4]
+        case .rtog0813: [5]
         }
+    }
+
+    /// 「1 または 4」のような表示。何分割なら一致するのかを利用者に示す。
+    var expectedFractionsLabel: String? {
+        guard let expected = expectedFractions else { return nil }
+        return expected.sorted().map(String.init)
+            .formatted(.list(type: .or, width: .narrow))
     }
 
     /// 何を調べた試験なのかを 1 行で示す。
@@ -160,7 +175,11 @@ final class PlanQualityViewModel {
             return String(localized: "PTV 体積が表の範囲（\(lower, specifier: "%.1f")〜\(upper, specifier: "%.1f") cc）外のため判定できません")
         }
         if let expected = selectedProtocol.expectedFractions, let n = fractions, !expected.contains(n) {
-            return String(localized: "選択したプロトコルの分割数と一致しません")
+            // 何分割なら一致するのかを出す。「一致しません」だけでは、
+            // 入力を直せばよいのか、そもそも別のプロトコルを選ぶべきなのかが
+            // 判断できない。
+            let label = selectedProtocol.expectedFractionsLabel ?? ""
+            return String(localized: "このプロトコルが検討したのは \(label) 分割です。入力は \(n) 分割のため判定できません")
         }
         if fractions == nil {
             return String(localized: "分割数が未入力です")
