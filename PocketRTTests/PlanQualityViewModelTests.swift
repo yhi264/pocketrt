@@ -74,12 +74,29 @@ struct PlanQualityViewModelTests {
                 "\(n) 分割は入力不足ではなく適用範囲外に分類されるべき")
     }
 
-    @Test("RTOG 0915 は 1 分割と 4 分割を一致とする", arguments: [1, 4])
-    func rtog0915AcceptsStudiedFractionCounts(n: Int) {
+    @Test("RTOG 0915 は検討した 2 つの線量分割を一致とする",
+          arguments: [(n: 1, rx: "34.0"), (n: 4, rx: "48.0")])
+    func rtog0915AcceptsStudiedSchedules(schedule: (n: Int, rx: String)) {
+        // 第 1 群 34 Gy/1 Fr、第 2 群 48 Gy/4 Fr
         let vm = makeBaselineVM()
         vm.selectedProtocol = .rtog0915
-        vm.fractionsText = "\(n)"
-        #expect(vm.judgementBlockedReason == nil, "\(n) 分割が弾かれている")
+        vm.fractionsText = "\(schedule.n)"
+        vm.rxText = schedule.rx
+        #expect(vm.judgementBlockedReason == nil,
+                "\(schedule.rx) Gy / \(schedule.n) Fr が弾かれている")
+    }
+
+    @Test("RTOG 0915 は分割数が合っても検討外の線量を一致としない",
+          arguments: [(n: 1, rx: "20.0"), (n: 1, rx: "48.0"), (n: 4, rx: "40.0")])
+    func rtog0915RejectsUnstudiedDose(schedule: (n: Int, rx: String)) {
+        // 分割数と線量を別々に見ていると、どの群にも無い組み合わせが通る
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .rtog0915
+        vm.fractionsText = "\(schedule.n)"
+        vm.rxText = schedule.rx
+        #expect(vm.judgementBlockedReason != nil,
+                "\(schedule.rx) Gy / \(schedule.n) Fr が一致として通っている")
+        #expect(vm.judgementBlockKind == .outsideProtocolScope)
     }
 
     @Test("RTOG 0813 は 5 分割のみを一致とする", arguments: [1, 4, 6])
@@ -89,6 +106,39 @@ struct PlanQualityViewModelTests {
         vm.selectedProtocol = .rtog0813
         vm.fractionsText = "\(n)"
         #expect(vm.judgementBlockedReason != nil, "\(n) 分割が一致として通っている")
+    }
+
+    @Test("RTOG 0813 は 5 分割で 50〜60 Gy を一致とする",
+          arguments: ["50.0", "55.0", "60.0"])
+    func rtog0813AcceptsStudiedDoseRange(rx: String) {
+        // 10〜12 Gy/回 × 5 分割
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .rtog0813
+        vm.fractionsText = "5"
+        vm.rxText = rx
+        #expect(vm.judgementBlockedReason == nil, "\(rx) Gy / 5 Fr が弾かれている")
+    }
+
+    @Test("RTOG 0813 は 5 分割でも範囲外の線量を一致としない",
+          arguments: ["40.0", "70.0"])
+    func rtog0813RejectsDoseOutsideStudiedRange(rx: String) {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .rtog0813
+        vm.fractionsText = "5"
+        vm.rxText = rx
+        #expect(vm.judgementBlockedReason != nil, "\(rx) Gy / 5 Fr が一致として通っている")
+        #expect(vm.judgementBlockKind == .outsideProtocolScope)
+    }
+
+    @Test("線量が合わない理由は、検討された線量分割を示す")
+    func doseMismatchReasonNamesStudiedSchedule() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .rtog0915
+        vm.fractionsText = "4"
+        vm.rxText = "40.0"
+        let reason = vm.judgementBlockedReason ?? ""
+        #expect(reason.contains("48"), "検討された線量が示されていない")
+        #expect(reason.contains("40"), "入力値が示されていない")
     }
 
     @Test("判定できない理由が、何分割なら一致するのかを示す")

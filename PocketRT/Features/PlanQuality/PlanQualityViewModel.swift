@@ -16,21 +16,29 @@ enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// プロトコルが実際に検討した分割数。
+    /// プロトコルが実際に検討した線量分割。
     ///
-    /// 範囲ではなく集合で持つ。RTOG 0915 が検討したのは 34 Gy/1 Fr と
-    /// 48 Gy/4 Fr の 2 群だけで、**2 分割と 3 分割は含まれない**。
-    /// `1...4` の範囲で持っていると、試験が扱っていない分割数を
-    /// 「プロトコルに一致」と表示してしまう。
-    ///
-    /// RTOG 0813 は 5 分割のみ。線量漸増は 1 回線量（10〜12 Gy）で
-    /// 行われており、分割数は変わらない。
-    var expectedFractions: Set<Int>? {
+    /// 分割数と 1 回線量を別々に持つと、どの群にも存在しない組み合わせ
+    /// （例: RTOG 0915 で「4 分割かつ 34 Gy」）を通してしまう。
+    /// 検討された線量分割そのものを組で持つ。
+    var studiedSchedules: [StudiedSchedule]? {
         switch self {
-        case .none:     nil
-        case .rtog0915: [1, 4]
-        case .rtog0813: [5]
+        case .none:
+            nil
+        case .rtog0915:
+            // 第 1 群 34 Gy/1 Fr、第 2 群 48 Gy/4 Fr。2 分割と 3 分割は検討されていない
+            [StudiedSchedule(fractions: 1, dosePerFraction: 34.0...34.0),
+             StudiedSchedule(fractions: 4, dosePerFraction: 12.0...12.0)]
+        case .rtog0813:
+            // 5 分割固定。線量漸増は 1 回線量で行われ、10〜12 Gy/回（MTD 12.0）
+            [StudiedSchedule(fractions: 5, dosePerFraction: 10.0...12.0)]
         }
+    }
+
+    /// プロトコルが実際に検討した分割数
+    var expectedFractions: Set<Int>? {
+        guard let schedules = studiedSchedules else { return nil }
+        return Set(schedules.map(\.fractions))
     }
 
     /// 「1 または 4」のような表示。何分割なら一致するのかを利用者に示す。
@@ -63,6 +71,44 @@ enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
         case .rtog0915: [Citations.rtog0915]
         case .rtog0813: [Citations.rtog0813]
         }
+    }
+}
+
+/// プロトコルが実際に検討した線量分割の 1 つ。
+///
+/// 判定表そのものは比と割合だけでできており線量分割によらない
+/// （`ConformityCriteria.scopeNote`）。それでも線量を検査するのは、
+/// 逸脱判定が**プロトコルへの適合の判断**だからである。その試験が
+/// 一度も検討していない線量分割に対して「Per protocol」と表示するのは、
+/// 表が幾何学的に適用できるかどうかとは別の問題である。
+struct StudiedSchedule: Sendable, Hashable {
+    let fractions: Int
+    /// 1 回線量の範囲。単一の線量だけを検討した群は下限と上限が同じ。
+    let dosePerFraction: ClosedRange<Double>
+
+    /// 入力の丸めを吸収する幅（Gy/回）。
+    /// 48.0 / 4 が 11.999999… になる程度のずれだけを許す。
+    static let tolerance = 0.05
+
+    func matches(fractions n: Int, dosePerFraction d: Double) -> Bool {
+        n == fractions
+            && d >= dosePerFraction.lowerBound - Self.tolerance
+            && d <= dosePerFraction.upperBound + Self.tolerance
+    }
+
+    /// 「48 Gy（12 Gy/回）」「50〜60 Gy（10〜12 Gy/回）」のような表示
+    var label: String {
+        let lo = dosePerFraction.lowerBound
+        let hi = dosePerFraction.upperBound
+        let totalLo = lo * Double(fractions)
+        let totalHi = hi * Double(fractions)
+        if lo == hi {
+            return String(format: "%@ Gy（%@ Gy/回）",
+                          DoseFormat.doseString(totalLo), DoseFormat.doseString(lo))
+        }
+        return String(format: "%@〜%@ Gy（%@〜%@ Gy/回）",
+                      DoseFormat.doseString(totalLo), DoseFormat.doseString(totalHi),
+                      DoseFormat.doseString(lo), DoseFormat.doseString(hi))
     }
 }
 
@@ -174,12 +220,23 @@ final class PlanQualityViewModel {
             let upper = ConformityCriteria.table.last?.ptvVolume ?? 0
             return String(localized: "PTV 体積が表の範囲（\(lower, specifier: "%.1f")〜\(upper, specifier: "%.1f") cc）外のため判定できません")
         }
-        if let expected = selectedProtocol.expectedFractions, let n = fractions, !expected.contains(n) {
-            // 何分割なら一致するのかを出す。「一致しません」だけでは、
+        if let schedules = selectedProtocol.studiedSchedules, let n = fractions {
+            // 何が一致しないのかを分けて伝える。「一致しません」だけでは、
             // 入力を直せばよいのか、そもそも別のプロトコルを選ぶべきなのかが
             // 判断できない。
-            let label = selectedProtocol.expectedFractionsLabel ?? ""
-            return String(localized: "このプロトコルが検討したのは \(label) 分割です。入力は \(n) 分割のため判定できません")
+            let sameFractions = schedules.filter { $0.fractions == n }
+            if sameFractions.isEmpty {
+                let label = selectedProtocol.expectedFractionsLabel ?? ""
+                return String(localized: "このプロトコルが検討したのは \(label) 分割です。入力は \(n) 分割のため判定できません")
+            }
+            // 分割数は合っている。次に 1 回線量を見る
+            if let rx, rx > 0 {
+                let perFraction = rx / Double(n)
+                if !sameFractions.contains(where: { $0.matches(fractions: n, dosePerFraction: perFraction) }) {
+                    let studied = sameFractions.map(\.label).formatted(.list(type: .or, width: .narrow))
+                    return String(localized: "このプロトコルが \(n) 分割で検討したのは \(studied)です。入力は \(DoseFormat.doseString(rx)) Gy（\(DoseFormat.doseString(perFraction)) Gy/回）のため判定できません")
+                }
+            }
         }
         if fractions == nil {
             return String(localized: "分割数が未入力です")
@@ -201,8 +258,19 @@ final class PlanQualityViewModel {
         guard ConformityCriteria.limits(ptvVolume: tv) != nil else {
             return .outsideProtocolScope
         }
-        if let expected = selectedProtocol.expectedFractions, let n = fractions, !expected.contains(n) {
-            return .outsideProtocolScope
+        // 分割数・線量のいずれが外れていても、入力を足しても解決しないので
+        // 適用範囲外。判定できない理由の生成と同じ条件で分岐させる。
+        if let schedules = selectedProtocol.studiedSchedules, let n = fractions {
+            let sameFractions = schedules.filter { $0.fractions == n }
+            if sameFractions.isEmpty {
+                return .outsideProtocolScope
+            }
+            if let rx, rx > 0 {
+                let perFraction = rx / Double(n)
+                if !sameFractions.contains(where: { $0.matches(fractions: n, dosePerFraction: perFraction) }) {
+                    return .outsideProtocolScope
+                }
+            }
         }
         if fractions == nil {
             return .incompleteInput
