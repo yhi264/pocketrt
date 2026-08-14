@@ -106,6 +106,10 @@ struct CustomProtocolStore {
         guard let decoded = try? JSONDecoder().decode(CustomProtocolData.self, from: raw) else {
             throw CustomProtocolStoreError.corruptedContent
         }
+        // ここではデコードした値を検証していない。v1 は書き出し・読み込みを持たないため
+        // 到達経路が無いが、インポート機能を足すときは必ず CustomProtocolValidator の
+        // 数値版を通すこと。D1 では同じ見落としで範囲外の値が保存され、復旧不能な
+        // クラッシュに至った（レビュー指摘。ROADMAP に記録）。
         return decoded
     }
 
