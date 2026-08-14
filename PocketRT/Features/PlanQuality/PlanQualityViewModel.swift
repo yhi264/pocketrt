@@ -253,6 +253,35 @@ final class PlanQualityViewModel {
         return p.thresholds[key] == nil
     }
 
+    /// 選択中の `.custom` プロトコルが定めている閾値を表示用文字列にする。
+    ///
+    /// `.builtIn` は判定行の下に RTOG の許容値（`limits`）を表示するが、
+    /// `.custom` は `limits` が常に nil のため、この表示が無いままだと
+    /// 「基準をやや超える」という段階名だけが出て、何と比べた結果なのか
+    /// 画面から確認できない。編集画面まで戻らないと閾値を確認できないのは、
+    /// 公表プロトコル（出典・対象集団・線量分割を判定と同じ画面で示す）より
+    /// 利用者定義の基準のほうが不透明という、権威の弱い側がより不透明になる
+    /// 逆転を生む。レビュー指摘により追加。
+    ///
+    /// 定めている指標だけを拾う（`CustomProtocolEditorView.thresholdSummary`
+    /// と同じ考え方。未設定の指標を 0.0 などで埋めない）。`tolerated` がある
+    /// 指標は 3 段階判定に両方の閾値が効いているため、`within` だけでなく
+    /// 両方を示す。`tolerated` が無い指標（2 段階）は 1 つだけ示す。
+    ///
+    /// `.builtIn` / `.none` では空文字列を返す。呼び出し側（View）は
+    /// 空なら表示行そのものを出さない。
+    var customThresholdSummary: String {
+        guard case .custom(let p) = selectedProtocol else { return "" }
+        return MetricKey.allCases.compactMap { key -> String? in
+            guard let t = p.thresholds[key] else { return nil }
+            var text = "\(key.displayName) < \(DoseFormat.plainString(t.within))（基準内）"
+            if let tolerated = t.tolerated {
+                text += " / < \(DoseFormat.plainString(tolerated))（基準をやや超える）"
+            }
+            return text
+        }.joined(separator: "、")
+    }
+
     var r50Deviation: DeviationLevel? {
         guard let v = r50Value else { return nil }
         switch selectedProtocol {

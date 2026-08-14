@@ -259,6 +259,69 @@ struct PlanQualityViewModelTests {
         }
     }
 
+    // MARK: - customThresholdSummary（判定パネルに登録した閾値を出す。レビュー指摘で追加）
+
+    @Test("customThresholdSummary は定めている指標だけを含む（未設定の指標が 0.0 などで現れない）")
+    func customThresholdSummaryOnlyIncludesConfiguredMetrics() {
+        let vm = makeBaselineVM()
+        // R50% のみ規定。R100% / D2cm は未設定
+        let p = CustomProtocol(id: "c6", name: "R50のみ規定", note: nil,
+                               thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: nil)],
+                               createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(p)
+        let summary = vm.customThresholdSummary
+        #expect(summary.contains("R50%"))
+        #expect(!summary.contains("R100%"), "未設定の指標が現れている")
+        #expect(!summary.contains("D2cm"), "未設定の指標が現れている")
+        #expect(!summary.contains("0.0"), "未設定の指標が 0.0 などで埋められている")
+    }
+
+    @Test("customThresholdSummary は tolerated がある指標では 2 つの閾値を出す")
+    func customThresholdSummaryShowsBothThresholdsWhenToleratedPresent() {
+        let vm = makeBaselineVM()
+        let p = CustomProtocol(id: "c7", name: "3段階基準", note: nil,
+                               thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: 5.5)],
+                               createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(p)
+        let summary = vm.customThresholdSummary
+        #expect(summary.contains("4.5"), "within が出ていない: \(summary)")
+        #expect(summary.contains("5.5"), "tolerated が出ていない（3 段階なのに 1 つしか示していない）: \(summary)")
+    }
+
+    @Test("customThresholdSummary は tolerated が無い指標では 1 つの閾値だけを出す")
+    func customThresholdSummaryShowsOnlyWithinWhenToleratedAbsent() {
+        let vm = makeBaselineVM()
+        let p = CustomProtocol(id: "c8", name: "2段階基準", note: nil,
+                               thresholds: [.d2cm: MetricThreshold(within: 60.0, tolerated: nil)],
+                               createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(p)
+        let summary = vm.customThresholdSummary
+        #expect(summary.contains("60"), "within が出ていない: \(summary)")
+        // tolerated が無いので "/" で区切られた 2 つ目の数値が無いこと
+        #expect(!summary.contains("/"), "tolerated が無いのに 2 つ目の閾値が出ている: \(summary)")
+    }
+
+    @Test("customThresholdSummary は閾値が 1 つも無い基準では空文字列になる")
+    func customThresholdSummaryIsEmptyWhenNoThresholds() {
+        // 保存できないはずの基準（CustomProtocolValidator が弾く）だが、
+        // 万一この状態に到達しても空を返すことを念のため確認する。
+        let vm = makeBaselineVM()
+        let p = CustomProtocol(id: "c9", name: "空の基準", note: nil,
+                               thresholds: [:], createdAt: Date(timeIntervalSince1970: 0))
+        vm.selectedProtocol = .custom(p)
+        #expect(vm.customThresholdSummary.isEmpty)
+    }
+
+    @Test("customThresholdSummary は .builtIn / .none では空文字列（RTOG の許容値表示と同時に出ない）")
+    func customThresholdSummaryEmptyForBuiltInAndNone() {
+        let vm = makeBaselineVM() // .builtIn(.rtog0915)
+        #expect(vm.customThresholdSummary.isEmpty)
+        #expect(vm.limits != nil, "対照: .builtIn では limits 側が値を持つ")
+
+        vm.selectedProtocol = .none
+        #expect(vm.customThresholdSummary.isEmpty)
+    }
+
     @Test(".custom の段階名は customDisplayName（基準内/基準をやや超える/基準を超える）に対応する")
     func customProtocolDeviationMapsToCustomDisplayName() {
         // ConformityCriteriaTests で customDisplayName 自体は固定済み。ここでは

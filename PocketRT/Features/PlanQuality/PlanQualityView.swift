@@ -178,6 +178,17 @@ struct PlanQualityView: View {
                                         .font(.caption2.monospacedDigit())
                                         .foregroundStyle(.secondary)
                                 }
+                                // .builtIn の許容値表示（上）に対応。.custom は limits が
+                                // 常に nil なので、この行が無いと「基準をやや超える」という
+                                // 段階名だけが出て、何と比べた結果か画面から確認できない
+                                // （編集画面まで戻る必要がある）。権威の弱い側（利用者が自分で
+                                // 入れた基準）のほうが公表プロトコルより不透明になる逆転を防ぐ。
+                                // レビュー指摘により追加。
+                                if !vm.customThresholdSummary.isEmpty {
+                                    Text("登録した閾値: \(vm.customThresholdSummary)")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             // 判定と帰属は一体（仕様 §1.2）。判定が出るのに帰属が無い状態を
                             // 作らない。vm.attributionNote が selectedProtocol の 3 ケースに
