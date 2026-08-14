@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import PocketRT
 
 /// 品質指標の逸脱判定の帰属。
@@ -9,6 +10,15 @@ import Testing
 /// ことが判明したため追加した。
 @Suite("逸脱判定の帰属")
 struct ConformityCitationTests {
+
+    /// `.custom` は登録された利用者定義プロトコルという動的なデータなので、
+    /// 固定の一覧として列挙できない（できてもいけない。テストデータで
+    /// 代表させると「利用者定義にも citations 等が持てる」という誤った
+    /// 前提を持ち込みかねない）。ここでの「全プロトコル」は `.none` と
+    /// 内蔵（`BuiltInProtocol.allCases`）に限る。
+    private var allNonCustomSelections: [ProtocolSelection] {
+        [.none] + BuiltInProtocol.allCases.map(ProtocolSelection.builtIn)
+    }
 
     @Test("判定に使う両プロトコルが出典として登録されている")
     func bothProtocolsAreCited() {
@@ -25,11 +35,12 @@ struct ConformityCitationTests {
         }
     }
 
-    @Test("判定するプロトコルは必ず出典と説明を持つ")
+    @Test("内蔵プロトコルは必ず出典と説明を持つ")
     func judgingProtocolsCarryAttribution() {
-        for p in ProtocolSelection.allCases where p != .none {
+        // `summary` は `BuiltInProtocol` では非 Optional（型として必ず持つ）
+        // なので nil チェックは不要。ここでは citations だけを確認する。
+        for p in BuiltInProtocol.allCases {
             #expect(!p.citations.isEmpty, "\(p.rawValue) に出典がない")
-            #expect(p.summary != nil, "\(p.rawValue) に説明がない")
         }
     }
 
@@ -41,8 +52,22 @@ struct ConformityCitationTests {
 
     @Test("プロトコルの選択と出典の対応が入れ替わっていない")
     func protocolMapsToItsOwnCitation() {
-        #expect(ProtocolSelection.rtog0915.citations.map(\.id) == ["rtog0915"])
-        #expect(ProtocolSelection.rtog0813.citations.map(\.id) == ["rtog0813"])
+        #expect(ProtocolSelection.builtIn(.rtog0915).citations.map(\.id) == ["rtog0915"])
+        #expect(ProtocolSelection.builtIn(.rtog0813).citations.map(\.id) == ["rtog0813"])
+    }
+
+    @Test("利用者定義は出典を持てない（型として持てない。実行時のガードではない）")
+    func customCarriesNoAttribution() {
+        let custom = CustomProtocol(id: "c1", name: "当院基準", note: nil,
+                                    thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: nil)],
+                                    createdAt: Date(timeIntervalSince1970: 0))
+        let selection = ProtocolSelection.custom(custom)
+        #expect(selection.citations.isEmpty)
+        #expect(selection.summary == nil)
+        #expect(selection.studiedSchedules == nil)
+        #expect(selection.selectionDetail == nil)
+        #expect(selection.displayName == "当院基準")
+        #expect(selection.menuLabel == selection.displayName, "custom は線量分割の併記が無い")
     }
 
     @Test("判定用の文献がプリセットの出典一覧に混ざっていない")
@@ -74,10 +99,10 @@ struct ConformityCitationTests {
     func selectionShowsSiteAndSchedule() {
         // 試験番号だけでは、どの部位のどの線量分割に対する基準なのかが
         // 選ぶ時点で分からない。部位は displayName に、線量分割はその下に出す。
-        #expect(ProtocolSelection.rtog0915.displayName.contains("末梢"))
-        #expect(ProtocolSelection.rtog0813.displayName.contains("中心"))
-        #expect(ProtocolSelection.rtog0915.selectionDetail == "34 Gy/1 Fr・48 Gy/4 Fr")
-        #expect(ProtocolSelection.rtog0813.selectionDetail == "50〜60 Gy/5 Fr")
+        #expect(ProtocolSelection.builtIn(.rtog0915).displayName.contains("末梢"))
+        #expect(ProtocolSelection.builtIn(.rtog0813).displayName.contains("中心"))
+        #expect(ProtocolSelection.builtIn(.rtog0915).selectionDetail == "34 Gy/1 Fr・48 Gy/4 Fr")
+        #expect(ProtocolSelection.builtIn(.rtog0813).selectionDetail == "50〜60 Gy/5 Fr")
     }
 
     @Test("判定しないは線量分割を出さない")
@@ -91,10 +116,10 @@ struct ConformityCitationTests {
     func menuLabelCarriesBothSiteAndSchedule() {
         // 畳んだときは displayName だけを出すので、行が長くても
         // 選択後の表示は短いままになる
-        for p in ProtocolSelection.allCases {
+        for p in allNonCustomSelections {
             #expect(p.menuLabel.hasPrefix(p.displayName))
             guard let detail = p.selectionDetail else { continue }
-            #expect(p.menuLabel.contains(detail), "\(p.rawValue) の行に線量分割が無い")
+            #expect(p.menuLabel.contains(detail), "\(p.displayName) の行に線量分割が無い")
         }
     }
 
@@ -102,7 +127,7 @@ struct ConformityCitationTests {
     func selectionDetailMatchesStudiedSchedules() {
         // selectionDetail は studiedSchedules から導く。別々に持つと、
         // 片方だけ直したときに表示と判定が食い違う。
-        for p in ProtocolSelection.allCases {
+        for p in allNonCustomSelections {
             guard let schedules = p.studiedSchedules else {
                 #expect(p.selectionDetail == nil)
                 continue
@@ -110,7 +135,7 @@ struct ConformityCitationTests {
             let detail = p.selectionDetail ?? ""
             for s in schedules {
                 #expect(detail.contains(s.compactLabel),
-                        "\(p.rawValue) の表示に \(s.compactLabel) が無い")
+                        "\(p.displayName) の表示に \(s.compactLabel) が無い")
                 // 分割数が表示に含まれること（判定が使う値と同じもの）
                 #expect(s.compactLabel.contains("/\(s.fractions) Fr"))
             }

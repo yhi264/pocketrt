@@ -2,12 +2,19 @@ import Foundation
 
 /// 自施設の判定基準が扱う指標。
 ///
-/// 公表プロトコル（RTOG 0813 / 0915）の判定表と同じ 4 指標に固定する。
+/// 公表プロトコル（RTOG 0813 / 0915）の判定表と同じ指標に固定する。
 /// 表にない指標を追加させると、判定表との対応が取れなくなる。
+///
+/// v1 は R100% / R50% / D2cm の 3 指標のみ。**V20 を含まない。**
+/// `ConformityCriteria` には V20 の許容値（`v20None`/`v20Minor`）が RTOG の
+/// 表の転記として存在するが、アプリはこれを使って計算や判定を行っていない
+/// （V20 の入力欄も判定プロパティも無い）。この状態で V20 の閾値を利用者に
+/// 入力させると、値を入れたのに何も起きない「黙って効かない」状態になる。
+/// V20 の入力欄と判定は将来の課題（バックログ）。
 ///
 /// `Hashable` は `CustomProtocol.thresholds` の辞書キーとして使うために必要。
 enum MetricKey: String, CaseIterable, Codable, Hashable, Sendable {
-    case r100, r50, d2cm, v20
+    case r100, r50, d2cm
 
     /// 表示用のラベル。放射線治療の標準的な略称であり翻訳しない
     /// （`ConformityCriteria` / `PlanQualityView` で使われている表記に合わせている）。
@@ -16,15 +23,14 @@ enum MetricKey: String, CaseIterable, Codable, Hashable, Sendable {
         case .r100: "R100%"
         case .r50:  "R50%"
         case .d2cm: "D2cm"
-        case .v20:  "V20"
         }
     }
 
-    /// 表示用の単位。R100% / R50% は体積比、D2cm / V20 は処方線量に対する割合。
+    /// 表示用の単位。R100% / R50% は体積比、D2cm は処方線量に対する割合。
     var unitLabel: LocalizedStringResource {
         switch self {
         case .r100, .r50: "比"
-        case .d2cm, .v20: "%"
+        case .d2cm: "%"
         }
     }
 }
@@ -120,7 +126,7 @@ enum CustomProtocolValidator {
     static func range(for key: MetricKey) -> ClosedRange<Double> {
         switch key {
         case .r100, .r50: ratioRange
-        case .d2cm, .v20: percentRange
+        case .d2cm: percentRange
         }
     }
 

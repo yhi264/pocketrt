@@ -13,10 +13,10 @@ struct CustomProtocolStoreTests {
 
     private func sample(name: String = "肺 SBRT 当院基準") -> CustomProtocol {
         CustomProtocol(
-            id: UUID().uuidString, name: name, note: "R50% と V20 のみ規定",
+            id: UUID().uuidString, name: name, note: "R50% と D2cm のみ規定",
             thresholds: [
                 .r50: MetricThreshold(within: 4.5, tolerated: 5.5),
-                .v20: MetricThreshold(within: 10.0, tolerated: nil)
+                .d2cm: MetricThreshold(within: 60.0, tolerated: nil)
             ],
             createdAt: Date(timeIntervalSince1970: 1_700_000_000))
     }

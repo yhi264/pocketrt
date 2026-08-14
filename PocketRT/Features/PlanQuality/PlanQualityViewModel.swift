@@ -1,148 +1,5 @@
 import Foundation
 
-/// 逸脱判定に用いるプロトコル。分割数から自動推定はしない。
-enum ProtocolSelection: String, CaseIterable, Identifiable, Sendable {
-    case none
-    case rtog0915
-    case rtog0813
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .none:     String(localized: "判定しない")
-        case .rtog0915: String(localized: "RTOG 0915（末梢型肺）")
-        case .rtog0813: String(localized: "RTOG 0813（中心型肺）")
-        }
-    }
-
-    /// プロトコルが実際に検討した線量分割。
-    ///
-    /// 分割数と 1 回線量を別々に持つと、どの群にも存在しない組み合わせ
-    /// （例: RTOG 0915 で「4 分割かつ 34 Gy」）を通してしまう。
-    /// 検討された線量分割そのものを組で持つ。
-    var studiedSchedules: [StudiedSchedule]? {
-        switch self {
-        case .none:
-            nil
-        case .rtog0915:
-            // 第 1 群 34 Gy/1 Fr、第 2 群 48 Gy/4 Fr。2 分割と 3 分割は検討されていない
-            [StudiedSchedule(fractions: 1, dosePerFraction: 34.0...34.0),
-             StudiedSchedule(fractions: 4, dosePerFraction: 12.0...12.0)]
-        case .rtog0813:
-            // 5 分割固定。線量漸増は 1 回線量で行われ、10〜12 Gy/回（MTD 12.0）
-            [StudiedSchedule(fractions: 5, dosePerFraction: 10.0...12.0)]
-        }
-    }
-
-    /// プロトコルが実際に検討した分割数
-    var expectedFractions: Set<Int>? {
-        guard let schedules = studiedSchedules else { return nil }
-        return Set(schedules.map(\.fractions))
-    }
-
-    /// 「1 または 4」のような表示。何分割なら一致するのかを利用者に示す。
-    var expectedFractionsLabel: String? {
-        guard let expected = expectedFractions else { return nil }
-        return expected.sorted().map(String.init)
-            .formatted(.list(type: .or, width: .narrow))
-    }
-
-    /// 選択肢に併記する線量分割。「34 Gy/1 Fr・48 Gy/4 Fr」の形。
-    ///
-    /// 試験番号と部位だけでは、その選択肢が自分の症例に当てはまるかを
-    /// 選ぶ時点で判断できない。`studiedSchedules` から導くので、
-    /// 検討された線量分割を直せばこの表示も追随する。
-    var selectionDetail: String? {
-        guard let schedules = studiedSchedules, !schedules.isEmpty else { return nil }
-        return schedules.map(\.compactLabel).joined(separator: "・")
-    }
-
-    /// プルダウンの各行に出す文字列。部位と線量分割を 1 行にまとめる。
-    ///
-    /// 畳んだときは `displayName` だけを出すので、ここが長くても
-    /// 選択後の表示は短いままになる。
-    var menuLabel: String {
-        guard let detail = selectionDetail else { return displayName }
-        return "\(displayName)  \(detail)"
-    }
-
-    /// 何を調べた試験なのかを 1 行で示す。
-    ///
-    /// 名前と分割数だけでは、その表が自分の症例に当てはまるかを判断できない。
-    /// 対象集団と検討された線量分割を出す。詳しい書誌情報と、判定表が
-    /// 論文ではなくプロトコル文書に由来することは出典一覧で示す。
-    var summary: LocalizedStringResource? {
-        switch self {
-        case .none:
-            nil
-        case .rtog0915:
-            "対象は手術不能の末梢型（中枢気管支から 2 cm 以上）T1-2 N0M0 非小細胞肺癌。34 Gy/1 Fr（第 1 群）と 48 Gy/4 Fr（第 2 群）を比較した第 2 相ランダム化試験。"
-        case .rtog0813:
-            "対象は手術不能の中心型 T1-2（5 cm 以下）N0M0 非小細胞肺癌。10〜12 Gy/Fr の 5 分割で線量漸増した第 1/2 相試験。最大耐容線量は 12.0 Gy/Fr。"
-        }
-    }
-
-    /// 判定表の背景にある文献。`.none` では判定しないので空。
-    var citations: [Citation] {
-        switch self {
-        case .none:     []
-        case .rtog0915: [Citations.rtog0915]
-        case .rtog0813: [Citations.rtog0813]
-        }
-    }
-}
-
-/// プロトコルが実際に検討した線量分割の 1 つ。
-///
-/// 判定表そのものは比と割合だけでできており線量分割によらない
-/// （`ConformityCriteria.scopeNote`）。それでも線量を検査するのは、
-/// 逸脱判定が**プロトコルへの適合の判断**だからである。その試験が
-/// 一度も検討していない線量分割に対して「Per protocol」と表示するのは、
-/// 表が幾何学的に適用できるかどうかとは別の問題である。
-struct StudiedSchedule: Sendable, Hashable {
-    let fractions: Int
-    /// 1 回線量の範囲。単一の線量だけを検討した群は下限と上限が同じ。
-    let dosePerFraction: ClosedRange<Double>
-
-    /// 入力の丸めを吸収する幅（Gy/回）。
-    /// 48.0 / 4 が 11.999999… になる程度のずれだけを許す。
-    static let tolerance = 0.05
-
-    func matches(fractions n: Int, dosePerFraction d: Double) -> Bool {
-        n == fractions
-            && d >= dosePerFraction.lowerBound - Self.tolerance
-            && d <= dosePerFraction.upperBound + Self.tolerance
-    }
-
-    /// 「34 Gy/1 Fr」「50〜60 Gy/5 Fr」のような、一覧に併記する短い表示
-    var compactLabel: String {
-        let lo = dosePerFraction.lowerBound
-        let hi = dosePerFraction.upperBound
-        let totalLo = DoseFormat.doseString(lo * Double(fractions))
-        if lo == hi {
-            return "\(totalLo) Gy/\(fractions) Fr"
-        }
-        let totalHi = DoseFormat.doseString(hi * Double(fractions))
-        return "\(totalLo)〜\(totalHi) Gy/\(fractions) Fr"
-    }
-
-    /// 「48 Gy（12 Gy/回）」「50〜60 Gy（10〜12 Gy/回）」のような表示
-    var label: String {
-        let lo = dosePerFraction.lowerBound
-        let hi = dosePerFraction.upperBound
-        let totalLo = lo * Double(fractions)
-        let totalHi = hi * Double(fractions)
-        if lo == hi {
-            return String(format: "%@ Gy（%@ Gy/回）",
-                          DoseFormat.doseString(totalLo), DoseFormat.doseString(lo))
-        }
-        return String(format: "%@〜%@ Gy（%@〜%@ Gy/回）",
-                      DoseFormat.doseString(totalLo), DoseFormat.doseString(totalHi),
-                      DoseFormat.doseString(lo), DoseFormat.doseString(hi))
-    }
-}
-
 @Observable
 final class PlanQualityViewModel {
 
@@ -236,12 +93,23 @@ final class PlanQualityViewModel {
         case incompleteInput
         /// 入力を足しても解決しない。公表プロトコルの適用範囲外
         case outsideProtocolScope
+        /// 利用者定義の基準が選ばれている。この基準による判定はまだ配線されて
+        /// いない（Task 5.5 で解消予定）。ここで RTOG の数値で判定してしまうと、
+        /// 帰属だけが利用者定義に変わり、判定結果は RTOG のままという食い違いが
+        /// 起きる。間違った結果を正しい見た目で出すより、判定しないほうが安全。
+        case customProtocolNotYetSupported
     }
 
     /// 判定が適用できない理由。nil なら適用できる。
     var judgementBlockedReason: String? {
         if selectedProtocol == .none {
             return String(localized: "プロトコルが選択されていません")
+        }
+        if case .custom = selectedProtocol {
+            // 利用者定義の基準による判定はまだ実装していない。RTOG の数値で
+            // 判定すると、帰属は利用者定義なのに結果は RTOG 基準という
+            // 食い違いが利用者から見えなくなる（正しい見た目で間違った結果）。
+            return String(localized: "この基準による判定は未実装です")
         }
         guard let tv else {
             return String(localized: "PTV 体積が未入力です")
@@ -282,6 +150,9 @@ final class PlanQualityViewModel {
     var judgementBlockKind: JudgementBlockKind? {
         if selectedProtocol == .none {
             return .incompleteInput
+        }
+        if case .custom = selectedProtocol {
+            return .customProtocolNotYetSupported
         }
         guard let tv else {
             return .incompleteInput

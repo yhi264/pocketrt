@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import PocketRT
 
 @Suite("PlanQualityViewModel")
@@ -18,7 +19,7 @@ struct PlanQualityViewModelTests {
         vm.d50Text = "48.0"
         vm.d98Text = "45.0"
         vm.d2cmText = "24.0"
-        vm.selectedProtocol = .rtog0915
+        vm.selectedProtocol = .builtIn(.rtog0915)
         return vm
     }
 
@@ -67,7 +68,7 @@ struct PlanQualityViewModelTests {
         // 2 分割と 3 分割は試験が扱っていない。範囲（1...4）で持っていた頃は
         // 「プロトコルに一致」と表示していた。
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0915
+        vm.selectedProtocol = .builtIn(.rtog0915)
         vm.fractionsText = "\(n)"
         #expect(vm.judgementBlockedReason != nil, "\(n) 分割が一致として通っている")
         #expect(vm.judgementBlockKind == .outsideProtocolScope,
@@ -79,7 +80,7 @@ struct PlanQualityViewModelTests {
     func rtog0915AcceptsStudiedSchedules(schedule: (n: Int, rx: String)) {
         // 第 1 群 34 Gy/1 Fr、第 2 群 48 Gy/4 Fr
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0915
+        vm.selectedProtocol = .builtIn(.rtog0915)
         vm.fractionsText = "\(schedule.n)"
         vm.rxText = schedule.rx
         #expect(vm.judgementBlockedReason == nil,
@@ -91,7 +92,7 @@ struct PlanQualityViewModelTests {
     func rtog0915RejectsUnstudiedDose(schedule: (n: Int, rx: String)) {
         // 分割数と線量を別々に見ていると、どの群にも無い組み合わせが通る
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0915
+        vm.selectedProtocol = .builtIn(.rtog0915)
         vm.fractionsText = "\(schedule.n)"
         vm.rxText = schedule.rx
         #expect(vm.judgementBlockedReason != nil,
@@ -103,7 +104,7 @@ struct PlanQualityViewModelTests {
     func rtog0813AcceptsOnlyFiveFractions(n: Int) {
         // 0813 の線量漸増は 1 回線量（10〜12 Gy）で行われ、分割数は 5 で固定
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0813
+        vm.selectedProtocol = .builtIn(.rtog0813)
         vm.fractionsText = "\(n)"
         #expect(vm.judgementBlockedReason != nil, "\(n) 分割が一致として通っている")
     }
@@ -113,7 +114,7 @@ struct PlanQualityViewModelTests {
     func rtog0813AcceptsStudiedDoseRange(rx: String) {
         // 10〜12 Gy/回 × 5 分割
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0813
+        vm.selectedProtocol = .builtIn(.rtog0813)
         vm.fractionsText = "5"
         vm.rxText = rx
         #expect(vm.judgementBlockedReason == nil, "\(rx) Gy / 5 Fr が弾かれている")
@@ -123,7 +124,7 @@ struct PlanQualityViewModelTests {
           arguments: ["40.0", "70.0"])
     func rtog0813RejectsDoseOutsideStudiedRange(rx: String) {
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0813
+        vm.selectedProtocol = .builtIn(.rtog0813)
         vm.fractionsText = "5"
         vm.rxText = rx
         #expect(vm.judgementBlockedReason != nil, "\(rx) Gy / 5 Fr が一致として通っている")
@@ -133,7 +134,7 @@ struct PlanQualityViewModelTests {
     @Test("線量が合わない理由は、検討された線量分割を示す")
     func doseMismatchReasonNamesStudiedSchedule() {
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0915
+        vm.selectedProtocol = .builtIn(.rtog0915)
         vm.fractionsText = "4"
         vm.rxText = "40.0"
         let reason = vm.judgementBlockedReason ?? ""
@@ -146,7 +147,7 @@ struct PlanQualityViewModelTests {
         // 「一致しません」だけでは、入力を直せばよいのか別のプロトコルを
         // 選ぶべきなのかが判断できない
         let vm = makeBaselineVM()
-        vm.selectedProtocol = .rtog0915
+        vm.selectedProtocol = .builtIn(.rtog0915)
         vm.fractionsText = "3"
         let reason = vm.judgementBlockedReason ?? ""
         #expect(reason.contains("1"))
@@ -173,6 +174,49 @@ struct PlanQualityViewModelTests {
         let vm = makeBaselineVM()
         vm.selectedProtocol = .none
         #expect(vm.judgementBlockKind == .incompleteInput)
+    }
+
+    // MARK: - 利用者定義プロトコル（.custom）— 判定はまだ配線されていない（Task 5.5）
+
+    private func customSelection(name: String = "当院基準") -> ProtocolSelection {
+        .custom(CustomProtocol(id: "c1", name: name, note: nil,
+                               thresholds: [.r50: MetricThreshold(within: 4.5, tolerated: nil)],
+                               createdAt: Date(timeIntervalSince1970: 0)))
+    }
+
+    @Test(".custom を選ぶと、入力が RTOG 0915 の判定範囲と一致していても判定できない")
+    func customProtocolBlocksJudgementEvenWithValidInput() {
+        // makeBaselineVM は RTOG 0915 で判定可能な入力（全指標 Per protocol）。
+        // .custom に切り替えるだけで判定が止まることを確認する。
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = customSelection()
+        #expect(vm.judgementBlockedReason != nil,
+                ".custom を選んだのに判定が通っている（RTOG の数値で判定される危険な状態）")
+        #expect(vm.judgementBlockKind == .customProtocolNotYetSupported)
+    }
+
+    @Test(".custom を選んでいる間、判定結果（r50/d2cm/r100 Deviation）は常に nil")
+    func customProtocolYieldsNoDeviation() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = customSelection()
+        #expect(vm.r50Deviation == nil, "RTOG の数値で判定されてしまっている")
+        #expect(vm.d2cmDeviation == nil, "RTOG の数値で判定されてしまっている")
+        #expect(vm.r100Deviation == nil, "RTOG の数値で判定されてしまっている")
+        #expect(vm.limits == nil)
+    }
+
+    @Test(".custom では線量分割の一致検査が働かない（検討された線量分割という概念が無い）")
+    func customProtocolSkipsStudiedScheduleCheck() {
+        // RTOG 0915 なら弾かれる分割数（2 分割）でも、.custom では
+        // 「分割が一致しない」ではなく「未実装」という別の理由でブロックされる。
+        // studiedSchedules が nil（.custom は持てない）なので、
+        // 一致検査そのものが走らないことを確認する。
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = customSelection()
+        vm.fractionsText = "2"
+        let reason = vm.judgementBlockedReason ?? ""
+        #expect(!reason.contains("分割"), "線量分割の一致検査（RTOG 用）が .custom に対して働いている: \(reason)")
+        #expect(vm.selectedProtocol.studiedSchedules == nil)
     }
 
     @Test("PTV∩PIV が PTV を超える矛盾入力は issues を報告し判定を止める")

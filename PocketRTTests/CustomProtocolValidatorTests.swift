@@ -11,7 +11,7 @@ struct CustomProtocolTests {
             id: "p1", name: "当院基準", note: "肺 SBRT 用",
             thresholds: [
                 .r50: MetricThreshold(within: 4.5, tolerated: 5.5),
-                .v20: MetricThreshold(within: 10.0, tolerated: nil)
+                .d2cm: MetricThreshold(within: 60.0, tolerated: nil)
             ],
             createdAt: Date(timeIntervalSince1970: 0))
 
@@ -20,9 +20,12 @@ struct CustomProtocolTests {
         #expect(decoded == original)
     }
 
-    @Test("MetricKey は 4 指標を持つ")
+    @Test("MetricKey は 3 指標を持つ")
     func metricKeyCases() {
-        #expect(Set(MetricKey.allCases) == [.r100, .r50, .d2cm, .v20])
+        // v20 は v1 に含まない。アプリが V20 を計算・判定していないため
+        // （入力欄も判定プロパティも無い）、閾値を入力できるようにすると
+        // 利用者が値を入れたのに何も起きない「黙って効かない」状態になる。
+        #expect(Set(MetricKey.allCases) == [.r100, .r50, .d2cm])
     }
 }
 
@@ -79,9 +82,9 @@ struct CustomProtocolValidatorTests {
 
     @Test("閾値 1 つだけ（basis 未指定の許容）は 2 段階として通る")
     func acceptsSingleThreshold() throws {
-        let d = try validate(thresholds: [.v20: MetricThresholdInput(within: "10")]).get()
-        #expect(d.thresholds[.v20]?.within == 10)
-        #expect(d.thresholds[.v20]?.tolerated == nil)
+        let d = try validate(thresholds: [.r100: MetricThresholdInput(within: "1.2")]).get()
+        #expect(d.thresholds[.r100]?.within == 1.2)
+        #expect(d.thresholds[.r100]?.tolerated == nil)
     }
 
     @Test("閾値 2 つ（within + tolerated）は 3 段階として通る")
@@ -95,9 +98,9 @@ struct CustomProtocolValidatorTests {
     func emptyMetricIsOmitted() throws {
         let d = try validate(thresholds: [
             .r50: MetricThresholdInput(within: "4.5"),
-            .v20: MetricThresholdInput(within: "", tolerated: "")
+            .d2cm: MetricThresholdInput(within: "", tolerated: "")
         ]).get()
-        #expect(d.thresholds[.v20] == nil)
+        #expect(d.thresholds[.d2cm] == nil)
         #expect(d.thresholds.count == 1)
     }
 
@@ -123,12 +126,12 @@ struct CustomProtocolValidatorTests {
             == .failure(.thresholdOutOfRange(.r50)))
     }
 
-    @Test("D2cm / V20 の閾値が範囲外なら、その指標を指すエラーで弾く")
+    @Test("D2cm の閾値が範囲外なら、その指標を指すエラーで弾く")
     func rejectsPercentOutOfRange() {
         #expect(validate(thresholds: [.d2cm: MetricThresholdInput(within: "0")])
             == .failure(.thresholdOutOfRange(.d2cm)))
-        #expect(validate(thresholds: [.v20: MetricThresholdInput(within: "200.1")])
-            == .failure(.thresholdOutOfRange(.v20)))
+        #expect(validate(thresholds: [.d2cm: MetricThresholdInput(within: "200.1")])
+            == .failure(.thresholdOutOfRange(.d2cm)))
     }
 
     @Test("範囲外エラーは指標を取り違えない（r50 の範囲外が r100 を指さない）")
@@ -169,10 +172,9 @@ struct CustomProtocolValidatorTests {
         let d = try validate(thresholds: [
             .r100: MetricThresholdInput(within: "1.2", tolerated: "1.5"),
             .r50:  MetricThresholdInput(within: "4.5", tolerated: "5.5"),
-            .d2cm: MetricThresholdInput(within: "60"),
-            .v20:  MetricThresholdInput(within: "10", tolerated: "15")
+            .d2cm: MetricThresholdInput(within: "60")
         ]).get()
-        #expect(d.thresholds.count == 4)
+        #expect(d.thresholds.count == 3)
     }
 
     // MARK: - 数値版（取り込み時の検証に使う）
@@ -197,8 +199,8 @@ struct CustomProtocolValidatorTests {
     @Test("数値版: 無限大の閾値を、その指標を指すエラーで弾く")
     func numericRejectsInfiniteThreshold() {
         let result = CustomProtocolValidator.validate(
-            name: "n", note: nil, thresholds: [.v20: MetricThreshold(within: .infinity, tolerated: nil)])
-        #expect(result == .failure(.thresholdOutOfRange(.v20)))
+            name: "n", note: nil, thresholds: [.r100: MetricThreshold(within: .infinity, tolerated: nil)])
+        #expect(result == .failure(.thresholdOutOfRange(.r100)))
     }
 
     @Test("数値版: tolerated が within 以下なら、その指標を指すエラーで弾く")
@@ -243,7 +245,6 @@ struct CustomProtocolValidatorTests {
         #expect(CustomProtocolValidator.rangeDescription(for: .r100) == "0.1〜20")
         #expect(CustomProtocolValidator.rangeDescription(for: .r50) == "0.1〜20")
         #expect(CustomProtocolValidator.rangeDescription(for: .d2cm) == "0.1〜200")
-        #expect(CustomProtocolValidator.rangeDescription(for: .v20) == "0.1〜200")
     }
 
     @Test("範囲外エラーのメッセージは指標名と range(for:) 由来の範囲を含む")
@@ -260,13 +261,13 @@ struct CustomProtocolValidatorTests {
     func rangeOutOfRangeMessageDoesNotMentionOtherMetrics() {
         let message = String(localized: CustomProtocolValidationError.thresholdOutOfRange(.r50).message)
         #expect(!message.contains(MetricKey.d2cm.displayName))
-        #expect(!message.contains(MetricKey.v20.displayName))
+        #expect(!message.contains(MetricKey.r100.displayName))
     }
 
     @Test("tolerated 関連のエラーメッセージも該当指標名を含む")
     func toleratedErrorMessagesIncludeMetricName() {
-        let withoutWithin = String(localized: CustomProtocolValidationError.toleratedWithoutWithin(.v20).message)
-        #expect(withoutWithin.contains(MetricKey.v20.displayName))
+        let withoutWithin = String(localized: CustomProtocolValidationError.toleratedWithoutWithin(.r100).message)
+        #expect(withoutWithin.contains(MetricKey.r100.displayName))
 
         let notGreater = String(localized: CustomProtocolValidationError.toleratedNotGreaterThanWithin(.d2cm).message)
         #expect(notGreater.contains(MetricKey.d2cm.displayName))

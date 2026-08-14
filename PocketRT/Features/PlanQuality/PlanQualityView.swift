@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PlanQualityView: View {
     @State private var vm = PlanQualityViewModel()
+    @Environment(CustomProtocolStoreModel.self) private var customProtocolStore
 
     var body: some View {
         NavigationStack {
@@ -82,18 +83,22 @@ struct PlanQualityView: View {
                         // 併記すると畳んだ側が長くなって切れる。Menu なら畳んだ表示と
                         // 行の表示を別々に指定できる。
                         Menu {
-                            ForEach(ProtocolSelection.allCases) { p in
-                                Button {
-                                    vm.selectedProtocol = p
-                                } label: {
-                                    // 試験番号だけでは、どの部位のどの線量分割に対する
-                                    // 基準なのかを選ぶ時点で判断できない。1 つの Text に
-                                    // まとめる（メニューの行は複数 Text を並べても
-                                    // 2 行にならないことがあるため）。
-                                    Text(p.menuLabel)
-                                    if vm.selectedProtocol == p {
-                                        Image(systemName: "checkmark")
+                            protocolButton(.none)
+
+                            // 自施設の基準を先に、内蔵を後に置く（D1 の PresetSheet と同じ順）。
+                            // まだ登録が無い間はセクションごと出さない。空のセクション見出しは
+                            // 「登録できる場所がある」というノイズにしかならない。
+                            if !customProtocolStore.protocols.isEmpty {
+                                Section("自施設の基準") {
+                                    ForEach(customProtocolStore.protocols) { p in
+                                        protocolButton(.custom(p))
                                     }
+                                }
+                            }
+
+                            Section("内蔵") {
+                                ForEach(BuiltInProtocol.allCases) { p in
+                                    protocolButton(.builtIn(p))
                                 }
                             }
                         } label: {
@@ -133,7 +138,8 @@ struct PlanQualityView: View {
                         }
                     }
 
-                    ResultCard(title: "判定", isDisabled: vm.judgementBlockKind == .incompleteInput) {
+                    ResultCard(title: "判定", isDisabled: vm.judgementBlockKind == .incompleteInput
+                                                       || vm.judgementBlockKind == .customProtocolNotYetSupported) {
                         VStack(alignment: .leading, spacing: 8) {
                             if let reason = vm.judgementBlockedReason {
                                 if vm.judgementBlockKind == .outsideProtocolScope {
@@ -209,6 +215,23 @@ struct PlanQualityView: View {
         case .perProtocol: .green
         case .minor:       .orange
         case .major:       .red
+        }
+    }
+
+    /// プロトコル選択メニューの 1 行。
+    ///
+    /// 試験番号だけでは、どの部位のどの線量分割に対する基準なのかを選ぶ
+    /// 時点で判断できない。1 つの Text にまとめる（メニューの行は複数 Text
+    /// を並べても 2 行にならないことがあるため）。
+    @ViewBuilder
+    private func protocolButton(_ selection: ProtocolSelection) -> some View {
+        Button {
+            vm.selectedProtocol = selection
+        } label: {
+            Text(selection.menuLabel)
+            if vm.selectedProtocol == selection {
+                Image(systemName: "checkmark")
+            }
         }
     }
 }
