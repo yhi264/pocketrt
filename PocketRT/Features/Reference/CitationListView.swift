@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CitationListView: View {
     @Environment(PresetStoreModel.self) private var model
+    @Environment(CustomProtocolStoreModel.self) private var customProtocolStoreModel
 
     var body: some View {
         List {
@@ -75,6 +76,41 @@ struct CitationListView: View {
             // プリセットの表示より強い臨床的な言明をする。この画面はアプリが
             // 何を根拠にしているかを確かめる場所なので、判定の根拠もここで
             // 確認できなければならない。プリセットの出典とは節を分ける。
+            //
+            // 自施設の基準（利用者定義）を先に、公表プロトコルの表を後に置く
+            // （上のプリセット節、PlanQualityView のプルダウンと同じ順）。
+            // loadFailure は hasStore == false（保存先が無い）のときも
+            // 立つので、同じ分岐でどちらも「登録が 0 件」ではなく
+            // 「確認できない」ことを示せる。「登録が無い」と「読めていない」
+            // を同じ見た目にしてはならない（プリセット節と同じ理由）。
+            if let err = customProtocolStoreModel.loadFailure {
+                Section {
+                    Label {
+                        Text(err)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                    .font(.caption)
+                } header: {
+                    Text("品質指標の逸脱判定（自施設の基準）")
+                }
+            } else if !customProtocolStoreModel.protocols.isEmpty {
+                Section {
+                    ForEach(customProtocolStoreModel.protocols) { p in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(p.name)
+                            Text("出典なし。利用者が登録")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                } header: {
+                    Text("品質指標の逸脱判定（自施設の基準）")
+                }
+            }
+
             Section {
                 Text(ConformityCriteria.provenanceNote)
                     .font(.caption)
