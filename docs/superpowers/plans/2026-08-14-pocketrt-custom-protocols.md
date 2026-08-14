@@ -22,7 +22,7 @@ D1 では永続化まわりで 5 件の欠陥（うち 1 件は復旧不能な�
 
 ```
 MetricKey: String, CaseIterable, Codable, Sendable
-  r100, r50, d2cm, v20
+  r100, r50, d2cm        ← v20 は含めない（仕様 §2.1。アプリが計算・判定していないため）
   displayName / unitLabel を持つ
 
 MetricThreshold: Codable, Sendable, Equatable
@@ -199,7 +199,7 @@ Task 5 では暫定的に `.custom` の判定を止めてある。ここで解�
 
 ## 完了条件
 
-- 全 8 タスクがレビュー clean で確定
+- 全 9 タスク（Task 5.5 を含む）がレビュー clean で確定
 - テストが 231 件から増えており、既存を 1 件も壊していない
 - 手動確認（§1.6）を通過
 - **G2 提出までは `main` にマージしない。** 提出するのは検証済みの 0.10.0 / build 3
