@@ -39,6 +39,7 @@
 		6726FF709C3941F4BEE67D62 /* ConformityCriteria.swift in Sources */ = {isa = PBXBuildFile; fileRef = B286B34B9CCBA7419D4208CB /* ConformityCriteria.swift */; };
 		6A6567DC4D1961C38172460B /* PresetFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5FD071F104B14103510F41 /* PresetFormView.swift */; };
 		6AC441813393D7E001C25616 /* PresetValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0FF3A3B859A4D1B6961F9E /* PresetValidatorTests.swift */; };
+		6CA58875E5C8A58ACB127D45 /* CustomProtocolStoreModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA07F2BFE3AF22EFDE4C94E6 /* CustomProtocolStoreModelTests.swift */; };
 		7A6E2FD03959F080E66406BF /* CustomProtocolValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDE6D24F20D7029D0EFCCB8 /* CustomProtocolValidatorTests.swift */; };
 		7C9B02AAC234C63298DBF2FF /* FractionationConversionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D2705CD56F72D402707CD9 /* FractionationConversionViewModel.swift */; };
 		8385E1DEE662AF205702DC3A /* PresetValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C1DDA7F9B66713F9DFD5CC /* PresetValidator.swift */; };
@@ -55,6 +56,7 @@
 		B98DAB730EFD30989A9BF005 /* HolidayProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B24E84867A43655FEA8F10 /* HolidayProvider.swift */; };
 		BB9BA3CDC22DCA7DB57BBC2B /* Citation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F769CB02355C12DC7841F33E /* Citation.swift */; };
 		BD758648BA2A922CDAC62D7C /* TreatmentCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835284D5D3ECD1FE41CC46A3 /* TreatmentCalendarView.swift */; };
+		BF5147124E7BBA23E859B73F /* CustomProtocolStoreModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F55A8C8291B49E60F2DC737D /* CustomProtocolStoreModel.swift */; };
 		C03B8F79DB213B4D7E8D3967 /* PocketRTApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FB0BA7F7AC95572ADC1C17 /* PocketRTApp.swift */; };
 		C13E3EEF0AEA7E3341AA21E4 /* MultiCourseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE461BECAC6EC78360986F7C /* MultiCourseViewModel.swift */; };
 		C4D872CDEDBEB9B47D5754C8 /* InstitutionalPresetStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0174B42026B01E20FA5AB10 /* InstitutionalPresetStoreTests.swift */; };
@@ -136,6 +138,7 @@
 		B44D31A56B3F5A67212C4C80 /* PlanQualityViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanQualityViewModelTests.swift; sourceTree = "<group>"; };
 		B6D2705CD56F72D402707CD9 /* FractionationConversionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FractionationConversionViewModel.swift; sourceTree = "<group>"; };
 		B8ABBA260F084B4F353C22DD /* PresetSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetSelection.swift; sourceTree = "<group>"; };
+		BA07F2BFE3AF22EFDE4C94E6 /* CustomProtocolStoreModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomProtocolStoreModelTests.swift; sourceTree = "<group>"; };
 		BC21908CECF6DE3C2E614209 /* SimpleCalcView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleCalcView.swift; sourceTree = "<group>"; };
 		BE461BECAC6EC78360986F7C /* MultiCourseViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCourseViewModel.swift; sourceTree = "<group>"; };
 		BF7CF9E26D41A8F568A4A87B /* FractionationConversionViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FractionationConversionViewModelTests.swift; sourceTree = "<group>"; };
@@ -155,6 +158,7 @@
 		EE21F212D8B701631793A156 /* ScheduleViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModelTests.swift; sourceTree = "<group>"; };
 		F0A36758EC46469624DB014F /* ReferenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferenceView.swift; sourceTree = "<group>"; };
 		F29E235D5E4480BA75A99C8A /* GySubscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GySubscript.swift; sourceTree = "<group>"; };
+		F55A8C8291B49E60F2DC737D /* CustomProtocolStoreModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomProtocolStoreModel.swift; sourceTree = "<group>"; };
 		F769CB02355C12DC7841F33E /* Citation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Citation.swift; sourceTree = "<group>"; };
 		FF8789E89F17335705831CB6 /* PlanQualityViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanQualityViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -163,6 +167,7 @@
 		6187E6E6DCB30D7CFDCAE450 /* PlanQuality */ = {
 			isa = PBXGroup;
 			children = (
+				F55A8C8291B49E60F2DC737D /* CustomProtocolStoreModel.swift */,
 				04310DD4F5D1589ACDE01580 /* PlanQualityView.swift */,
 				FF8789E89F17335705831CB6 /* PlanQualityViewModel.swift */,
 			);
@@ -300,6 +305,7 @@
 				C67E9C5ECB7442F50D2FAF9A /* CitationTests.swift */,
 				928AE2FE89C049D389B7E242 /* ConformityCitationTests.swift */,
 				389EE412D580EA5881C58EC8 /* ConformityCriteriaTests.swift */,
+				BA07F2BFE3AF22EFDE4C94E6 /* CustomProtocolStoreModelTests.swift */,
 				2EAE89FA9F998C245A9E7B73 /* CustomProtocolStoreTests.swift */,
 				DEDE6D24F20D7029D0EFCCB8 /* CustomProtocolValidatorTests.swift */,
 				C1A7D1F2FC645AEE2391B568 /* DoseFormattingTests.swift */,
@@ -450,6 +456,7 @@
 				6726FF709C3941F4BEE67D62 /* ConformityCriteria.swift in Sources */,
 				F499D8756D5BF1C1AFA0678F /* CustomProtocol.swift in Sources */,
 				F2EA26121FD3FFB76E23CEFF /* CustomProtocolStore.swift in Sources */,
+				BF5147124E7BBA23E859B73F /* CustomProtocolStoreModel.swift in Sources */,
 				1D81E8C424B37008D3AB18B9 /* DisclaimerView.swift in Sources */,
 				AF43FDD3F4FA6D8110C29C88 /* DoseFormatting.swift in Sources */,
 				8E59DC798B1E9CC38327744C /* FractionationConversionView.swift in Sources */,
@@ -496,6 +503,7 @@
 				F689CA742AC5D737415939FA /* CitationTests.swift in Sources */,
 				1EB67B27DA6C48A0EF5335E5 /* ConformityCitationTests.swift in Sources */,
 				F32FA587C3E9A7509C9FF6ED /* ConformityCriteriaTests.swift in Sources */,
+				6CA58875E5C8A58ACB127D45 /* CustomProtocolStoreModelTests.swift in Sources */,
 				F86B3BBD82692944A1FF13C1 /* CustomProtocolStoreTests.swift in Sources */,
 				7A6E2FD03959F080E66406BF /* CustomProtocolValidatorTests.swift in Sources */,
 				477D22208E701FD350D62412 /* DoseFormattingTests.swift in Sources */,
