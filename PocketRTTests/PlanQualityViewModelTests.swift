@@ -784,6 +784,41 @@ struct PlanQualityViewModelTests {
         #expect(!vm.isLungSBRTSelected)
     }
 
+    // MARK: - hasAnyJudgement（判定カードの見た目をプロトコル間で揃える）
+
+    @Test("hasAnyJudgement: 肺 SBRT と頭部定位照射で、何も判定していない状態の扱いが揃う")
+    func hasAnyJudgementConsistentAcrossProtocols() {
+        // 以前は判定カードだけが judgementBlockKind == .incompleteInput を見ており、
+        // 肺 SBRT（PTV 体積が無いと表を引けず止まる）は灰色、頭部定位照射
+        // （止まる条件を持たず行ごとに「入力待ち」）は通常の背景、と
+        // 同じ「まだ何も判定していない」状態が別の見た目になっていた。
+        let lung = PlanQualityViewModel()
+        lung.selectedProtocol = .builtIn(.rtog0813)
+        #expect(!lung.hasAnyJudgement, "入力が無い肺 SBRT では判定が 1 つも出ていない")
+
+        let cranial = PlanQualityViewModel()
+        cranial.selectedProtocol = .builtIn(.cranialSRS)
+        #expect(!cranial.hasAnyJudgement,
+                "入力が無い頭部定位照射も同じ扱いになる（以前はここだけ通常の背景だった）")
+    }
+
+    @Test("hasAnyJudgement: 頭部定位照射で MDPD が判定できると true になる")
+    func hasAnyJudgementTrueWhenCranialJudges() {
+        let vm = makeCranialVM()
+        #expect(vm.mdpdDeviation != nil || vm.pitvDeviation != nil,
+                "前提: この入力で判定が出ること")
+        #expect(vm.hasAnyJudgement)
+    }
+
+    @Test("hasAnyJudgement: 判定が止まっている間は false")
+    func hasAnyJudgementFalseWhenBlocked() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .builtIn(.rtog0813)
+        vm.tvText = ""
+        #expect(vm.judgementBlockedReason != nil, "前提: 判定が止まっていること")
+        #expect(!vm.hasAnyJudgement)
+    }
+
     @Test("isLungSBRTSelected: 未選択（.none）のときは false")
     func isLungSBRTSelectedFalseForNone() {
         let vm = makeBaselineVM()

@@ -171,7 +171,10 @@ struct PlanQualityView: View {
                         }
                     }
 
-                    ResultCard(title: "判定", isDisabled: vm.judgementBlockKind == .incompleteInput) {
+                    // 判定が 1 つでも出ているかで見た目を決める。プロトコルごとに
+                    // 条件を分けると、同じ「まだ何も判定していない」状態が別の
+                    // 見た目になる（vm.hasAnyJudgement のコメント参照）。
+                    ResultCard(title: "判定", isDisabled: !vm.hasAnyJudgement) {
                         VStack(alignment: .leading, spacing: 8) {
                             if let reason = vm.judgementBlockedReason {
                                 if vm.judgementBlockKind == .outsideProtocolScope {

@@ -450,6 +450,24 @@ final class PlanQualityViewModel {
     /// 2.0" と明示しており、2.0 ちょうどが per protocol（仕様 §2.3）。
     /// 渡し忘れると 2.0 ちょうどが誤って minor になる
     /// （`ConformityCriteria.mdpdUpperNone` のコメント参照）。
+    /// 判定が 1 つでも出ているか。判定カードの見た目（`ResultCard(isDisabled:)`）を
+    /// これで決める。
+    ///
+    /// **プロトコルごとに条件を分けてはならない。** 以前は判定カードだけが
+    /// `judgementBlockKind == .incompleteInput` を見ており、肺 SBRT（PTV 体積が
+    /// 未入力なら表を引けず判定が止まる）では灰色、頭部定位照射（止まる条件を
+    /// 持たず行ごとに「入力待ち」になる）では通常の背景、と同じ「まだ何も
+    /// 判定していない」状態が別の見た目になっていた。
+    ///
+    /// 他タブは `!vm.isValid`（結果が出ていないか）で揃えている。判定パネルも
+    /// 同じ意味に揃える。各 `*Deviation` は対象外のプロトコルでは `nil` を返すので、
+    /// ここで全部を見れば足りる。
+    var hasAnyJudgement: Bool {
+        guard judgementBlockedReason == nil else { return false }
+        return [r100Deviation, r50Deviation, d2cmDeviation, mdpdDeviation, pitvDeviation]
+            .contains { $0 != nil }
+    }
+
     var mdpdDeviation: DeviationLevel? {
         guard case .builtIn(.cranialSRS) = selectedProtocol,
               judgementBlockedReason == nil, let v = hiRTOG else { return nil }
