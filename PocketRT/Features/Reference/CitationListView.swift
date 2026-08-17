@@ -141,6 +141,24 @@ struct CitationListView: View {
             } header: {
                 Text("品質指標の逸脱判定")
             }
+
+            // 頭部定位照射（Shaw 1993）は肺 SBRT（RTOG 0813 / 0915、上の節）とは
+            // 判定基準の由来が違う。上の節の provenanceNote は「論文はこの表そのものを
+            // 含まない」と述べており、Shaw 1993（論文本文に判定基準がある）に
+            // そのまま当てはめると誤りになる。節を分けて注記も別にする
+            // （app/docs/superpowers/plans/2026-08-15-pocketrt-cranial-srs-protocol.md）。
+            Section {
+                Text(ConformityCriteria.cranialProvenanceNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                ForEach(Citations.cranialConformity) { c in
+                    CitationRow(citation: c)
+                        .padding(.vertical, 2)
+                }
+            } header: {
+                Text("品質指標の逸脱判定（頭部定位照射）")
+            }
         }
         .navigationTitle("出典")
         .navigationBarTitleDisplayMode(.inline)

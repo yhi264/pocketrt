@@ -547,4 +547,137 @@ struct PlanQualityViewModelTests {
         #expect(vm.tv == nil)
         #expect(vm.ciRTOG == nil)
     }
+
+    // MARK: - 頭部定位照射（Shaw 1993, .builtIn(.cranialSRS)）— D4 Task 1
+
+    /// 頭部定位照射用の基準入力。MDPD = 1.5（per protocol）、PITV = 1.5（per protocol）
+    /// になる値。PTV 体積・分割数は RTOG 0813 / 0915 の表の範囲外にわざと外して、
+    /// 頭部定位照射がそれらに依存しないことも一緒に確かめられるようにする。
+    private func makeCranialVM() -> PlanQualityViewModel {
+        let vm = PlanQualityViewModel()
+        vm.tvText = "0.5"       // RTOG 表の範囲（1.8〜163.0 cc）の外
+        vm.rxText = "20.0"
+        vm.fractionsText = "1"  // 0813(5) にも 0915(1 or 4) にも該当しうるが検査自体が働かない
+        vm.pivText = "0.75"     // ciRTOG = 0.75 / 0.5 = 1.5 (PITV)
+        vm.dmaxText = "30.0"    // hiRTOG = 30.0 / 20.0 = 1.5 (MDPD)
+        vm.selectedProtocol = .builtIn(.cranialSRS)
+        return vm
+    }
+
+    @Test("頭部定位照射: MDPD は hiRTOG と同じ値を Shaw 1993 の許容値で判定する")
+    func cranialMDPDUsesHiRTOGValue() {
+        let vm = makeCranialVM()
+        #expect(vm.hiRTOG != nil)
+        #expect(abs(vm.hiRTOG! - 1.5) < 0.0001)
+        #expect(vm.mdpdDeviation == .perProtocol)
+    }
+
+    @Test("頭部定位照射: PITV は ciRTOG と同じ値を Shaw 1993 の許容値（両側）で判定する")
+    func cranialPITVUsesCiRTOGValue() {
+        let vm = makeCranialVM()
+        #expect(vm.ciRTOG != nil)
+        #expect(abs(vm.ciRTOG! - 1.5) < 0.0001)
+        #expect(vm.pitvDeviation == .perProtocol)
+    }
+
+    @Test("頭部定位照射: MDPD = 2.0 ちょうどは per protocol（原典が明示的に含む境界）")
+    func cranialMDPDExactlyTwoIsPerProtocol() {
+        let vm = makeCranialVM()
+        vm.dmaxText = "40.0" // hiRTOG = 40.0 / 20.0 = 2.0 ちょうど
+        #expect(abs(vm.hiRTOG! - 2.0) < 0.0001)
+        #expect(vm.mdpdDeviation == .perProtocol, "MDPD = 2.0 ちょうどは per protocol のはず（minor になっていたら inclusive フラグの渡し忘れ）")
+    }
+
+    @Test("頭部定位照射: MDPD = 2.5 ちょうどは major（原典が定めていない境界、安全側）")
+    func cranialMDPDExactlyTwoPointFiveIsMajor() {
+        let vm = makeCranialVM()
+        vm.dmaxText = "50.0" // hiRTOG = 50.0 / 20.0 = 2.5 ちょうど
+        #expect(abs(vm.hiRTOG! - 2.5) < 0.0001)
+        #expect(vm.mdpdDeviation == .major)
+    }
+
+    @Test("頭部定位照射: PITV = 1.0 ちょうどは per protocol（原典が明示的に含む境界）")
+    func cranialPITVExactlyOneIsPerProtocol() {
+        let vm = makeCranialVM()
+        vm.pivText = "0.5" // ciRTOG = 0.5 / 0.5 = 1.0 ちょうど
+        #expect(abs(vm.ciRTOG! - 1.0) < 0.0001)
+        #expect(vm.pitvDeviation == .perProtocol)
+    }
+
+    @Test("頭部定位照射: PITV = 0.9 ちょうどは major（原典が定めていない境界、安全側）")
+    func cranialPITVExactlyZeroPointNineIsMajor() {
+        let vm = makeCranialVM()
+        vm.pivText = "0.45" // ciRTOG = 0.45 / 0.5 = 0.9 ちょうど
+        #expect(abs(vm.ciRTOG! - 0.9) < 0.0001)
+        #expect(vm.pitvDeviation == .major)
+    }
+
+    @Test("頭部定位照射: PTV 体積が RTOG の表の範囲外でも判定がブロックされない（仕様 §3.2）")
+    func cranialIgnoresRTOGVolumeRange() {
+        let vm = makeCranialVM()
+        #expect(vm.tv == 0.5, "前提: PTV 体積が RTOG 表の範囲（1.8〜163.0 cc）の外")
+        #expect(ConformityCriteria.limits(ptvVolume: 0.5) == nil, "前提: RTOG の表はこの体積を扱わない")
+        #expect(vm.judgementBlockedReason == nil, "頭部定位照射は PTV 体積の表範囲に依存しないはず")
+        #expect(vm.judgementBlockKind == nil)
+    }
+
+    @Test("頭部定位照射: 検討された線量分割という概念が無いので、分割数で判定がブロックされない")
+    func cranialIgnoresStudiedScheduleCheck() {
+        let vm = makeCranialVM()
+        vm.fractionsText = "37" // 0813(5)・0915(1 or 4) のどちらにも該当しない分割数
+        #expect(vm.judgementBlockedReason == nil,
+                "頭部定位照射は studiedSchedules を持たないので分割数で弾かれてはいけない: \(vm.judgementBlockedReason ?? "")")
+        #expect(vm.selectedProtocol.studiedSchedules == [])
+    }
+
+    @Test("頭部定位照射: PTV 体積が未入力でも MDPD は判定できる（PITV だけが tv に依存する）")
+    func cranialMDPDDoesNotRequirePTVVolume() {
+        let vm = makeCranialVM()
+        vm.tvText = ""
+        #expect(vm.tv == nil)
+        #expect(vm.judgementBlockedReason == nil, "頭部定位照射は PTV 体積の入力を判定パネル全体の前提にしない")
+        #expect(vm.mdpdDeviation == .perProtocol, "MDPD は dmax と rx だけで計算できるので、tv が無くても判定できるはず")
+        #expect(vm.pitvDeviation == nil, "PITV は ciRTOG（piv/tv）に依存するので、tv が無ければ入力待ちで nil")
+    }
+
+    @Test("頭部定位照射: RTOG 固有の R100% / R50% / D2cm は判定しない（Shaw 1993 に無い指標）")
+    func cranialDoesNotJudgeRTOGSpecificMetrics() {
+        let vm = makeCranialVM()
+        vm.v50Text = "1.0"
+        vm.d2cmText = "10.0"
+        #expect(vm.r100Deviation == nil, "R100%（RTOG 0813/0915 固有の許容値）が頭部定位照射で判定されてしまっている")
+        #expect(vm.r50Deviation == nil)
+        #expect(vm.d2cmDeviation == nil)
+    }
+
+    @Test("頭部定位照射: limits（RTOG の表由来の許容値）は常に nil")
+    func cranialLimitsIsAlwaysNil() {
+        let vm = makeCranialVM()
+        #expect(vm.limits == nil, "頭部定位照射で RTOG の許容値が漏れている（誤った数値が判定に使われる事故）")
+    }
+
+    @Test("頭部定位照射: 帰属は公表プロトコルとして扱われる")
+    func cranialAttributionIsPublishedProtocol() {
+        let vm = makeCranialVM()
+        #expect(vm.attributionNote == .publishedProtocol)
+    }
+
+    @Test(".builtIn(.rtog0915) / .builtIn(.rtog0813) の判定結果は頭部定位照射の追加後も 1 つも変わらない（境界値を含む）")
+    func rtogJudgementUnaffectedByAddingCranialProtocol() {
+        // R100%（体積によらず一定・1.2/1.5）の境界
+        let vm915 = makeBaselineVM() // .builtIn(.rtog0915)
+        #expect(vm915.r100Deviation == .perProtocol)
+        vm915.pivText = "26.4" // ciRTOG = 26.4/22.0 = 1.2 ちょうど
+        #expect(abs(vm915.ciRTOG! - 1.2) < 0.0001)
+        #expect(vm915.r100Deviation == .minor, "R100% = 1.2 ちょうどは（従来どおり）minor のはず")
+
+        // RTOG 0813（5 分割・50〜60 Gy）の境界も変わっていないこと
+        let vm813 = makeBaselineVM()
+        vm813.selectedProtocol = .builtIn(.rtog0813)
+        vm813.fractionsText = "5"
+        vm813.rxText = "60.0"
+        #expect(vm813.judgementBlockedReason == nil, "0813 の 60 Gy/5 Fr（範囲の上限）が弾かれている")
+        vm813.rxText = "65.0" // 13.0 Gy/回。StudiedSchedule.tolerance（0.05 Gy/回）を明確に超える
+        #expect(vm813.judgementBlockedReason != nil, "0813 の範囲外（65.0 Gy/5 Fr）が通ってしまっている")
+    }
 }

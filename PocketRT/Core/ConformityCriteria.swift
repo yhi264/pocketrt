@@ -118,6 +118,62 @@ enum ConformityCriteria {
     static let v20None = 10.0
     static let v20Minor = 15.0
 
+    // MARK: - 頭部定位照射（RTOG radiosurgery QA guidelines, Shaw 1993）
+
+    /// 頭部定位照射の判定表の出典表示に使う文字列
+    static let cranialSourceLabel = "RTOG radiosurgery QA guidelines (Shaw E, et al. 1993)"
+
+    /// 頭部定位照射の判定基準がどこから来たのかの説明。
+    ///
+    /// **0813 / 0915 と違い、この基準は公表論文の本文そのものに載っている**
+    /// （p.1235「Quality assurance review」節）。プロトコル文書ではなく論文が
+    /// 一次情報源であり、`provenanceNote`（0813 / 0915 は「論文はこの表そのものを
+    /// 含まない」）と混同されないよう、別に持つ（app/docs/data-sources.md §B6）。
+    static let cranialProvenanceNote: LocalizedStringResource = """
+        判定基準は Shaw E, et al. Radiation Therapy Oncology Group: radiosurgery quality \
+        assurance guidelines. Int J Radiat Oncol Biol Phys. 1993 の本文 p.1235「Quality \
+        assurance review」節から逐字転記しています。RTOG 0813 / 0915 の判定表がプロトコル\
+        文書にあり論文には載っていないのとは異なり、この判定基準は公表論文の本文そのものに\
+        記載されています。
+        """
+
+    /// Homogeneity index（MDPD = `hiRTOG`）の許容値。片側（大きいほど悪化）。
+    /// data-sources.md §B6 の逐字転記から転記: "less than or equal to 2.0" が
+    /// per protocol、"greater than 2 but less than 2.5" が minor、
+    /// "greater than 2.5" が major。
+    ///
+    /// **ちょうど 2.0 は原典が明示的に per protocol としている境界**（"less than
+    /// **or equal to** 2.0"）。`judge` の上限側は既定で境界を含まない（RTOG の
+    /// 表がすべて `<` 表記のため）ので、MDPD の判定では必ず
+    /// `upperNoneIsInclusive: true` を渡すこと。渡し忘れると 2.0 ちょうどが
+    /// minor に誤判定される（実装時に一度この間違いをして仕様を訂正した。
+    /// 仕様 §2.3「境界の包含関係の一覧」参照）。
+    ///
+    /// **ちょうど 2.5 は原典が定めていない境界**であり、安全側の major に倒れる
+    /// （`upperMinor` を含まない既定の規約どおり）。
+    static let mdpdUpperNone = 2.0
+    static let mdpdUpperMinor = 2.5
+
+    /// Conformity index（PITV = `ciRTOG`）の許容値。両側判定（仕様 §2.2）。
+    /// data-sources.md §B6 の逐字転記から転記: "between 1.0 and 2.0" が per protocol、
+    /// "less than 1.0 but greater than 0.9" が minor（下側）、"less than 0.9" が major、
+    /// "between 2.0 and 2.5" が minor（上側）、"greater than 2.5" が major。
+    ///
+    /// **下限 1.0 ちょうどは原典が明示的に per protocol としている**境界であり、
+    /// `judge` の下限側の既定の規約（`lowerNone` を含む）と一致するので、
+    /// 特別な引数は不要。**下限 0.9 ちょうどは原典が定めていない境界**で、
+    /// 安全側の major に倒れる（`judge` の下限側は `lowerMinor` を含まない）。
+    /// **上限 2.0 ちょうどは原典の記述が曖昧**（"between 1.0 and 2.0" と
+    /// "between 2.0 and 2.5" の両方に現れる）で安全側の minor に倒れ、
+    /// **上限 2.5 ちょうどは原典が定めていない境界**で安全側の major に倒れる。
+    /// いずれも `judge` の上限側の既定（境界を含まない）のままでよく、
+    /// MDPD と違って `upperNoneIsInclusive` は不要（`shaw1993PITVBoundaries`
+    /// テストで固定済み。ConformityCriteriaTests.swift）。
+    static let pitvLowerNone = 1.0
+    static let pitvLowerMinor = 0.9
+    static let pitvUpperNone = 2.0
+    static let pitvUpperMinor = 2.5
+
     /// 原典 Table 1 の転記。
     /// 原典の誤植 3 箇所（PTV 3.8 の R100% Minor ".<1.5"、PTV 126.0・163.0 の
     /// D2cm Minor ">91.0" ">94.0"）は補正して転記している（app/docs/data-sources.md）。
@@ -198,13 +254,21 @@ enum ConformityCriteria {
     ///   を指定すると、`lowerMinor` 未満は major、`lowerMinor` 以上
     ///   `lowerNone` 未満は minor の 3 段階になる。省略すると 2 段階になる。
     ///
-    ///   **上限は境界を含まず、下限は境界を含む。この非対称は意図的。**
+    ///   **上限は既定で境界を含まず、下限は境界を含む。この非対称は意図的。**
     ///   仕様上「境界は安全側（重い方）に倒す」のは原典が値を定めていない
     ///   境界だけであり、原典が明示している境界にはそのまま従う。Shaw 1993
     ///   の PITV は「between 1.0 and 2.0 で per protocol」「1.0 未満
     ///   （0.9 より大きい）が minor」と明示しており、`lowerNone`（1.0）
     ///   ちょうどは per protocol、`lowerMinor`（0.9）ちょうどは原典が
     ///   定めていないので安全側に倒して major になる。
+    /// - `upperNoneIsInclusive`: **既定は `false`（含まない）で変えてはならない。**
+    ///   RTOG 0813 / 0915 の表はすべて `<` 表記であり、既定を変えるとそちらの
+    ///   判定が動く（仕様 §2.3「境界の包含関係の一覧」）。Shaw 1993 の MDPD は
+    ///   例外で "less than or equal to 2.0" と原典が明示的に**含める**書き方を
+    ///   しているため、`true` を渡すとちょうど `upperNone` が per protocol になる。
+    ///   下限側に対応する引数は無い。下限は既に既定で「含む」であり、対応する
+    ///   引数を足しても常に無指定と同じ意味にしかならない（使わない抽象は
+    ///   害になりうる。plan 2026-08-15-pocketrt-cranial-srs-protocol.md）。
     /// - 上限・下限は独立に指定でき、どちらも省略できる。両方指定した場合は
     ///   両側とも判定し、悪い方の段階を返す。
     /// - 上限・下限のどちらも指定しない場合は判定できないので `nil` を返す。
@@ -212,6 +276,7 @@ enum ConformityCriteria {
     ///   （0 や「基準内」にしてはならない。仕様 §2.2 / §4.4 系の要件）。
     static func judge(value: Double,
                        upperNone: Double? = nil, upperMinor: Double? = nil,
+                       upperNoneIsInclusive: Bool = false,
                        lowerNone: Double? = nil, lowerMinor: Double? = nil) -> DeviationLevel? {
         guard upperNone != nil || lowerNone != nil else { return nil }
 
@@ -219,10 +284,11 @@ enum ConformityCriteria {
 
         if let upperNone {
             let upperLevel: DeviationLevel
+            let isWithinNone = upperNoneIsInclusive ? value <= upperNone : value < upperNone
             if let upperMinor {
-                upperLevel = judge(value: value, none: upperNone, minor: upperMinor)
+                upperLevel = isWithinNone ? .perProtocol : (value < upperMinor ? .minor : .major)
             } else {
-                upperLevel = value < upperNone ? .perProtocol : .major
+                upperLevel = isWithinNone ? .perProtocol : .major
             }
             level = worse(level, upperLevel)
         }

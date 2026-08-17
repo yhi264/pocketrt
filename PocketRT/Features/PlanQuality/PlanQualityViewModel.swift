@@ -187,7 +187,18 @@ final class PlanQualityViewModel {
             }
             return nil
 
-        case .builtIn:
+        case .builtIn(.cranialSRS):
+            // Shaw 1993 は特定の線量分割を検討した臨床試験ではなく QA の枠組みで、
+            // PTV 体積にも依存しない（仕様 §3.1 / §3.2）。RTOG 0813 / 0915 のような
+            // PTV 体積の表範囲・検討された線量分割の一致検査は意味を持たない
+            // （`studiedSchedules` が空。`.custom` と同じ扱いになる）。矛盾入力の
+            // 有無だけを見る。個々の指標の入力待ちは行ごとに表す。
+            if !issues.isEmpty {
+                return String(localized: "入力に矛盾があるため判定できません")
+            }
+            return nil
+
+        case .builtIn(.rtog0915), .builtIn(.rtog0813):
             guard let tv else {
                 return String(localized: "PTV 体積が未入力です")
             }
@@ -236,7 +247,12 @@ final class PlanQualityViewModel {
             }
             return issues.isEmpty ? nil : .incompleteInput
 
-        case .builtIn:
+        case .builtIn(.cranialSRS):
+            // judgementBlockedReason と同じ理由で、PTV 体積の範囲・検討された
+            // 線量分割の検査は行わない（`.custom` と同じ扱い）。
+            return issues.isEmpty ? nil : .incompleteInput
+
+        case .builtIn(.rtog0915), .builtIn(.rtog0813):
             guard let tv else {
                 return .incompleteInput
             }
@@ -267,17 +283,26 @@ final class PlanQualityViewModel {
         }
     }
 
-    /// RTOG の表から引いた許容値。`.builtIn` のときだけ意味を持つ。
+    /// RTOG 0813 / 0915 の表から引いた許容値。この 2 プロトコルのときだけ意味を持つ。
     ///
     /// `ConformityCriteria.limits(ptvVolume:)` は PTV 体積だけから引けて
     /// しまうため、`selectedProtocol` を見ずに呼ぶと `.custom` を選んでいても
     /// 値が返ってしまう（`.custom` の閾値は PTV 体積に依存しないので、
-    /// この表とは無関係）。ここで `.builtIn` に限定し、`.custom` では
-    /// 常に nil にする。呼び出し側（View の許容値表示）が RTOG の数値を
-    /// 誤って出さないための唯一の防波堤なので、ここで確実に止める。
+    /// この表とは無関係）。ここで `.builtIn(.rtog0813)` / `.builtIn(.rtog0915)` に
+    /// 限定し、`.custom` では常に nil にする。呼び出し側（View の許容値表示）が
+    /// RTOG の数値を誤って出さないための唯一の防波堤なので、ここで確実に止める。
+    ///
+    /// `.builtIn(.cranialSRS)` も PTV 体積の表に依存しないので、ここでは常に
+    /// nil を返す（頭部定位照射の許容値は `ConformityCriteria.mdpd*` /
+    /// `pitv*` の固定値であり、この表の対象ではない。仕様 §3.2）。
     var limits: ConformityLimits? {
-        guard case .builtIn = selectedProtocol, judgementBlockedReason == nil, let tv else { return nil }
-        return ConformityCriteria.limits(ptvVolume: tv)
+        switch selectedProtocol {
+        case .builtIn(.rtog0813), .builtIn(.rtog0915):
+            guard judgementBlockedReason == nil, let tv else { return nil }
+            return ConformityCriteria.limits(ptvVolume: tv)
+        case .builtIn(.cranialSRS), .custom, .none:
+            return nil
+        }
     }
 
     /// 選択中のプロトコルが該当指標の閾値を持たない場合 `true`。
@@ -357,15 +382,52 @@ final class PlanQualityViewModel {
     var r100Deviation: DeviationLevel? {
         guard let v = ciRTOG else { return nil }
         switch selectedProtocol {
-        case .builtIn:
+        case .builtIn(.rtog0813), .builtIn(.rtog0915):
             guard judgementBlockedReason == nil else { return nil }
             return ConformityCriteria.judge(
                 value: v, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor)
+        case .builtIn(.cranialSRS):
+            // Shaw 1993 は R100%（RTOG 0813 / 0915 固有の許容値 1.2 / 1.5）を
+            // 判定基準に持たない。同じ値（`ciRTOG`）を PITV として `pitvDeviation`
+            // が別の基準で判定する。ここで誤って RTOG の許容値を当ててはならない。
+            return nil
         case .custom:
             guard judgementBlockedReason == nil, let t = resolvedCustomProtocol?.thresholds[.r100] else { return nil }
             return ConformityCriteria.judge(value: v, upperNone: t.within, upperMinor: t.tolerated)
         case .none:
             return nil
         }
+    }
+
+    // MARK: - 頭部定位照射（Shaw 1993）の判定
+
+    /// Homogeneity index（MDPD）の判定。`hiRTOG` と同じ値を Shaw 1993 の許容値
+    /// （`ConformityCriteria.mdpdUpperNone` / `mdpdUpperMinor`）で判定する。
+    /// `.builtIn(.cranialSRS)` のときだけ意味を持つ。他のプロトコルでは常に nil
+    /// （原典が MDPD を定めていない。仕様 §2.1 はこの指標に固有の判定である）。
+    ///
+    /// **`upperNoneIsInclusive: true` を渡す。** 原典は "less than or equal to
+    /// 2.0" と明示しており、2.0 ちょうどが per protocol（仕様 §2.3）。
+    /// 渡し忘れると 2.0 ちょうどが誤って minor になる
+    /// （`ConformityCriteria.mdpdUpperNone` のコメント参照）。
+    var mdpdDeviation: DeviationLevel? {
+        guard case .builtIn(.cranialSRS) = selectedProtocol,
+              judgementBlockedReason == nil, let v = hiRTOG else { return nil }
+        return ConformityCriteria.judge(
+            value: v, upperNone: ConformityCriteria.mdpdUpperNone, upperMinor: ConformityCriteria.mdpdUpperMinor,
+            upperNoneIsInclusive: true)
+    }
+
+    /// Conformity index（PITV）の判定。`ciRTOG` と同じ値だが、Shaw 1993 は
+    /// 両側判定（仕様 §2.2）。`.builtIn(.cranialSRS)` のときだけ意味を持つ。
+    /// RTOG 0813 / 0915 の R100%（同じ `ciRTOG` を片側・別の許容値で判定する）
+    /// と混同しないこと（`r100Deviation` 参照）。
+    var pitvDeviation: DeviationLevel? {
+        guard case .builtIn(.cranialSRS) = selectedProtocol,
+              judgementBlockedReason == nil, let v = ciRTOG else { return nil }
+        return ConformityCriteria.judge(
+            value: v,
+            upperNone: ConformityCriteria.pitvUpperNone, upperMinor: ConformityCriteria.pitvUpperMinor,
+            lowerNone: ConformityCriteria.pitvLowerNone, lowerMinor: ConformityCriteria.pitvLowerMinor)
     }
 }

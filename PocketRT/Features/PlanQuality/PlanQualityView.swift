@@ -5,6 +5,12 @@ struct PlanQualityView: View {
     @Environment(CustomProtocolStoreModel.self) private var customProtocolStore
     @State private var showCustomProtocolEditor = false
 
+    /// 頭部定位照射（Shaw 1993）を選んでいるか。判定パネルの行（MDPD/PITV か
+    /// R100%/R50%/D2cm か）と帰属の文言を出し分けるために使う。
+    private var isCranialSelected: Bool {
+        if case .builtIn(.cranialSRS) = vm.selectedProtocol { true } else { false }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -173,6 +179,19 @@ struct PlanQualityView: View {
                                         .font(.callout)
                                         .foregroundStyle(.secondary)
                                 }
+                            } else if isCranialSelected {
+                                // 頭部定位照射（Shaw 1993）は R100% / R50% / D2cm ではなく
+                                // MDPD（Homogeneity index）と PITV（Conformity index）を判定する
+                                // （data-sources.md §B6）。RTOG 0813 / 0915 の行とは指標そのものが
+                                // 違うので、同じ行を使い回さない。
+                                deviationRow("MDPD (= HI RTOG)", vm.mdpdDeviation)
+                                deviationRow("PITV (= CI RTOG)", vm.pitvDeviation)
+                                Text(String(format: String(localized: "許容値: MDPD < %.1f (none) / < %.1f (minor)、PITV %.1f〜%.1f (none) / %.1f〜%.1f (minor)"),
+                                            ConformityCriteria.mdpdUpperNone, ConformityCriteria.mdpdUpperMinor,
+                                            ConformityCriteria.pitvLowerNone, ConformityCriteria.pitvUpperNone,
+                                            ConformityCriteria.pitvLowerMinor, ConformityCriteria.pitvUpperMinor))
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
                             } else {
                                 // .custom では段階名を customDisplayName（基準内/基準をやや超える/
                                 // 基準を超える）に切り替える。「Per protocol」は RTOG のプロトコル
@@ -208,6 +227,12 @@ struct PlanQualityView: View {
                             // 排他的に対応するので、2 つの文言が同時に出ることはない
                             // （型で保証。PlanQualityViewModelTests で固定）。
                             switch vm.attributionNote {
+                            case .publishedProtocol where isCranialSelected:
+                                // RTOG 0813 / 0915（下の case）と違い、PTV 体積の表・線形補間の
+                                // 概念が無い（仕様 §3.2）。出典も Shaw 1993 であり混同しない。
+                                Text("出典: \(ConformityCriteria.cranialSourceLabel)。本判定は公表された基準の参照であり、推奨や指示ではありません。")
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
                             case .publishedProtocol:
                                 Text("出典: \(ConformityCriteria.sourceLabel)。表にない PTV 体積は原典 Note 1 に従い線形補間しています。本判定は公表された表の参照であり、推奨や指示ではありません。")
                                     .font(.caption2)

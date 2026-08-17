@@ -117,7 +117,13 @@ struct ConformityCitationTests {
         // 選択後の表示は短いままになる
         for p in allNonCustomSelections {
             #expect(p.menuLabel.hasPrefix(p.displayName))
-            guard let detail = p.selectionDetail else { continue }
+            // 頭部定位照射は検討された線量分割を持たない（仕様 §3.1）ので
+            // selectionDetail は空文字列になる（nil ではない。BuiltInProtocol.
+            // selectionDetail は非 Optional）。空文字列に対する contains の
+            // 主張は無意味なので、nil と同様にスキップする。
+            // （Foundation を import した String.contains("") は false を返す
+            // ため、素通しすると常にここで失敗する）
+            guard let detail = p.selectionDetail, !detail.isEmpty else { continue }
             #expect(p.menuLabel.contains(detail), "\(p.displayName) の行に線量分割が無い")
         }
     }
@@ -185,5 +191,66 @@ struct ConformityCitationTests {
         // 黙って直すと、原典と突き合わせた人が食い違いに戸惑う
         let note = String(localized: ConformityCriteria.correctionNote)
         #expect(note.contains("誤植"))
+    }
+
+    // MARK: - 頭部定位照射（Shaw 1993）の出典（D4 Task 1）
+
+    @Test("Shaw 1993 が頭部定位照射の出典として登録されている")
+    func shaw1993IsCranialCitation() {
+        let ids = Set(Citations.cranialConformity.map(\.id))
+        #expect(ids == ["shaw1993"])
+    }
+
+    @Test("Shaw 1993 は一次文献として PMID つきで同定されている")
+    func shaw1993IsPrimaryWithPMID() {
+        let c = Citations.shaw1993
+        #expect(c.kind == .primary)
+        #expect(c.pmid == "8262852")
+        #expect(c.url != nil)
+    }
+
+    @Test("頭部定位照射（BuiltInProtocol.cranialSRS）の出典は Shaw 1993 のみ")
+    func cranialProtocolCitesOnlyShaw1993() {
+        #expect(ProtocolSelection.builtIn(.cranialSRS).citations.map(\.id) == ["shaw1993"])
+    }
+
+    @Test("頭部定位照射の出典が肺 SBRT の出典（Citations.conformity）に混入していない")
+    func shaw1993IsNotMixedWithLungSBRTCitations() {
+        // 0813 / 0915 の provenanceNote は「論文はこの表そのものを含まない」と
+        // 述べるが、Shaw 1993 は逆（論文本文に判定基準がある）。混ぜると
+        // provenanceNote の主張が Shaw 1993 について誤りになる。
+        let lungIDs = Set(Citations.conformity.map(\.id))
+        #expect(!lungIDs.contains("shaw1993"))
+    }
+
+    @Test("byID は頭部定位照射の出典も引ける")
+    func byIDFindsCranialCitation() {
+        #expect(Citations.byID("shaw1993")?.pmid == "8262852")
+    }
+
+    @Test("頭部定位照射は検討された線量分割を持たない（仕様 §3.1）")
+    func cranialProtocolHasNoStudiedSchedules() {
+        #expect(BuiltInProtocol.cranialSRS.studiedSchedules.isEmpty)
+        #expect(ProtocolSelection.builtIn(.cranialSRS).studiedSchedules == [])
+        #expect(ProtocolSelection.builtIn(.cranialSRS).expectedFractions == [])
+    }
+
+    @Test("頭部定位照射の summary は 1993 年の文書であることに触れている")
+    func cranialSummaryMentionsEra() {
+        let summary = String(localized: BuiltInProtocol.cranialSRS.summary)
+        #expect(summary.contains("1993"))
+    }
+
+    @Test("頭部定位照射のプルダウン表示に余計な空白が残らない（selectionDetail が空のため）")
+    func cranialMenuLabelHasNoTrailingWhitespaceArtifact() {
+        let label = BuiltInProtocol.cranialSRS.menuLabel
+        #expect(label == BuiltInProtocol.cranialSRS.displayName)
+    }
+
+    @Test("頭部定位照射の由来説明は、判定基準が論文本文そのものにあることを述べている")
+    func cranialProvenanceNoteStatesTableIsInThePaper() {
+        // 0813 / 0915（provenanceNote）とは逆に、Shaw 1993 は論文本文に基準がある。
+        let note = String(localized: ConformityCriteria.cranialProvenanceNote)
+        #expect(note.contains("本文そのものに"))
     }
 }

@@ -587,6 +587,9 @@
         }
       }
     },
+    "出典: %@。本判定は公表された基準の参照であり、推奨や指示ではありません。" : {
+
+    },
     "出典: %@。表にない PTV 体積は原典 Note 1 に従い線形補間しています。本判定は公表された表の参照であり、推奨や指示ではありません。" : {
 
     },
@@ -609,6 +612,9 @@
 
     },
     "判定しない" : {
+
+    },
+    "判定基準は Shaw E, et al. Radiation Therapy Oncology Group: radiosurgery quality assurance guidelines. Int J Radiat Oncol Biol Phys. 1993 の本文 p.1235「Quality assurance review」節から逐字転記しています。RTOG 0813 / 0915 の判定表がプロトコル文書にあり論文には載っていないのとは異なり、この判定基準は公表論文の本文そのものに記載されています。" : {
 
     },
     "判定表は RTOG 0813 / 0915 のプロトコル文書 Table 1（いずれも p.16「Conformality of Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in Heterogeneous Tissue」）から転記しています。両プロトコルの表は逐字照合の結果、誤植を含めて完全に同一でした。下に挙げた論文は各試験の設計と結果を報告するもので、この表そのものは含みません。" : {
@@ -683,6 +689,9 @@
     "品質指標の逸脱判定（自施設の基準）" : {
 
     },
+    "品質指標の逸脱判定（頭部定位照射）" : {
+
+    },
     "国民の休日" : {
 
     },
@@ -729,6 +738,9 @@
 
     },
     "対象は手術不能の末梢型（中枢気管支から 2 cm 以上）T1-2 N0M0 非小細胞肺癌。34 Gy/1 Fr（第 1 群）と 48 Gy/4 Fr（第 2 群）を比較した第 2 相ランダム化試験。" : {
+
+    },
+    "対象は頭部への定位放射線照射（SRS/SRT）全般。特定の線量分割や臨床試験に紐づかない RTOG の QA の枠組みで、1993 年発表。IMRT/VMAT や多発病変への単一アイソセンター照射が普及する前の文書であり、現在の実務との関係は利用者が判断する。" : {
 
     },
     "少なくとも 1 つの指標に閾値を入力してください" : {
@@ -1019,6 +1031,16 @@
     "許容" : {
 
     },
+    "許容値: MDPD < %.1f (none) / < %.1f (minor)、PITV %.1f〜%.1f (none) / %.1f〜%.1f (minor)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "許容値: MDPD < %1$.1f (none) / < %2$.1f (minor)、PITV %3$.1f〜%4$.1f (none) / %5$.1f〜%6$.1f (minor)"
+          }
+        }
+      }
+    },
     "許容値: R50%% < %.2f (none) / < %.2f (minor)、D2cm < %.1f%% / < %.1f%%" : {
       "localizations" : {
         "ja" : {
@@ -1060,6 +1082,9 @@
 
     },
     "閾値" : {
+
+    },
+    "頭部定位照射（RTOG QA ガイドライン）" : {
 
     },
     "頭頸部根治" : {

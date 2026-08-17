@@ -59,6 +59,11 @@ struct StudiedSchedule: Sendable, Hashable {
 enum BuiltInProtocol: String, CaseIterable, Identifiable, Sendable {
     case rtog0915
     case rtog0813
+    /// 頭部定位照射（RTOG radiosurgery QA guidelines, Shaw 1993）。
+    ///
+    /// 0813 / 0915 と違い特定の線量分割に紐づく臨床試験ではなく、QA の枠組みである
+    /// （`studiedSchedules` が空。仕様 §3.1）。PTV 体積にも依存しない（仕様 §3.2）。
+    case cranialSRS
 
     var id: String { rawValue }
 
@@ -66,6 +71,7 @@ enum BuiltInProtocol: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .rtog0915: String(localized: "RTOG 0915（末梢型肺）")
         case .rtog0813: String(localized: "RTOG 0813（中心型肺）")
+        case .cranialSRS: String(localized: "頭部定位照射（RTOG QA ガイドライン）")
         }
     }
 
@@ -83,6 +89,10 @@ enum BuiltInProtocol: String, CaseIterable, Identifiable, Sendable {
         case .rtog0813:
             // 5 分割固定。線量漸増は 1 回線量で行われ、10〜12 Gy/回（MTD 12.0）
             [StudiedSchedule(fractions: 5, dosePerFraction: 10.0...12.0)]
+        case .cranialSRS:
+            // 特定の線量分割を検討した臨床試験ではなく QA の枠組みなので、
+            // 分割数・線量による適用範囲の検査は行わない（仕様 §3.1）。
+            []
         }
     }
 
@@ -107,8 +117,12 @@ enum BuiltInProtocol: String, CaseIterable, Identifiable, Sendable {
     /// プルダウンの各行に出す文字列。部位と線量分割を 1 行にまとめる。
     ///
     /// 畳んだときは `displayName` だけを出すので、ここが長くても
-    /// 選択後の表示は短いままになる。
-    var menuLabel: String { "\(displayName)  \(selectionDetail)" }
+    /// 選択後の表示は短いままになる。`selectionDetail` が空（頭部定位照射のように
+    /// 検討された線量分割を持たないプロトコル）のときは、末尾に余計な空白を
+    /// 残さない。
+    var menuLabel: String {
+        selectionDetail.isEmpty ? displayName : "\(displayName)  \(selectionDetail)"
+    }
 
     /// 何を調べた試験なのかを 1 行で示す。
     ///
@@ -121,6 +135,8 @@ enum BuiltInProtocol: String, CaseIterable, Identifiable, Sendable {
             "対象は手術不能の末梢型（中枢気管支から 2 cm 以上）T1-2 N0M0 非小細胞肺癌。34 Gy/1 Fr（第 1 群）と 48 Gy/4 Fr（第 2 群）を比較した第 2 相ランダム化試験。"
         case .rtog0813:
             "対象は手術不能の中心型 T1-2（5 cm 以下）N0M0 非小細胞肺癌。10〜12 Gy/Fr の 5 分割で線量漸増した第 1/2 相試験。最大耐容線量は 12.0 Gy/Fr。"
+        case .cranialSRS:
+            "対象は頭部への定位放射線照射（SRS/SRT）全般。特定の線量分割や臨床試験に紐づかない RTOG の QA の枠組みで、1993 年発表。IMRT/VMAT や多発病変への単一アイソセンター照射が普及する前の文書であり、現在の実務との関係は利用者が判断する。"
         }
     }
 
@@ -129,6 +145,7 @@ enum BuiltInProtocol: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .rtog0915: [Citations.rtog0915]
         case .rtog0813: [Citations.rtog0813]
+        case .cranialSRS: [Citations.shaw1993]
         }
     }
 }

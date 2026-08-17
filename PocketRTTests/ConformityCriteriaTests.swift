@@ -213,6 +213,94 @@ struct TwoSidedDeviationJudgementTests {
         #expect(judge(3.0) == .major)
     }
 
+    // MARK: - upperNoneIsInclusive（仕様 §2.3「境界の包含関係の一覧」。MDPD = 2.0 の取り違えを固定）
+
+    @Test("upperNoneIsInclusive の既定は false（含まない）。RTOG 0813 / 0915 の判定を動かさないための固定")
+    func upperNoneIsInclusiveDefaultsToFalse() {
+        // 引数を省略した呼び出しが、明示的に false を渡した場合と一致すること。
+        // 将来誰かが既定を true に反転させたら、この境界（none ちょうど）で
+        // 検出できる（R100% の許容値 1.2 を想定した値）。
+        let omitted = ConformityCriteria.judge(value: 1.2, upperNone: 1.2, upperMinor: 1.5)
+        let explicitFalse = ConformityCriteria.judge(value: 1.2, upperNone: 1.2, upperMinor: 1.5, upperNoneIsInclusive: false)
+        #expect(omitted == explicitFalse)
+        #expect(omitted == .minor, "既定（含まない）では none ちょうどは per protocol ではなく minor のはず")
+    }
+
+    @Test("upperNoneIsInclusive: true では none ちょうどが per protocol になる（3 段階）")
+    func upperNoneIsInclusiveTrueThreeStage() {
+        #expect(ConformityCriteria.judge(value: 1.9, upperNone: 2.0, upperMinor: 2.5, upperNoneIsInclusive: true) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 2.0, upperNone: 2.0, upperMinor: 2.5, upperNoneIsInclusive: true) == .perProtocol,
+                "upperNoneIsInclusive: true では upperNone ちょうどが per protocol")
+        #expect(ConformityCriteria.judge(value: 2.000001, upperNone: 2.0, upperMinor: 2.5, upperNoneIsInclusive: true) == .minor)
+        #expect(ConformityCriteria.judge(value: 2.5, upperNone: 2.0, upperMinor: 2.5, upperNoneIsInclusive: true) == .major)
+    }
+
+    @Test("upperNoneIsInclusive: true・upperMinor 省略（2 段階）でも none ちょうどが per protocol になる")
+    func upperNoneIsInclusiveTrueTwoStage() {
+        #expect(ConformityCriteria.judge(value: 2.0, upperNone: 2.0, upperNoneIsInclusive: true) == .perProtocol)
+        #expect(ConformityCriteria.judge(value: 2.000001, upperNone: 2.0, upperNoneIsInclusive: true) == .major)
+    }
+
+    // MARK: - Shaw 1993 MDPD の実値での境界固定（D4 で使う値。仕様 §2.1 / §2.3 / data-sources.md §B6）
+
+    @Test("MDPD（mdpdUpperNone 2.0, mdpdUpperMinor 2.5, 上限含む）で境界を固定する")
+    func shaw1993MDPDBoundaries() {
+        let judge = { (value: Double) in
+            ConformityCriteria.judge(value: value,
+                                      upperNone: ConformityCriteria.mdpdUpperNone,
+                                      upperMinor: ConformityCriteria.mdpdUpperMinor,
+                                      upperNoneIsInclusive: true)
+        }
+        // 原典: "less than or equal to 2.0" が per protocol（2.0 ちょうどを含む）
+        #expect(judge(1.5) == .perProtocol)
+        #expect(judge(2.0) == .perProtocol, "原典が明示的に含める境界（less than or equal to 2.0）")
+        // 原典: "greater than 2 but less than 2.5" が minor
+        #expect(judge(2.01) == .minor)
+        #expect(judge(2.4) == .minor)
+        // 原典が定めていない境界（ちょうど 2.5）は安全側で major
+        #expect(judge(2.5) == .major)
+        #expect(judge(3.0) == .major)
+    }
+
+    @Test("MDPD の判定は upperNoneIsInclusive を渡し忘れると 2.0 ちょうどを誤判定する（回帰確認）")
+    func mdpdBoundaryRegressionIfInclusiveFlagOmitted() {
+        // upperNoneIsInclusive を渡し忘れた場合の挙動を明示的に確認する。
+        // mdpdDeviation の実装がこの引数を渡し続けていることの裏付け
+        // （渡し忘れは実装時に一度実際に起きた）。
+        let withoutFlag = ConformityCriteria.judge(
+            value: 2.0, upperNone: ConformityCriteria.mdpdUpperNone, upperMinor: ConformityCriteria.mdpdUpperMinor)
+        #expect(withoutFlag == .minor, "引数を渡さないと 2.0 ちょうどが minor になってしまう（だから mdpdDeviation は必ず upperNoneIsInclusive: true を渡す）")
+    }
+
+    @Test("Shaw 1993 PITV の名前付き定数（pitvLowerNone 等）でも境界が変わっていないことを固定する")
+    func shaw1993PITVBoundariesViaNamedConstants() {
+        // shaw1993PITVBoundaries は生の数値で固定している。ここでは
+        // ConformityCriteria.pitv* の名前付き定数を経由しても同じ結果になることを
+        // 確かめる（PlanQualityViewModel.pitvDeviation が実際に使う経路）。
+        let judge = { (value: Double) in
+            ConformityCriteria.judge(value: value,
+                                      upperNone: ConformityCriteria.pitvUpperNone, upperMinor: ConformityCriteria.pitvUpperMinor,
+                                      lowerNone: ConformityCriteria.pitvLowerNone, lowerMinor: ConformityCriteria.pitvLowerMinor)
+        }
+        #expect(judge(1.0) == .perProtocol)
+        #expect(judge(1.5) == .perProtocol)
+        #expect(judge(0.99) == .minor)
+        #expect(judge(0.9) == .major)
+        #expect(judge(2.0) == .minor)
+        #expect(judge(2.5) == .major)
+    }
+
+    @Test("RTOG 0813 / 0915 は upperNoneIsInclusive を渡さなくても境界が変わらない（既定 false の確認）")
+    func rtogBoundariesUnaffectedByInclusiveParameter() {
+        // R100%（1.2 / 1.5）を新しい両側 judge 経由で呼んでも、既定のままなら
+        // 従来の片側 judge(value:none:minor:) と一致すること。
+        for value in [1.1, 1.2, 1.4, 1.5, 1.6] {
+            let legacy = ConformityCriteria.judge(value: value, none: ConformityCriteria.r100None, minor: ConformityCriteria.r100Minor)
+            let viaTwoSided = ConformityCriteria.judge(value: value, upperNone: ConformityCriteria.r100None, upperMinor: ConformityCriteria.r100Minor)
+            #expect(legacy == viaTwoSided, "value=\(value)")
+        }
+    }
+
     // MARK: - 段階名の出典切り替え（仕様 §3.1）
 
     @Test("段階名が出典で切り替わる")
