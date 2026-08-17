@@ -157,7 +157,14 @@ struct CitationListView: View {
                         .padding(.vertical, 2)
                 }
 
-                Text(ConformityCriteria.cranialCoverageNotJudgedNote)
+                // 判定パネルでは常時表示/折りたたみに分けている 2 つの注記
+                // （`cranialJudgesTwoOfThreeNote` / `cranialCoverageDetailNote`）だが、
+                // この画面は出典・根拠をまとめて確認する場所なので分けずに続けて示す。
+                Text(ConformityCriteria.cranialJudgesTwoOfThreeNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+
+                Text(ConformityCriteria.cranialCoverageDetailNote)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
 

@@ -256,12 +256,24 @@ struct ConformityCitationTests {
 
     // MARK: - Task 2「判定していないものを明示する」
 
-    @Test("Coverage を判定していない旨が、3 基準中 2 つだけである事実とともに述べられている")
-    func cranialCoverageNotJudgedNoteStatesTheGap() {
-        let note = String(localized: ConformityCriteria.cranialCoverageNotJudgedNote)
+    // UI 整理（判定パネルの注記過多への対応）で、単一の注記だったものを
+    // 常時表示側（cranialJudgesTwoOfThreeNote）と折りたたみ側
+    // （cranialCoverageDetailNote）に分割した。「2 つだけ判定している」という
+    // 事実は常時表示側に残さなければならない（黙って 2 基準だけ判定すると、
+    // 利用者は 3 基準すべてを満たしたと誤解しうるため）。
+
+    @Test("常時表示側: Coverage を含む 3 基準中、本アプリが判定するのは 2 つだけであることが述べられている")
+    func cranialJudgesTwoOfThreeNoteStatesTheCount() {
+        let note = String(localized: ConformityCriteria.cranialJudgesTwoOfThreeNote)
         #expect(note.contains("Coverage"))
         #expect(note.contains("3"))
         #expect(note.contains("2"))
+    }
+
+    @Test("折りたたみ側: Coverage が何であり、なぜ判定できないかが説明されている")
+    func cranialCoverageDetailNoteExplainsWhy() {
+        let note = String(localized: ConformityCriteria.cranialCoverageDetailNote)
+        #expect(note.contains("Coverage"))
         #expect(note.contains("判定していません") || note.contains("判定しません"))
     }
 

@@ -152,11 +152,12 @@ struct PlanQualityView: View {
                             Text(summary)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                            // 群や線量レベルが併記されていると、どれに対する基準なのかが
-                            // 読み取れない。表は比と割合だけで定義されており共通である。
-                            Text(ConformityCriteria.scopeNote)
-                                .font(.caption2)
-                                .foregroundStyle(.tertiary)
+                            // scopeNote（表が線量分割によらないことの説明）は肺 SBRT
+                            // 専用で、かつ「いま出ている判定結果の読み方を変えない」
+                            // 背景説明のため、判定パネルの折りたたみ側に移した
+                            // （`vm.isLungSBRTSelected` で表示条件を集約。以前はここで
+                            // summary != nil という条件だけで出しており頭部定位照射に
+                            // 漏れていた欠陥があった）。
                             ForEach(vm.selectedProtocol.citations) { c in
                                 HStack(spacing: 6) {
                                     Text(c.formattedReference)
@@ -254,20 +255,45 @@ struct PlanQualityView: View {
                             case .none:
                                 EmptyView()
                             }
-                            // 頭部定位照射固有の明示（仕様 §2.3 / §2.4 / §4.3）。attributionNote
-                            // と同じく常時表示し、折りたたまない。判定がブロックされていても
+                            // 頭部定位照射固有の明示（仕様 §2.3 / §2.4）。attributionNote と
+                            // 同じく常時表示し、折りたたまない。判定がブロックされていても
                             // 「原典は 3 基準を定めるが本アプリは 2 つしか判定しない」という
                             // 事実そのものは消えないため（.userDefined の常時表示と同じ理由）。
+                            // 詳しい説明（Coverage が何か・なぜ判定できないか）は
+                            // 「いま出ている判定結果の読み方を変えない」背景情報なので、
+                            // 下の折りたたみ側（cranialCoverageDetailNote）に分けている。
                             if vm.isCranialSRSSelected {
-                                Text(ConformityCriteria.cranialCoverageNotJudgedNote)
+                                Text(ConformityCriteria.cranialJudgesTwoOfThreeNote)
                                     .font(.caption2)
                                     .foregroundStyle(.orange)
-                                Text(ConformityCriteria.cranialBoundarySafetyNote)
-                                    .font(.caption2)
-                                    .foregroundStyle(.tertiary)
-                                Text(ConformityCriteria.cranialEraNote)
-                                    .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                            }
+                            // 背景・方法論の注記の折りたたみ。判定結果の読み方そのものを
+                            // 変える情報（上の常時表示の各注記）とは別に格納する
+                            // （`vm.showsProtocolBackgroundNotes` に表示条件を集約。
+                            // UI 整理: 注記が積み上がり判定そのものより場所を取る、
+                            // という指摘への対応）。既定は折りたたんだ状態。
+                            if vm.showsProtocolBackgroundNotes {
+                                DisclosureGroup("この判定基準について") {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        if vm.isCranialSRSSelected {
+                                            Text(ConformityCriteria.cranialCoverageDetailNote)
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                            Text(ConformityCriteria.cranialBoundarySafetyNote)
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        } else if vm.isLungSBRTSelected {
+                                            Text(ConformityCriteria.scopeNote)
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                            Text(ConformityCriteria.r50DefinitionNote)
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .padding(.top, 4)
+                                }
+                                .font(.caption2)
                             }
                         }
                     }

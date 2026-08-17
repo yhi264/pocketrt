@@ -173,6 +173,34 @@ final class PlanQualityViewModel {
         if case .builtIn(.cranialSRS) = selectedProtocol { true } else { false }
     }
 
+    /// 肺 SBRT（RTOG 0915 / 0813）を選んでいるか。
+    ///
+    /// `isCranialSRSSelected` と対になる表示条件の集約点。`ConformityCriteria.scopeNote`
+    /// （判定表が線量分割によらないことの説明）は RTOG 0915 / 0813 の表に固有の話で、
+    /// 頭部定位照射には線量分割という概念自体が無い（`studiedSchedules` が空配列）ため
+    /// 一切当てはまらない。**欠陥修正:** 以前は `View` 側で `selectedProtocol.summary != nil`
+    /// という緩い条件を使っており、summary を持つ頭部定位照射にも scopeNote が漏れていた。
+    /// `View` の if/else に条件を散らさず、ここに 1 箇所へ集約する（`isCranialSRSSelected`
+    /// と同じ考え方）。
+    var isLungSBRTSelected: Bool {
+        switch selectedProtocol {
+        case .builtIn(.rtog0915), .builtIn(.rtog0813): true
+        default: false
+        }
+    }
+
+    /// 判定パネルの「この判定基準について」折りたたみを表示する対象か。
+    ///
+    /// 頭部定位照射（境界の安全側の扱い・Coverage の詳しい説明）と肺 SBRT
+    /// （scopeNote・R50% の定義差）はそれぞれプロトコルの背景・方法論についての
+    /// 注記を持つ。折りたたむ判断基準は「いま出ている判定結果の読み方を変えない」
+    /// こと（読み方を変えるものは常時表示側に残す。仕様: UI 整理の指摘）。
+    /// `.custom` は帰属文言だけで背景注記を持たず（触らない要件）、`.none` は
+    /// 判定自体が無いので、どちらも折りたたみを出さない。
+    var showsProtocolBackgroundNotes: Bool {
+        isCranialSRSSelected || isLungSBRTSelected
+    }
+
     /// 判定が適用できない理由。nil なら適用できる。
     ///
     /// `.builtIn` と `.custom` で判定できる条件が違う。`.custom` の閾値は

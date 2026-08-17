@@ -752,6 +752,77 @@ struct PlanQualityViewModelTests {
         #expect(!vm.isCranialSRSSelected)
     }
 
+    // MARK: - isLungSBRTSelected（scopeNote 等、肺 SBRT 固有注記の唯一の表示条件）
+    //
+    // 欠陥修正: scopeNote は以前 `selectedProtocol.summary != nil` という緩い
+    // 条件で表示しており、summary を持つ頭部定位照射にも漏れていた。
+    // 表示条件をこのプロパティに集約し、対象範囲をここで固定する。
+
+    @Test("isLungSBRTSelected: RTOG 0915 選択時は true")
+    func isLungSBRTSelectedTrueForRTOG0915() {
+        let vm = makeBaselineVM() // .builtIn(.rtog0915)
+        #expect(vm.isLungSBRTSelected)
+    }
+
+    @Test("isLungSBRTSelected: RTOG 0813 選択時は true")
+    func isLungSBRTSelectedTrueForRTOG0813() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .builtIn(.rtog0813)
+        #expect(vm.isLungSBRTSelected)
+    }
+
+    @Test("isLungSBRTSelected: 頭部定位照射選択時は false（今回の欠陥: 以前はここが漏れて true 相当になっていた）")
+    func isLungSBRTSelectedFalseForCranial() {
+        let vm = makeCranialVM()
+        #expect(!vm.isLungSBRTSelected)
+    }
+
+    @Test("isLungSBRTSelected: 自施設の基準（.custom）選択時は false")
+    func isLungSBRTSelectedFalseForCustom() {
+        let vm = makeBaselineVM()
+        select(vm, customProtocol())
+        #expect(!vm.isLungSBRTSelected)
+    }
+
+    @Test("isLungSBRTSelected: 未選択（.none）のときは false")
+    func isLungSBRTSelectedFalseForNone() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .none
+        #expect(!vm.isLungSBRTSelected)
+    }
+
+    // MARK: - showsProtocolBackgroundNotes（判定パネルの「この判定基準について」折りたたみの表示条件）
+
+    @Test("showsProtocolBackgroundNotes: 頭部定位照射選択時は true")
+    func showsProtocolBackgroundNotesTrueForCranial() {
+        let vm = makeCranialVM()
+        #expect(vm.showsProtocolBackgroundNotes)
+    }
+
+    @Test("showsProtocolBackgroundNotes: 肺 SBRT（RTOG 0915 / 0813）選択時は true")
+    func showsProtocolBackgroundNotesTrueForLungSBRT() {
+        let vm915 = makeBaselineVM()
+        #expect(vm915.showsProtocolBackgroundNotes)
+
+        let vm813 = makeBaselineVM()
+        vm813.selectedProtocol = .builtIn(.rtog0813)
+        #expect(vm813.showsProtocolBackgroundNotes)
+    }
+
+    @Test("showsProtocolBackgroundNotes: 自施設の基準（.custom）選択時は false（背景注記を持たない）")
+    func showsProtocolBackgroundNotesFalseForCustom() {
+        let vm = makeBaselineVM()
+        select(vm, customProtocol())
+        #expect(!vm.showsProtocolBackgroundNotes)
+    }
+
+    @Test("showsProtocolBackgroundNotes: 未選択（.none）のときは false")
+    func showsProtocolBackgroundNotesFalseForNone() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .none
+        #expect(!vm.showsProtocolBackgroundNotes)
+    }
+
     @Test(".builtIn(.rtog0915) / .builtIn(.rtog0813) の判定結果は頭部定位照射の追加後も 1 つも変わらない（境界値を含む）")
     func rtogJudgementUnaffectedByAddingCranialProtocol() {
         // R100%（体積によらず一定・1.2/1.5）の境界

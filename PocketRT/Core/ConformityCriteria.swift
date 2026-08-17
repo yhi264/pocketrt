@@ -87,6 +87,16 @@ enum ConformityCriteria {
     /// と 0915 の表が逐字同一であることの理由でもある。
     ///
     /// 群が併記されていると「どちらの群に対する基準か」が読み取れないので明示する。
+    ///
+    /// **肺 SBRT（`.builtIn(.rtog0915)` / `.builtIn(.rtog0813)`）専用。**
+    /// 「上記のいずれの線量分割にも」は RTOG 0915 / 0813 が検討した線量分割群を
+    /// 指しており、頭部定位照射（線量分割という概念自体を持たない。
+    /// `BuiltInProtocol.cranialSRS.studiedSchedules` は空配列）には何も指さない
+    /// まま漏れてしまう。表示条件は `PlanQualityViewModel.isLungSBRTSelected` に
+    /// 集約する（欠陥修正: 以前は `selectedProtocol.summary != nil` という
+    /// summary の有無だけを見た緩い条件で表示しており、summary を持つ頭部定位
+    /// 照射にも漏れていた）。判定パネルの「この判定基準について」折りたたみに
+    /// 格納する（判定結果の読み方そのものは変えない背景説明のため）。
     static let scopeNote: LocalizedStringResource = """
         判定表は体積の比（R100%、R50%）と処方線量に対する割合（D2cm、V20）だけで定義されており、\
         絶対線量を含みません。このため群や線量レベルによらず共通で、上記のいずれの線量分割にも\
@@ -139,16 +149,28 @@ enum ConformityCriteria {
 
     /// 原典（Shaw 1993）が定める 3 基準のうち、本アプリが判定しない Coverage の明示。
     ///
-    /// **黙って 2 基準だけ判定すると、利用者は 3 基準すべてを満たしたと誤解しうる。**
-    /// Coverage は「90% / 80% 等線量線が標的を完全に覆うか」という真偽の判定で、
-    /// 数値指標ではない。アプリはこの入力を持たない（仕様 §2.4）。判定していないと
-    /// いう事実そのものが安全性に関わる情報なので、判定パネルに常時表示する
-    /// （`.custom` の帰属文言と同じく、判定がブロックされていても消さない）。
-    static let cranialCoverageNotJudgedNote: LocalizedStringResource = """
+    /// 元は 1 つの注記だったが、UI 整理（判定パネルの注記が多すぎるという指摘）で
+    /// 常時表示すべき部分と折りたためる部分に分割した（`cranialJudgesTwoOfThreeNote` /
+    /// `cranialCoverageDetailNote`）。**「2 つだけ判定している」という事実そのものは
+    /// 黙って 2 基準だけ判定すると利用者が 3 基準すべてを満たしたと誤解しうるため、
+    /// 分割後も必ず常時表示側（`cranialJudgesTwoOfThreeNote`）に残すこと。**
+    /// Coverage が何か・なぜ判定できないかという説明は、いま出ている判定結果の
+    /// 読み方を変えない背景情報なので折りたたみ側（`cranialCoverageDetailNote`）
+    /// に置く。
+
+    /// 前半: 原典が 3 基準を定めているのに本アプリは 2 つしか判定しないという事実。
+    /// 判定パネルに常時表示する（`.custom` の帰属文言と同じく、判定がブロックされて
+    /// いても消さない）。
+    static let cranialJudgesTwoOfThreeNote: LocalizedStringResource = """
         原典は Coverage・Homogeneity index（MDPD）・Conformity index（PITV）の 3 基準を \
-        定めていますが、本アプリは MDPD と PITV の 2 つだけを判定します。Coverage（90% / \
-        80% 等線量線が標的を完全に覆うかの判定）は真偽の判定であり数値指標ではないため、\
-        本アプリはこの入力を持たず判定していません。
+        定めていますが、本アプリは MDPD と PITV の 2 つだけを判定します。
+        """
+
+    /// 後半: Coverage が何であり、なぜ本アプリが判定できないかの説明。
+    /// 判定パネルの「この判定基準について」折りたたみに格納する。
+    static let cranialCoverageDetailNote: LocalizedStringResource = """
+        Coverage（90% / 80% 等線量線が標的を完全に覆うかの判定）は真偽の判定であり数値指標\
+        ではないため、本アプリはこの入力を持たず判定していません。
         """
 
     /// 原典が定めていない境界を安全側に倒していることの明示（仕様 §2.3）。
@@ -164,9 +186,13 @@ enum ConformityCriteria {
     /// 1993 年発表の文書であることの明示（仕様 §2.3 / §4.3）。
     ///
     /// IMRT / VMAT や多発病変への単一アイソセンター照射より前の時代の文書であり、
-    /// 現在の実務との関係は利用者が判断すべき情報である。summary
-    /// （`BuiltInProtocol.cranialSRS.summary`）にも同じ趣旨があるが、判定パネルは
-    /// summary を折りたたんで見ない利用者もいるため、判定結果のすぐそばにも表示する。
+    /// 現在の実務との関係は利用者が判断すべき情報である。
+    ///
+    /// **判定パネル（`PlanQualityView`）には表示しない。** `BuiltInProtocol.cranialSRS.summary`
+    /// が同じ画面（プロトコル選択直後、判定パネルより上）にほぼ同内容をすでに述べており、
+    /// 判定パネルにも重ねて出すと同一情報の重複になる（UI 整理で指摘）。出典一覧
+    /// （`CitationListView`）には summary に相当する文が無いため重複せず、そちらでは
+    /// 引き続き表示する。
     static let cranialEraNote: LocalizedStringResource = """
         この判定基準は 1993 年発表の文書です。IMRT / VMAT や多発病変への単一\
         アイソセンター照射が普及する前のものであり、現在の実務との関係は利用者が\
