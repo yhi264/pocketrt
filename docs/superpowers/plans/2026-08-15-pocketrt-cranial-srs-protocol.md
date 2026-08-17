@@ -27,17 +27,27 @@ D2 で作った土台の上に乗る。**新しい仕組みはほとんど要ら
 `Core/ConformityCriteria.swift` に頭部定位照射の基準を足す。**数値は `data-sources.md` §B6 の逐字転記から取る。** 仕様 §2.1 / §2.2 に再掲があるが、**一次情報源は §B6 である。**
 
 ```
-MDPD（= hiRTOG）    upperNone: 2.0,  upperMinor: 2.5
-PITV（= ciRTOG）    lowerNone: 1.0,  lowerMinor: 0.9
-                    upperNone: 2.0,  upperMinor: 2.5
+MDPD（= hiRTOG）    upperNone: 2.0（★含む）, upperMinor: 2.5
+PITV（= ciRTOG）    lowerNone: 1.0（含む）,   lowerMinor: 0.9
+                    upperNone: 2.0（含まない）, upperMinor: 2.5
 ```
 
-D2 Task 4 の `judge(value:upperNone:upperMinor:lowerNone:lowerMinor:)` をそのまま使う。
+**★ MDPD の上限だけが「含む」である**（2026-08-15 訂正。当初この計画は既存の `judge` に
+そのまま渡す想定だったが、それでは MDPD = 2.0 ちょうどが minor になる。原典は
+"less than or equal to 2.0" と明示しており、per protocol が正しい。実装時の指摘で気づいた。
+**PITV = 1.0 で起きたのと同じ誤りを繰り返していた**）。
+
+既存の `judge` は上限を「含まない」で固定している（RTOG の表がすべて `<` 表記のため）。
+**上限を「含む」にできる経路を足す。既定は変えない。** 既定を変えると 0813 / 0915 の
+判定が動く。
+
+境界の包含関係は仕様 §2.3 の一覧表が一次情報である。**実装時は必ずその表を見ること。**
 
 **境界の扱いは D2 Task 4 で確定済み**（`shaw1993PITVBoundaries` テストが既にこの値で固定している）。
 
 | 値 | 判定 | 根拠 |
 |---|---|---|
+| **MDPD = 2.0** | **per protocol** | **原典が明示（"less than or equal to 2.0"）** |
 | PITV = 1.0 | per protocol | 原典が明示（"between 1.0 and 2.0"） |
 | PITV = 0.9 | major | 原典が定めていない → 安全側 |
 | PITV = 2.0 | minor | 原典が曖昧（両方の範囲に含まれる） → 安全側 |
