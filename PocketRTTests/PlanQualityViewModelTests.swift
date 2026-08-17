@@ -612,6 +612,64 @@ struct PlanQualityViewModelTests {
         #expect(vm.pitvDeviation == .major)
     }
 
+    // MARK: - 許容値キャプション（レビュー指摘: 判定と食い違っていた不等号の修正）
+    //
+    // 以前は View に "MDPD < %.1f (none)" というリテラルが直接埋め込まれており、
+    // 実際の判定（upperNoneIsInclusive: true、2.0 を含む）と不等号が食い違っていた。
+    // ViewModel 側に一元化したので、判定バッジとキャプションの表記が一致することを
+    // ここで固定する。
+
+    @Test("MDPD キャプション: none 境界が「以下」（含む）と書かれ、「< 2.0」のような排他的表記を含まない")
+    func mdpdCaptionStatesInclusiveNoneBoundary() {
+        let vm = makeCranialVM()
+        let caption = vm.mdpdLimitsCaption
+        #expect(caption.contains("2.0 以下"), "MDPD の none 境界（含む）が「以下」と表記されていない: \(caption)")
+        #expect(!caption.contains("< 2.0"), "MDPD の none 境界が排他的な不等号（< 2.0）で書かれている。判定（≦ 2.0）と食い違う: \(caption)")
+    }
+
+    @Test("MDPD キャプション: minor の上限（major との境界）は排他的表記（未満）で、原典が定めていない境界であることと一致する")
+    func mdpdCaptionStatesExclusiveMinorUpperBoundary() {
+        let vm = makeCranialVM()
+        let caption = vm.mdpdLimitsCaption
+        #expect(caption.contains("2.5 未満"), "MDPD の minor 上限（含まない。ちょうど 2.5 は major）が「未満」と表記されていない: \(caption)")
+    }
+
+    @Test("頭部定位照射: MDPD = 2.0 ちょうどで、判定バッジ（per protocol）とキャプションの表記が矛盾しない")
+    func mdpdBoundaryBadgeMatchesCaptionAtExactlyTwo() {
+        let vm = makeCranialVM()
+        vm.dmaxText = "40.0" // hiRTOG = 40.0 / 20.0 = 2.0 ちょうど
+        #expect(abs(vm.hiRTOG! - 2.0) < 0.0001)
+        #expect(vm.mdpdDeviation == .perProtocol, "前提: 判定バッジは per protocol のはず")
+
+        // 判定が per protocol を返す値（2.0）が、キャプションの表記上も
+        // per protocol（none）の範囲に入っていることを確認する。
+        // 「以下」（含む）でなく「未満」（含まない）と書かれていたら、
+        // 2.0 ちょうどの症例でバッジとキャプションが矛盾して見える。
+        let caption = vm.mdpdLimitsCaption
+        #expect(caption.contains("2.0 以下で none"),
+                "判定は per protocol（2.0 を含む）なのに、キャプションの none 境界が含まない表記になっている: \(caption)")
+    }
+
+    @Test("PITV キャプション: 下限は「以上」（含む）、上限は「未満」（含まない）の非対称な不等号で none を書く")
+    func pitvCaptionStatesAsymmetricNoneBoundary() {
+        let vm = makeCranialVM()
+        let caption = vm.pitvLimitsCaption
+        #expect(caption.contains("1.0 以上"), "PITV の下限（含む）が「以上」と表記されていない: \(caption)")
+        #expect(caption.contains("2.0 未満で none"), "PITV の上限（含まない）が「未満」と表記されていない: \(caption)")
+    }
+
+    @Test("頭部定位照射: PITV = 1.0 ちょうどで、判定バッジ（per protocol）とキャプションの表記が矛盾しない")
+    func pitvBoundaryBadgeMatchesCaptionAtExactlyOne() {
+        let vm = makeCranialVM()
+        vm.pivText = "0.5" // ciRTOG = 0.5 / 0.5 = 1.0 ちょうど
+        #expect(abs(vm.ciRTOG! - 1.0) < 0.0001)
+        #expect(vm.pitvDeviation == .perProtocol, "前提: 判定バッジは per protocol のはず")
+
+        let caption = vm.pitvLimitsCaption
+        #expect(caption.contains("1.0 以上"),
+                "判定は per protocol（1.0 を含む）なのに、キャプションの下限が含まない表記になっている: \(caption)")
+    }
+
     @Test("頭部定位照射: PTV 体積が RTOG の表の範囲外でも判定がブロックされない（仕様 §3.2）")
     func cranialIgnoresRTOGVolumeRange() {
         let vm = makeCranialVM()

@@ -189,10 +189,15 @@ struct PlanQualityView: View {
                                 // 違うので、同じ行を使い回さない。
                                 deviationRow("MDPD (= HI RTOG)", vm.mdpdDeviation)
                                 deviationRow("PITV (= CI RTOG)", vm.pitvDeviation)
-                                Text(String(format: String(localized: "許容値: MDPD < %.1f (none) / < %.1f (minor)、PITV %.1f〜%.1f (none) / %.1f〜%.1f (minor)"),
-                                            ConformityCriteria.mdpdUpperNone, ConformityCriteria.mdpdUpperMinor,
-                                            ConformityCriteria.pitvLowerNone, ConformityCriteria.pitvUpperNone,
-                                            ConformityCriteria.pitvLowerMinor, ConformityCriteria.pitvUpperMinor))
+                                // キャプションの組み立ては ViewModel 側（`mdpdLimitsCaption` /
+                                // `pitvLimitsCaption`）に一元化してある。View に文字列リテラルを
+                                // 直接書くと、判定の境界（`upperNoneIsInclusive` 等）を変えても
+                                // キャプションが追随せず、不等号が判定と食い違う欠陥を生む
+                                // （レビューで実際に発生した。PlanQualityViewModelTests で固定）。
+                                Text(vm.mdpdLimitsCaption)
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                Text(vm.pitvLimitsCaption)
                                     .font(.caption2.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             } else {

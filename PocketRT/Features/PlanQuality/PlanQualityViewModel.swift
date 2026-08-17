@@ -442,4 +442,37 @@ final class PlanQualityViewModel {
             upperNone: ConformityCriteria.pitvUpperNone, upperMinor: ConformityCriteria.pitvUpperMinor,
             lowerNone: ConformityCriteria.pitvLowerNone, lowerMinor: ConformityCriteria.pitvLowerMinor)
     }
+
+    /// MDPD の許容値キャプション（判定パネルの表示用）。
+    ///
+    /// **表示された不等号のとおりに判定される。** `mdpdDeviation` が実際に使う
+    /// 境界の包含関係と必ず一致させること。以前は View に文字列リテラルとして
+    /// 直接埋め込んでおり、`upperNoneIsInclusive: true`（2.0 を含む＝「以下」）
+    /// で判定しているのに表示は「< 2.0」（含まない）と書かれていた。判定結果は
+    /// 正しいのに根拠の表示が食い違うと、利用者は正しい判定のほうを疑うことに
+    /// なる（レビュー指摘により修正。ここに一元化しテストで固定する）。
+    ///
+    /// `.builtIn(.cranialSRS)` を選んでいるかどうかに関わらず、常に同じ文字列を
+    /// 返す（許容値そのものはプロトコルの選択状態に依存しない定数のため）。
+    /// 呼び出し側（View）が `isCranialSRSSelected` を見て表示するかどうかを決める。
+    var mdpdLimitsCaption: String {
+        String(format: String(localized: "許容値 MDPD: %.1f 以下で none、%.1f 超 %.1f 未満で minor、%.1f 以上で major"),
+               ConformityCriteria.mdpdUpperNone,
+               ConformityCriteria.mdpdUpperNone, ConformityCriteria.mdpdUpperMinor,
+               ConformityCriteria.mdpdUpperMinor)
+    }
+
+    /// PITV の許容値キャプション（判定パネルの表示用）。`mdpdLimitsCaption` と同じ理由。
+    ///
+    /// 「1.0〜2.0 (none) / 0.9〜2.5 (minor)」のような範囲表記は、境界を含むかどうかが
+    /// 読み取れない（下限は含み上限は含まない非対称な規約のため。
+    /// `ConformityCriteria.judge` のドキュメント参照）。none/minor/major の 3 段階を
+    /// 不等号つきで書き下し、読み取りの余地を無くす。
+    var pitvLimitsCaption: String {
+        String(format: String(localized: "許容値 PITV: %.1f 以上 %.1f 未満で none、%.1f 超 %.1f 未満または %.1f 以上 %.1f 未満で minor、%.1f 以下または %.1f 以上で major"),
+               ConformityCriteria.pitvLowerNone, ConformityCriteria.pitvUpperNone,
+               ConformityCriteria.pitvLowerMinor, ConformityCriteria.pitvLowerNone,
+               ConformityCriteria.pitvUpperNone, ConformityCriteria.pitvUpperMinor,
+               ConformityCriteria.pitvLowerMinor, ConformityCriteria.pitvUpperMinor)
+    }
 }

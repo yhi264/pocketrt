@@ -1046,12 +1046,22 @@
     "許容" : {
 
     },
-    "許容値: MDPD < %.1f (none) / < %.1f (minor)、PITV %.1f〜%.1f (none) / %.1f〜%.1f (minor)" : {
+    "許容値 MDPD: %.1f 以下で none、%.1f 超 %.1f 未満で minor、%.1f 以上で major" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "許容値: MDPD < %1$.1f (none) / < %2$.1f (minor)、PITV %3$.1f〜%4$.1f (none) / %5$.1f〜%6$.1f (minor)"
+            "value" : "許容値 MDPD: %1$.1f 以下で none、%2$.1f 超 %3$.1f 未満で minor、%4$.1f 以上で major"
+          }
+        }
+      }
+    },
+    "許容値 PITV: %.1f 以上 %.1f 未満で none、%.1f 超 %.1f 未満または %.1f 以上 %.1f 未満で minor、%.1f 以下または %.1f 以上で major" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "許容値 PITV: %1$.1f 以上 %2$.1f 未満で none、%3$.1f 超 %4$.1f 未満または %5$.1f 以上 %6$.1f 未満で minor、%7$.1f 以下または %8$.1f 以上で major"
           }
         }
       }
