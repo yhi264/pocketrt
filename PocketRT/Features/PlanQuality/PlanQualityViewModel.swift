@@ -161,6 +161,18 @@ final class PlanQualityViewModel {
         }
     }
 
+    /// 頭部定位照射（Shaw 1993）を選んでいるか。
+    ///
+    /// GI (Paddick) の但し書き・Coverage を判定していない旨・境界の安全側の明示・
+    /// 1993 年の文書であることの明示など、頭部定位照射選択時だけ出す UI 要素の
+    /// 表示条件として使う唯一の判定点（仕様 §2.5）。**肺 SBRT 選択時・未選択時・
+    /// `.custom` では常に false。** 単発病変が前提の肺 SBRT で GI の但し書きが
+    /// 常に出るような取り違えを防ぐため、ここに 1 箇所へ集約する
+    /// （`View` 側の if/else の組み方に依存させない。`attributionNote` と同じ考え方）。
+    var isCranialSRSSelected: Bool {
+        if case .builtIn(.cranialSRS) = selectedProtocol { true } else { false }
+    }
+
     /// 判定が適用できない理由。nil なら適用できる。
     ///
     /// `.builtIn` と `.custom` で判定できる条件が違う。`.custom` の閾値は

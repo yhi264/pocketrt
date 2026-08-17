@@ -164,6 +164,29 @@ enum Citations {
     /// （理由は `shaw1993` のコメントを参照）。
     static let cranialConformity: [Citation] = [shaw1993]
 
+    /// TROG SRS Technical Working Group の勧告。GI (Paddick) の限界（多発病変が
+    /// 近接する場合に計算できないことがある）についての根拠（仕様 §2.5）。
+    ///
+    /// **判定の根拠ではない。** Table 1〜5 は手順・文書化の勧告で判定の閾値を
+    /// 持たず、本アプリはこの文献を判定に使っていない。`shaw1993`（判定基準）
+    /// とは役割が違うので、`cranialConformity` には含めず別に持つ。混ぜると
+    /// 「頭部定位照射の判定基準の出典」に見えてしまい、Shaw 1993 と混同される
+    /// （app/docs/superpowers/plans/2026-08-15-pocketrt-cranial-srs-protocol.md、
+    /// data-sources.md §B6）。
+    ///
+    /// data-sources.md §B6 の逐字転記には論文の正式なタイトルが記録されておらず
+    /// （著者・誌名・巻号・DOI のみ）、**推測でタイトルを補わない**
+    /// （このファイル冒頭の原則）。`title` は空のまま残す。
+    static let trog2026SRSWorkingGroup = Citation(
+        id: "trog2026_srs_working_group", shortLabel: "TROG SRS Technical Working Group (2026)",
+        authors: "Shakeshaft J, et al.",
+        journal: "J Med Imaging Radiat Oncol", year: 2026,
+        doi: "10.1111/1754-9485.70064")
+
+    /// 指標の限界についての文献。`cranialConformity`（判定基準）とは別に持つ
+    /// （役割が違うため。`trog2026SRSWorkingGroup` のコメント参照）。
+    static let cranialLimitations: [Citation] = [trog2026SRSWorkingGroup]
+
     static let all: [Citation] = [
         chhip, startB, fastForward, whelan, jcog0403, jrosg10_1, jcog0303, jcog0909, rtog9005, boneMetsMeta,
         jastroHeadNeck, jastroProstate, jastroBreast, jastroWholeBrain, jastroAcoustic,
@@ -171,11 +194,13 @@ enum Citations {
     ]
 
     /// id から引く。`all`（プリセットの出典）・`conformity`（肺 SBRT の判定表の
-    /// 背景）・`cranialConformity`（頭部定位照射の判定基準の背景）のすべてを探す。
+    /// 背景）・`cranialConformity`（頭部定位照射の判定基準の背景）・
+    /// `cranialLimitations`（頭部定位照射の指標の限界の根拠）のすべてを探す。
     /// 一部だけを探すと、呼び出し元が増えたときに黙って nil を返す。
     static func byID(_ id: String) -> Citation? {
         all.first { $0.id == id }
             ?? conformity.first { $0.id == id }
             ?? cranialConformity.first { $0.id == id }
+            ?? cranialLimitations.first { $0.id == id }
     }
 }

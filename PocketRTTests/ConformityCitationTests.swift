@@ -253,4 +253,67 @@ struct ConformityCitationTests {
         let note = String(localized: ConformityCriteria.cranialProvenanceNote)
         #expect(note.contains("本文そのものに"))
     }
+
+    // MARK: - Task 2「判定していないものを明示する」
+
+    @Test("Coverage を判定していない旨が、3 基準中 2 つだけである事実とともに述べられている")
+    func cranialCoverageNotJudgedNoteStatesTheGap() {
+        let note = String(localized: ConformityCriteria.cranialCoverageNotJudgedNote)
+        #expect(note.contains("Coverage"))
+        #expect(note.contains("3"))
+        #expect(note.contains("2"))
+        #expect(note.contains("判定していません") || note.contains("判定しません"))
+    }
+
+    @Test("境界を安全側に倒していることの明示が、原典が定めていない具体的な境界に触れている")
+    func cranialBoundarySafetyNoteNamesTheUndefinedBoundaries() {
+        let note = String(localized: ConformityCriteria.cranialBoundarySafetyNote)
+        #expect(note.contains("安全側"))
+        #expect(note.contains("2.5"))
+        #expect(note.contains("0.9"))
+    }
+
+    @Test("1993 年の文書であることの明示に、年と現在の実務との関係を利用者が判断する旨が含まれる")
+    func cranialEraNoteStatesTheYearAndImplication() {
+        let note = String(localized: ConformityCriteria.cranialEraNote)
+        #expect(note.contains("1993"))
+        #expect(note.contains("利用者が"))
+    }
+
+    @Test("GI の但し書きが、多発病変で意味をなさないことがある旨を述べている")
+    func giCaveatNoteStatesTheLimitation() {
+        let note = String(localized: ConformityCriteria.giCaveatNote)
+        #expect(note.contains("近接"))
+        #expect(note.contains("意味をなさない"))
+    }
+
+    // MARK: - TROG SRS Technical Working Group（GI の但し書きの根拠。判定の根拠ではない）
+
+    @Test("TROG が頭部定位照射の限界の根拠として登録されている")
+    func trogIsCranialLimitationCitation() {
+        let ids = Set(Citations.cranialLimitations.map(\.id))
+        #expect(ids == ["trog2026_srs_working_group"])
+    }
+
+    @Test("TROG は DOI を持ち一次文献として同定されている（PMID は無い）")
+    func trogIsPrimaryViaDOI() {
+        let c = Citations.trog2026SRSWorkingGroup
+        #expect(c.kind == .primary)
+        #expect(c.doi == "10.1111/1754-9485.70064")
+        #expect(c.pmid == nil)
+        #expect(c.url != nil)
+    }
+
+    @Test("TROG は判定基準の出典（cranialConformity）に混入していない。役割が違うため")
+    func trogIsNotMixedWithJudgementCriteriaCitations() {
+        let judgementIDs = Set(Citations.cranialConformity.map(\.id))
+        #expect(!judgementIDs.contains("trog2026_srs_working_group"))
+        let limitationIDs = Set(Citations.cranialLimitations.map(\.id))
+        #expect(!limitationIDs.contains("shaw1993"), "判定基準の出典が限界の根拠の節に混入している")
+    }
+
+    @Test("byID は頭部定位照射の限界の根拠（TROG）も引ける")
+    func byIDFindsCranialLimitationCitation() {
+        #expect(Citations.byID("trog2026_srs_working_group")?.doi == "10.1111/1754-9485.70064")
+    }
 }

@@ -137,6 +137,53 @@ enum ConformityCriteria {
         記載されています。
         """
 
+    /// 原典（Shaw 1993）が定める 3 基準のうち、本アプリが判定しない Coverage の明示。
+    ///
+    /// **黙って 2 基準だけ判定すると、利用者は 3 基準すべてを満たしたと誤解しうる。**
+    /// Coverage は「90% / 80% 等線量線が標的を完全に覆うか」という真偽の判定で、
+    /// 数値指標ではない。アプリはこの入力を持たない（仕様 §2.4）。判定していないと
+    /// いう事実そのものが安全性に関わる情報なので、判定パネルに常時表示する
+    /// （`.custom` の帰属文言と同じく、判定がブロックされていても消さない）。
+    static let cranialCoverageNotJudgedNote: LocalizedStringResource = """
+        原典は Coverage・Homogeneity index（MDPD）・Conformity index（PITV）の 3 基準を \
+        定めていますが、本アプリは MDPD と PITV の 2 つだけを判定します。Coverage（90% / \
+        80% 等線量線が標的を完全に覆うかの判定）は真偽の判定であり数値指標ではないため、\
+        本アプリはこの入力を持たず判定していません。
+        """
+
+    /// 原典が定めていない境界を安全側に倒していることの明示（仕様 §2.3）。
+    ///
+    /// 0813 / 0915 の誤植の補正を明示したのと同じ理由（`correctionNote`）。
+    /// 原典と突き合わせた利用者が、境界ちょうどの値で食い違いに戸惑わないようにする。
+    static let cranialBoundarySafetyNote: LocalizedStringResource = """
+        原典が明示的に定めていない境界（MDPD がちょうど 2.5、PITV がちょうど 0.9 および \
+        2.5）は、安全側（重い方の判定段階）に倒しています。原典が明示している境界\
+        （MDPD ≦ 2.0、PITV が 1.0 以上 2.0 未満）はそのまま用いています。
+        """
+
+    /// 1993 年発表の文書であることの明示（仕様 §2.3 / §4.3）。
+    ///
+    /// IMRT / VMAT や多発病変への単一アイソセンター照射より前の時代の文書であり、
+    /// 現在の実務との関係は利用者が判断すべき情報である。summary
+    /// （`BuiltInProtocol.cranialSRS.summary`）にも同じ趣旨があるが、判定パネルは
+    /// summary を折りたたんで見ない利用者もいるため、判定結果のすぐそばにも表示する。
+    static let cranialEraNote: LocalizedStringResource = """
+        この判定基準は 1993 年発表の文書です。IMRT / VMAT や多発病変への単一\
+        アイソセンター照射が普及する前のものであり、現在の実務との関係は利用者が\
+        判断してください。
+        """
+
+    /// GI (Paddick) の但し書き（仕様 §2.5）。
+    ///
+    /// 頭部定位照射を選んでいる間だけ、指標カードの GI (Paddick) 行に添える。
+    /// **判定の根拠ではなく、指標の限界についての根拠**（根拠は
+    /// `Citations.trog2026SRSWorkingGroup`。Shaw 1993 と役割が違うので混同しない）。
+    /// 肺 SBRT 選択時・未選択時には出さない（単発病変では不要な文言が常に出ることに
+    /// なるため。仕様 §2.5 の議論を参照）。
+    static let giCaveatNote: LocalizedStringResource = """
+        標的が近接して複数ある場合、この値は意味をなさないことがあります。
+        """
+
     /// Homogeneity index（MDPD = `hiRTOG`）の許容値。片側（大きいほど悪化）。
     /// data-sources.md §B6 の逐字転記から転記: "less than or equal to 2.0" が
     /// per protocol、"greater than 2 but less than 2.5" が minor、

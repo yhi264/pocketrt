@@ -156,8 +156,37 @@ struct CitationListView: View {
                     CitationRow(citation: c)
                         .padding(.vertical, 2)
                 }
+
+                Text(ConformityCriteria.cranialCoverageNotJudgedNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+
+                Text(ConformityCriteria.cranialBoundarySafetyNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+
+                Text(ConformityCriteria.cranialEraNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
             } header: {
                 Text("品質指標の逸脱判定（頭部定位照射）")
+            }
+
+            // GI (Paddick) の但し書きの根拠。上の節（判定基準の出典）とは役割が違う
+            // ため節を分ける。TROG SRS Technical Working Group は判定の根拠ではなく、
+            // 指標の限界についての根拠である。混ぜると「頭部定位照射の判定基準の
+            // 出典」に見えてしまい、Shaw 1993 と混同される（仕様 §2.5）。
+            Section {
+                Text(ConformityCriteria.giCaveatNote)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+
+                ForEach(Citations.cranialLimitations) { c in
+                    CitationRow(citation: c)
+                        .padding(.vertical, 2)
+                }
+            } header: {
+                Text("指標の限界（頭部定位照射・GI）")
             }
         }
         .navigationTitle("出典")

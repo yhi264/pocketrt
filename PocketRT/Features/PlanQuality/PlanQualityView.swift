@@ -5,12 +5,6 @@ struct PlanQualityView: View {
     @Environment(CustomProtocolStoreModel.self) private var customProtocolStore
     @State private var showCustomProtocolEditor = false
 
-    /// 頭部定位照射（Shaw 1993）を選んでいるか。判定パネルの行（MDPD/PITV か
-    /// R100%/R50%/D2cm か）と帰属の文言を出し分けるために使う。
-    private var isCranialSelected: Bool {
-        if case .builtIn(.cranialSRS) = vm.selectedProtocol { true } else { false }
-    }
-
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -77,6 +71,15 @@ struct PlanQualityView: View {
                             indexRow("HI (ICRU-83)", vm.hiICRU83, format: "%.3f")
                             indexRow("R50%", vm.r50Value, format: "%.2f")
                             indexRow("GI (Paddick)", vm.giPaddick, format: "%.2f")
+                            // 頭部定位照射を選んでいる間だけ添える（仕様 §2.5）。多発脳転移
+                            // では GI が意味をなさないことがある（TROG SRS Technical Working
+                            // Group §3.3.7）。肺 SBRT 選択時・未選択時には出さない
+                            // （単発病変では不要な文言が常に出ることになるため）。
+                            if vm.isCranialSRSSelected {
+                                Text(ConformityCriteria.giCaveatNote)
+                                    .font(.caption2)
+                                    .foregroundStyle(.orange)
+                            }
                             indexRow("D2cm", vm.d2cmValue, format: "%.1f", suffix: " %Rx")
                         }
                     }
@@ -179,7 +182,7 @@ struct PlanQualityView: View {
                                         .font(.callout)
                                         .foregroundStyle(.secondary)
                                 }
-                            } else if isCranialSelected {
+                            } else if vm.isCranialSRSSelected {
                                 // 頭部定位照射（Shaw 1993）は R100% / R50% / D2cm ではなく
                                 // MDPD（Homogeneity index）と PITV（Conformity index）を判定する
                                 // （data-sources.md §B6）。RTOG 0813 / 0915 の行とは指標そのものが
@@ -227,7 +230,7 @@ struct PlanQualityView: View {
                             // 排他的に対応するので、2 つの文言が同時に出ることはない
                             // （型で保証。PlanQualityViewModelTests で固定）。
                             switch vm.attributionNote {
-                            case .publishedProtocol where isCranialSelected:
+                            case .publishedProtocol where vm.isCranialSRSSelected:
                                 // RTOG 0813 / 0915（下の case）と違い、PTV 体積の表・線形補間の
                                 // 概念が無い（仕様 §3.2）。出典も Shaw 1993 であり混同しない。
                                 Text("出典: \(ConformityCriteria.cranialSourceLabel)。本判定は公表された基準の参照であり、推奨や指示ではありません。")
@@ -245,6 +248,21 @@ struct PlanQualityView: View {
                                     .foregroundStyle(.secondary)
                             case .none:
                                 EmptyView()
+                            }
+                            // 頭部定位照射固有の明示（仕様 §2.3 / §2.4 / §4.3）。attributionNote
+                            // と同じく常時表示し、折りたたまない。判定がブロックされていても
+                            // 「原典は 3 基準を定めるが本アプリは 2 つしか判定しない」という
+                            // 事実そのものは消えないため（.userDefined の常時表示と同じ理由）。
+                            if vm.isCranialSRSSelected {
+                                Text(ConformityCriteria.cranialCoverageNotJudgedNote)
+                                    .font(.caption2)
+                                    .foregroundStyle(.orange)
+                                Text(ConformityCriteria.cranialBoundarySafetyNote)
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
+                                Text(ConformityCriteria.cranialEraNote)
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
                             }
                         }
                     }

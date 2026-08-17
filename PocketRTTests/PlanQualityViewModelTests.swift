@@ -662,6 +662,38 @@ struct PlanQualityViewModelTests {
         #expect(vm.attributionNote == .publishedProtocol)
     }
 
+    // MARK: - isCranialSRSSelected（GI の但し書き・Coverage 未判定の明示等の唯一の表示条件。仕様 §2.5）
+
+    @Test("isCranialSRSSelected: 頭部定位照射を選んでいるときだけ true")
+    func isCranialSRSSelectedTrueOnlyForCranial() {
+        let vm = makeCranialVM()
+        #expect(vm.isCranialSRSSelected)
+    }
+
+    @Test("isCranialSRSSelected: 肺 SBRT（RTOG 0915 / 0813）選択時は false（GI の但し書きが誤って出てはいけない）")
+    func isCranialSRSSelectedFalseForLungSBRT() {
+        let vm915 = makeBaselineVM() // .builtIn(.rtog0915)
+        #expect(!vm915.isCranialSRSSelected)
+
+        let vm813 = makeBaselineVM()
+        vm813.selectedProtocol = .builtIn(.rtog0813)
+        #expect(!vm813.isCranialSRSSelected)
+    }
+
+    @Test("isCranialSRSSelected: 未選択（.none）のときは false")
+    func isCranialSRSSelectedFalseForNone() {
+        let vm = makeBaselineVM()
+        vm.selectedProtocol = .none
+        #expect(!vm.isCranialSRSSelected)
+    }
+
+    @Test("isCranialSRSSelected: 自施設の基準（.custom）選択時は false")
+    func isCranialSRSSelectedFalseForCustom() {
+        let vm = makeBaselineVM()
+        select(vm, customProtocol())
+        #expect(!vm.isCranialSRSSelected)
+    }
+
     @Test(".builtIn(.rtog0915) / .builtIn(.rtog0813) の判定結果は頭部定位照射の追加後も 1 つも変わらない（境界値を含む）")
     func rtogJudgementUnaffectedByAddingCranialProtocol() {
         // R100%（体積によらず一定・1.2/1.5）の境界
