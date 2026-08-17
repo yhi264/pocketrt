@@ -1,6 +1,7 @@
 # PocketRT プライバシーポリシー
 
-> 公開 URL: https://yhi264.github.io/pocketrt/
+> 公開 URL: https://yhi264.github.io/pocketrt/privacy/
+> （2026-08-17 に移設。ルートは紹介ページ用に空けた）
 > 公開リポジトリ: https://github.com/yhi264/pocketrt （public / MIT）
 > 最終更新日: 2026-07-31
 

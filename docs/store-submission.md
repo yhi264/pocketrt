@@ -50,17 +50,22 @@ yhiraki@gmail.com
 
 ### マーケティング URL
 
-```
-https://yhi264.github.io/pocketrt/
-```
+**空欄にする。** 任意項目である。
+
+ルート（`/pocketrt/`）はいま最小の案内ページで、機能紹介もスクリーンショットも無い。
+マーケティング URL に指定すると、App Store から来た人がアプリの説明を得られない。
+紹介ページを作ってから指定する。
 
 ### プライバシーポリシー URL（**外部配信では必須**）
 
 ```
-https://yhi264.github.io/pocketrt/
+https://yhi264.github.io/pocketrt/privacy/
 ```
 
-※ 同ページ内にプライバシーポリシーが掲載済み（2026-08-17 確認）。
+※ 2026-08-17 に `/pocketrt/` から `/pocketrt/privacy/` へ移設した。
+ルートには 404 を出さないための案内ページを残してある（**自動リダイレクトはしない。**
+リダイレクトを置くと、将来ルートをマーケティング URL にしたときにポリシーへ
+飛んでしまう）。
 
 ### ベータ版 App 審査情報（審査官に見える）
 
@@ -160,7 +165,7 @@ RTOG radiosurgery QA guidelines（Shaw 1993）の基準で、均一性指数と�
 
 ```
 App アイコン           実装済み
-プライバシーポリシー URL  https://yhi264.github.io/pocketrt/
+プライバシーポリシー URL  https://yhi264.github.io/pocketrt/privacy/
 審査ノート英文          上記と同じものを使える
 ```
 
