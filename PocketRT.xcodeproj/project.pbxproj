@@ -32,10 +32,12 @@
 		48CC431916295C1CA62FDAA3 /* PresetStoreModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C0FE64810FE026A176FAA1 /* PresetStoreModelTests.swift */; };
 		4AA3D59BF9F3E2D4AE8B4401 /* InstitutionalPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE346DC621E3615B8C716F0 /* InstitutionalPreset.swift */; };
 		4FCD0FC7F8D6B4F5A1EED12F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8A361AA363EB3326E5BA78AE /* Localizable.xcstrings */; };
+		501228CD1FF0451DB0A663F8 /* KeyboardDismiss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EEF4AE9B24F026ACEF3EFC5 /* KeyboardDismiss.swift */; };
 		50512FAE9FE6B5D54ACFFCB9 /* PlanQualityIndicesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4047D609C635DED901DD143 /* PlanQualityIndicesTests.swift */; };
 		5518B429D9A8905ABAD28BCD /* FractionationConversionViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF7CF9E26D41A8F568A4A87B /* FractionationConversionViewModelTests.swift */; };
 		587496257A5B38E25A64A485 /* PresetStoreModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C571B6E070A60259964BC64 /* PresetStoreModel.swift */; };
 		5FB38FF86E34830D5BD872DF /* SimpleCalcViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5240661826350E960FE02FF /* SimpleCalcViewModel.swift */; };
+		6337AC1E220B5E18640DDE27 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF66F662D8A959DD285E623 /* ScreenshotTests.swift */; };
 		63AF0A39375AD30C3B805360 /* PresetKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839FF540E47FD2B241C70687 /* PresetKeyTests.swift */; };
 		64192D538F8F9D3480B3ED23 /* PresetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FEC17AD9B898802718BF87 /* PresetSheet.swift */; };
 		6726FF709C3941F4BEE67D62 /* ConformityCriteria.swift in Sources */ = {isa = PBXBuildFile; fileRef = B286B34B9CCBA7419D4208CB /* ConformityCriteria.swift */; };
@@ -90,6 +92,13 @@
 			remoteGlobalIDString = 4909A862D678ACD20C176C41;
 			remoteInfo = PocketRT;
 		};
+		E3FE0E71F900482A2A7C87C0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C49468F8F1848021410EBE75 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4909A862D678ACD20C176C41;
+			remoteInfo = PocketRT;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -103,6 +112,8 @@
 		16C1DDA7F9B66713F9DFD5CC /* PresetValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetValidator.swift; sourceTree = "<group>"; };
 		1B65E0188B614764F5FCAC84 /* MultiCourseViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCourseViewModelTests.swift; sourceTree = "<group>"; };
 		1CF127A424AAE6B139793C1A /* PresetEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetEditorView.swift; sourceTree = "<group>"; };
+		1D7908604EDD3DCBFF0E709D /* PocketRTUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PocketRTUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1EEF4AE9B24F026ACEF3EFC5 /* KeyboardDismiss.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardDismiss.swift; sourceTree = "<group>"; };
 		2C571B6E070A60259964BC64 /* PresetStoreModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetStoreModel.swift; sourceTree = "<group>"; };
 		2EAE89FA9F998C245A9E7B73 /* CustomProtocolStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomProtocolStoreTests.swift; sourceTree = "<group>"; };
 		33096B0335514B423485C65D /* ScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModel.swift; sourceTree = "<group>"; };
@@ -155,6 +166,7 @@
 		CB5ECD87149631D0153A7E73 /* PocketRT.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PocketRT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB7794CDB75C5F0AFA9EB881 /* NumberField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberField.swift; sourceTree = "<group>"; };
 		CDCA80A77E350872072BC01A /* DoseFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseFormatting.swift; sourceTree = "<group>"; };
+		CDF66F662D8A959DD285E623 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		D0ED668E6C188C594369A281 /* CustomProtocolImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomProtocolImportTests.swift; sourceTree = "<group>"; };
 		D126A4ADD11399C7C773735D /* ResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultCard.swift; sourceTree = "<group>"; };
 		DE44335262EC0858FEFFF2FA /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
@@ -190,6 +202,7 @@
 				12D4DF12B36F50FC3190AAF3 /* DisclaimerView.swift */,
 				F29E235D5E4480BA75A99C8A /* GySubscript.swift */,
 				436D704BEEB2AAFFD7698239 /* InfoToolbarButton.swift */,
+				1EEF4AE9B24F026ACEF3EFC5 /* KeyboardDismiss.swift */,
 				CB7794CDB75C5F0AFA9EB881 /* NumberField.swift */,
 				A6FEC17AD9B898802718BF87 /* PresetSheet.swift */,
 				D126A4ADD11399C7C773735D /* ResultCard.swift */,
@@ -220,6 +233,7 @@
 			children = (
 				B9125DC54FB7F3FE5AB83A8F /* PocketRT */,
 				E0A0897CF04C9DBA884ECF5E /* PocketRTTests */,
+				B427A8573A461D6EE9836869 /* PocketRTUITests */,
 				DB20DDCC5809EBB0D037AD79 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -231,6 +245,14 @@
 				B6D2705CD56F72D402707CD9 /* FractionationConversionViewModel.swift */,
 			);
 			path = FractionationConversion;
+			sourceTree = "<group>";
+		};
+		B427A8573A461D6EE9836869 /* PocketRTUITests */ = {
+			isa = PBXGroup;
+			children = (
+				CDF66F662D8A959DD285E623 /* ScreenshotTests.swift */,
+			);
+			path = PocketRTUITests;
 			sourceTree = "<group>";
 		};
 		B9125DC54FB7F3FE5AB83A8F /* PocketRT */ = {
@@ -296,6 +318,7 @@
 			children = (
 				CB5ECD87149631D0153A7E73 /* PocketRT.app */,
 				AA39B9F2D1CC3FA29A163C73 /* PocketRTTests.xctest */,
+				1D7908604EDD3DCBFF0E709D /* PocketRTUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -369,6 +392,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		29D2B75F7A9F9C8E1F69C8AA /* PocketRTUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2CE95A13F7251ED9F3F3F9D3 /* Build configuration list for PBXNativeTarget "PocketRTUITests" */;
+			buildPhases = (
+				F3F758B0C2106395FD599824 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				81DCDD12C8C9832F642A32A1 /* PBXTargetDependency */,
+			);
+			name = PocketRTUITests;
+			packageProductDependencies = (
+			);
+			productName = PocketRTUITests;
+			productReference = 1D7908604EDD3DCBFF0E709D /* PocketRTUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		4909A862D678ACD20C176C41 /* PocketRT */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 341260ACAA01F77FF2E9F301 /* Build configuration list for PBXNativeTarget "PocketRT" */;
@@ -414,6 +455,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					29D2B75F7A9F9C8E1F69C8AA = {
+						DevelopmentTeam = ;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 4909A862D678ACD20C176C41;
+					};
 					4909A862D678ACD20C176C41 = {
 						DevelopmentTeam = ;
 						ProvisioningStyle = Automatic;
@@ -440,6 +486,7 @@
 			targets = (
 				4909A862D678ACD20C176C41 /* PocketRT */,
 				A8FB83ED4616F66BD40B3C0A /* PocketRTTests */,
+				29D2B75F7A9F9C8E1F69C8AA /* PocketRTUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -480,6 +527,7 @@
 				14A45D33C664076FF3E7F358 /* InfoView.swift in Sources */,
 				4AA3D59BF9F3E2D4AE8B4401 /* InstitutionalPreset.swift in Sources */,
 				3CE472CDE7D66E9D787F3143 /* InstitutionalPresetStore.swift in Sources */,
+				501228CD1FF0451DB0A663F8 /* KeyboardDismiss.swift in Sources */,
 				932E91B3E4AE940AD2C0039B /* LQCore.swift in Sources */,
 				39C282B74ED8E2F43EBD4007 /* Models.swift in Sources */,
 				469C46CF9534315CC78B1DF7 /* MultiCourseView.swift in Sources */,
@@ -542,6 +590,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F3F758B0C2106395FD599824 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6337AC1E220B5E18640DDE27 /* ScreenshotTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -549,6 +605,11 @@
 			isa = PBXTargetDependency;
 			target = 4909A862D678ACD20C176C41 /* PocketRT */;
 			targetProxy = 4D0050747C0315983BD761FA /* PBXContainerItemProxy */;
+		};
+		81DCDD12C8C9832F642A32A1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4909A862D678ACD20C176C41 /* PocketRT */;
+			targetProxy = E3FE0E71F900482A2A7C87C0 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -618,6 +679,23 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		42DFE4EC55E541556BACB102 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = jp.yoshiki.PocketRTUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PocketRT;
 			};
 			name = Debug;
 		};
@@ -752,6 +830,23 @@
 			};
 			name = Release;
 		};
+		CC328C1DE9C30FA3CDFB1A3D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = jp.yoshiki.PocketRTUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PocketRT;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -760,6 +855,15 @@
 			buildConfigurations = (
 				9B2C9DBC9907BCECE64C261D /* Debug */,
 				C33BD24059A1F47F8F65BC9B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2CE95A13F7251ED9F3F3F9D3 /* Build configuration list for PBXNativeTarget "PocketRTUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42DFE4EC55E541556BACB102 /* Debug */,
+				CC328C1DE9C30FA3CDFB1A3D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

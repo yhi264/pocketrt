@@ -55,6 +55,7 @@ struct MultiCourseView: View {
                 .padding()
             }
             .navigationTitle("多コース合算")
+            .dismissibleKeyboard()
             .sheet(item: Binding(
                 get: { presetTargetID.flatMap { id in vm.courses.first(where: { $0.id == id }) } },
                 set: { _ in presetTargetID = nil }
