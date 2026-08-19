@@ -6,6 +6,11 @@ import XCTest
 /// （project.yml が別スキーム `PocketRT-Screenshots` を切ってある）。
 /// 撮影は `tools/screenshots.sh` から呼ぶ。
 ///
+/// **ファイル名の番号はタブの並び順**（計算 → 合算 → 換算 → 予定 → 品質 →
+/// 免責）で、撮影順ではない。撮影順は画面遷移の都合で決まるが、提出時に
+/// 並べ替える手間を残すと、次のリリースで並びが変わる。ストアの並びが
+/// アプリの並びと一致していれば、入れた人が画面を探さずに済む。
+///
 /// 手で撮ると、機種・OS・入力値・言語が撮影のたびに変わり、再現できない。
 /// 次のリリースで 1 枚だけ撮り直したいときに、他の絵と揃わなくなる。
 /// 画面遷移と入力値をコードに固定してあるので、同じコマンドで何度でも
@@ -36,7 +41,7 @@ final class ScreenshotTests: XCTestCase {
         // 1. 免責同意。初回起動でだけ出る。撮ってから閉じる。
         let accept = app.buttons["同意して開始"]
         if accept.waitForExistence(timeout: 5) {
-            capture("00-disclaimer")
+            capture("09-disclaimer")
             accept.tap()
         }
 
@@ -54,41 +59,41 @@ final class ScreenshotTests: XCTestCase {
         fillQualityInputs()
         selectProtocol(containing: "0813")
         showVerdict()
-        capture("02-quality-lung-sbrt")
+        capture("06-quality-lung-sbrt")
 
         // 4. 品質タブ — 頭部定位照射（D4）
         selectProtocol(containing: "頭部")
         showVerdict()
-        capture("03-quality-cranial-srs")
+        capture("07-quality-cranial-srs")
 
         // 5. 品質タブ — 自施設の基準（D2）
         selectProtocol(containing: "当院 肺SBRT")
         showVerdict()
-        capture("04-quality-institutional")
+        capture("08-quality-institutional")
 
         // 6. 自施設の基準の管理画面（D2 の編集画面）
         openProtocolMenu()
         tapMenuItem(containing: "自施設の基準を管理")
         _ = app.navigationBars.firstMatch.waitForExistence(timeout: 5)
-        capture("05-institutional-editor")
+        capture("10-institutional-editor")
         closeSheet()
 
         // 7. 予定タブ（条件と予測）
         tab("予定")
-        capture("06-schedule")
+        capture("04-schedule")
 
         // 8. 予定タブ（カレンダー）。この機能の目玉は終了予定日の数字ではなく、
         //    祝日・週末・休止日を織り込んだカレンダーそのものなので、別に 1 枚撮る。
         scrollTo("カレンダー")
-        capture("07-schedule-calendar")
+        capture("05-schedule-calendar")
 
         // 9. 合算タブ
         tab("合算")
-        capture("08-multi-course")
+        capture("02-multi-course")
 
         // 10. 換算タブ
         tab("換算")
-        capture("09-conversion")
+        capture("03-conversion")
     }
 
     // MARK: - 画面の移動

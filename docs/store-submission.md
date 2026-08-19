@@ -394,25 +394,33 @@ App 内課金の追加はアプリ本体の再審査を伴わず、課金アイ�
 
 ### スクリーンショット
 
-**撮影済み（2026-08-19）。** `app/screenshots/` に 10 枚、いずれも
+**撮影済み・並び順確定（2026-08-19）。** `app/screenshots/` に 10 枚、いずれも
 **1320 × 2868**（App Store Connect が必須とする 6.9 インチ）。
 
+**ファイル名の番号が、そのまま App Store Connect に並べる順序。** 01 から順に
+入れる。**09 まで（9 枚）を提出し、10 は予備。**
+
 ```
-00-disclaimer            免責同意
-01-simple-calc           BED 72.0 Gy10 / EQD2 60.0 Gy
-02-quality-lung-sbrt     RTOG 0813 の逸脱判定（Minor deviation と Per protocol）
-03-quality-cranial-srs   頭部定位照射（MDPD / PITV、GI の但し書き）
-04-quality-institutional 自施設の基準（基準内 / 基準をやや超える）
-05-institutional-editor  自施設の基準の管理
-06-schedule              条件と予測
-07-schedule-calendar     治療日・週末・祝日を色と記号で描いたカレンダー
-08-multi-course          合算
-09-conversion            換算
+01-simple-calc            計算    BED 72.0 Gy10 / EQD2 60.0 Gy
+02-multi-course           合算
+03-conversion             換算
+04-schedule               予定    終了予定日と治療期間
+05-schedule-calendar      予定    治療日・週末・祝日を色と記号で描いたカレンダー
+06-quality-lung-sbrt      品質    RTOG 0813 の逸脱判定（Minor deviation / Per protocol）
+07-quality-cranial-srs    品質    頭部定位照射（MDPD / PITV、GI の但し書き）
+08-quality-institutional  品質    自施設の基準（基準内 / 基準をやや超える）
+09-disclaimer             免責
+
+10-institutional-editor   予備    自施設の基準の管理画面。項目 2 件の一覧でほぼ余白に
+                                  なるため提出しない。縮小表示で内容が読めない
 ```
 
-App Store Connect は最大 10 枚。**並べる順序は撮影順と別に決める。**
-最初の 1〜3 枚がプレビューに出るので、02（逸脱判定）・07（カレンダー）・
-01（計算）を先頭に置くのが良い。00（免責）は最後でよい。
+**並びはアプリのタブ順に合わせてある**（計算 → 合算 → 換算 → 予定 → 品質 →
+免責）。撮影順とは別で、撮影順は画面遷移の都合で決まる。ストアの並びが
+アプリの並びと一致していれば、入れた人が画面を探さずに済む。
+
+プレビューに出るのは先頭 1〜3 枚（01 計算 / 02 合算 / 03 換算）。**サブタイトル
+「放射線治療の BED・EQD2 計算」と 1 枚目が一致する。**
 
 #### 撮り直し方
 
@@ -420,9 +428,9 @@ App Store Connect は最大 10 枚。**並べる順序は撮影順と別に決�
 cd app && ./tools/screenshots.sh
 ```
 
-画面遷移と入力値は `PocketRTUITests/ScreenshotTests.swift` に固定してある。
-手で撮ると機種・OS・入力値・言語が撮影のたびに変わり、次のリリースで 1 枚だけ
-撮り直したときに他と揃わなくなる。
+画面遷移・入力値・ファイル名は `PocketRTUITests/ScreenshotTests.swift` に
+固定してある。手で撮ると機種・OS・入力値・言語が撮影のたびに変わり、次の
+リリースで 1 枚だけ撮り直したときに他と揃わなくなる。
 
 旧 7 枚（1206 × 2622）は `screenshots/_archive-1206x2622/` に退避した。
 サイズが要件と違ううえ、品質タブを 1 枚も含んでいなかった。
