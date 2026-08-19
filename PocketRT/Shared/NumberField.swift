@@ -4,8 +4,8 @@ import SwiftUI
 ///
 /// 行の構成は文字サイズで切り替える。
 ///
-/// - **通常の文字サイズ**: ラベル・入力欄・単位を横に並べる。ラベル欄に下限幅、
-///   入力欄に固定幅を与えて、欄の左端と右端を全行で揃える
+/// - **通常の文字サイズ**: ラベルを左端、入力欄と単位を右端に置く。入力欄に
+///   固定幅を与えることで、欄の左端と右端が全行で揃う
 /// - **アクセシビリティ用の文字サイズ**: ラベルを上、入力欄を下に積む。
 ///   横に並べたままだと行が画面幅を超え、ラベルが切れる（実測）
 ///
@@ -20,17 +20,6 @@ struct NumberField: View {
     let error: String?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    /// ラベル欄の下限幅。**文字サイズに追随させる。**
-    ///
-    /// 固定値にすると、既定の文字サイズでは揃うが、少し大きくしただけで
-    /// ラベルが下限を超えて伸び、揃いが崩れる（実測）。`@ScaledMetric` は
-    /// 文字と同じ倍率でこの値も伸ばすので、「ラベルより広い下限」という
-    /// 関係が保たれる。
-    ///
-    /// 92 は、既定の文字サイズで最も長いラベル（「PTV 体積」「PTV∩PIV」
-    /// 「処方線量」）が収まる幅。**ラベルを増やすときはここを確かめる。**
-    @ScaledMetric(relativeTo: .body) private var labelMinWidth: CGFloat = 92
 
     /// 入力欄の幅。**可変にしない。**
     ///
@@ -70,21 +59,27 @@ struct NumberField: View {
         }
     }
 
-    /// 通常の文字サイズ。横一列に並べ、左端と右端を揃える。
+    /// 通常の文字サイズ。ラベルを左端、入力欄と単位を右端に置く。
+    ///
+    /// 間を `Spacer` で開ける。ラベルは行の左端から始まり、入力欄は行の右端に
+    /// 揃う。iOS の設定アプリと同じ構成で、両側の余白が均等に使われる。
+    ///
+    /// 欄の左端・右端が全行で揃うのは、**入力欄の幅と単位欄の下限幅が固定**で、
+    /// 右端から数えた位置が行によらないため。ラベルの長さは揃いに影響しない
+    /// ——ラベル欄に下限幅を与えて左から揃える方式では、下限に収まらない
+    /// ラベルが 1 つでも増えるとその行だけ崩れたが、右端を基準にすれば
+    /// その心配がない。
     private var inlineLayout: some View {
         HStack(spacing: 8) {
             Text(label)
-                .frame(minWidth: labelMinWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
+            Spacer(minLength: 8)
             field
                 .frame(width: fieldWidth)
             Text(unit)
                 .foregroundStyle(.secondary)
                 .frame(minWidth: unitMinWidth, alignment: .leading)
-            // 行の残りを埋める。入力欄の幅を決めた以上、余白の行き先をここで
-            // 明示しないと、入力欄が引き伸ばされて元に戻る。
-            Spacer(minLength: 0)
         }
     }
 
