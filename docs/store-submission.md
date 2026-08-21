@@ -516,13 +516,81 @@ Apple の質問票に答えると、レーティングが自動で決まる。�
    （自施設プリセット・基準は端末内のみ。他者と共有する経路が無い）
 ```
 
-### 3. 暗号化の輸出コンプライアンス
+### 3. App 審査に関する情報（必須）
+
+```
+サインインが必要        いいえ（ログイン機能が無い）
+連絡先（名）            ★記入
+連絡先（姓）            ★記入
+電話番号                ★記入
+メールアドレス          ★記入
+添付ファイル            不要
+```
+
+**連絡先は審査官が実際に連絡してくる先である。** 質問が来たときに気づかない
+アドレスを入れると、返答がないまま却下されうる。
+
+#### メモ（Notes）
+
+ベータ版審査情報（§第 1 段階）の英文に、**判定機能についての説明を足した**もの。
+この機能は「基準内 / 基準を超える」という臨床的な言明を画面に出すため、
+何を根拠にしているのかを審査官に先に伝えておく。
+
+```
+PocketRT is a reference calculator for RADIATION dose in radiation oncology
+(biologically effective dose, BED, and equivalent dose in 2 Gy fractions, EQD2).
+It is NOT a drug dosage calculator — it does not compute or recommend any
+medication dose, and it does not interact with any drug database.
+
+Intended users are radiation oncology professionals (radiation oncologists and
+medical physicists), not patients. The app is not a medical device and does not
+diagnose, treat, or make treatment decisions.
+
+METHODOLOGY AND SOURCES
+Every formula used (linear-quadratic model) is shown in the app's Information
+screen. The reference list cites the primary literature with PubMed IDs, and
+distinguishes three source levels: primary literature, guideline, and
+unidentified. No entry is currently in the third category.
+
+PLAN QUALITY EVALUATION
+The app compares user-entered dosimetric indices against published protocol
+tables (RTOG 0813 / 0915 for lung SBRT; RTOG radiosurgery QA guidelines,
+Shaw 1993, for cranial SRS/SRT). These are citations of published tables, not
+recommendations by the app. The source of every judgement is displayed together
+with the judgement itself, and limitations are stated on screen — for example,
+that the cranial criteria define three measures while the app evaluates only
+two, and that the referenced document predates IMRT/VMAT.
+
+Users may also register their own institutional thresholds. When such a
+user-defined criterion is selected, the app changes the wording away from the
+protocol terms ("Per protocol" / "Minor deviation") and permanently displays a
+notice stating that the judgement is based on criteria entered by the user and
+does not indicate conformance to any published protocol.
+
+DISCLAIMER
+A disclaimer is presented on first launch and requires explicit consent. It
+states that the app is for educational and reference purposes, that results do
+not constitute clinical decisions, and that treatment decisions must be made
+using institutional protocols, current guidelines (JASTRO / NCCN / ESTRO), and
+the judgment of the attending physician and medical physicist. The disclaimer
+remains readable from the Information screen after consent.
+
+PRIVACY
+The app works entirely offline. It contains no networking code, no third-party
+SDKs, and no analytics. No account is required and no user data is collected.
+Reference links to PubMed / DOI open in the user's own browser.
+```
+
+**サインインが要らないので、デモ用アカウントの用意も不要。** 審査官はインストール
+してすぐ全機能を触れる。
+
+### 4. 暗号化の輸出コンプライアンス
 
 `Info.plist` に `ITSAppUsesNonExemptEncryption: false` を入れてあるため、
 **提出のたびに聞かれることはない。** 独自の暗号化を行っておらず、
 HTTPS すら使っていない（通信しない）。
 
-### 4. 提出の手順
+### 5. 提出の手順
 
 ```
 1. App Store Connect → PocketRT → 「＋ バージョンまたはプラットフォーム」
@@ -542,7 +610,7 @@ HTTPS すら使っていない（通信しない）。
 合わせたい、週末を避けたい、といった調整ができなくなる。初回は特に、
 公開直後に自分で一通り触って確かめる時間を取れるほうがいい。
 
-### 5. 医療系アプリの審査で見られやすい点
+### 6. 医療系アプリの審査で見られやすい点
 
 いずれも既に手当てしてある。**外さないこと。**
 
