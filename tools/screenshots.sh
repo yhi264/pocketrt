@@ -22,6 +22,23 @@ DEV=$(xcrun simctl list devices available \
       | grep -F "$DEVICE_NAME (" | head -1 \
       | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 if [ -z "$DEV" ]; then echo "機種が見つからない: $DEVICE_NAME" >&2; exit 1; fi
+
+# 撮り終わったらシミュレータを終了する。この撮影は Simulator.app を開かないので、
+# 起動したままでも画面には何も現れない。気づかないまま常駐すると、1 台あたり
+# 300 個ほどのプロセスと 5GB 規模のメモリを食い続ける（2026-08-24 に実害あり。
+# 4 日間居座って母艦をスワップに沈めた）。
+#
+# 落とすのは自分が起動したときだけ。Xcode やデバッグで既に使っている最中に
+# このスクリプトを回しても、その作業を巻き添えにしない。
+#
+# trap は EXIT に掛ける。set -e でビルドやテストが途中で失敗しても、
+# Ctrl-C で止めても、必ず後片付けが走る。
+WAS_BOOTED=0
+if xcrun simctl list devices | grep -F "$DEV" | grep -q "(Booted)"; then
+  WAS_BOOTED=1
+fi
+trap '[ "$WAS_BOOTED" = 0 ] && xcrun simctl shutdown "$DEV" 2>/dev/null || true' EXIT
+
 xcrun simctl boot "$DEV" 2>/dev/null || true
 xcrun simctl bootstatus "$DEV" -b >/dev/null
 
