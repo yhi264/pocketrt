@@ -202,7 +202,7 @@ ICRU 91 は本アプリで未参照。
 
 ## B3. 既存プリセットの書誌情報
 
-`academic/references/bibliography.md` に既出のものは参照先を示す。
+参考文献台帳（非公開）に既出のものは、その番号で示す。
 
 ### 確認済み
 
@@ -248,27 +248,29 @@ ICRU 91 は本アプリで未参照。
 
 **処方点に注意**: JROSG10-1 は**アイソセンタ処方**。同ガイドラインは「アイソセンタ処方で 48 Gy は PTV D95% 処方で 42 Gy とほぼ同等」とも述べており、処方点の違いは BED 計算に影響する。**プリセットの注記に処方点を明示する。**
 
-#### 2. PACE-B の掲載誌を確定（`bibliography.md` [11] の未解決事項を解消）
+#### 2. PACE-B の掲載誌を確定（参考文献台帳 [11] の未解決事項を解消）
 
-`bibliography.md` [11] は掲載誌を「IJROBP 2023 抄録 / NEJM 2024 のいずれか未確定」としていた。PubMed で確認し確定した。
+参考文献台帳 [11] は掲載誌を「IJROBP 2023 抄録 / NEJM 2024 のいずれか未確定」としていた。PubMed で確認し確定した。
 
 - **主要有効性論文（プリセットが依拠すべきもの）**: van As N, Griffin C, Tree A, et al. "Phase 3 Trial of Stereotactic Body Radiotherapy in Localized Prostate Cancer." *N Engl J Med.* 2024;391(15):1413-25. **PMID 39413377. DOI 10.1056/NEJMoa2403365**
   抄録に **"SBRT (36.25 Gy in 5 fractions over a period of 1 or 2 weeks)"** とあり、プリセットと完全一致。5 年 FFBCF 95.8% vs 94.6%（HR 0.73、非劣性 p=0.004）
 - **急性期毒性の別報**（混同しやすいので併記）: Brand DH, Tree AC, Ostler P, et al. *Lancet Oncol.* 2019;20(11):1531-43. PMID 31540791. DOI 10.1016/S1470-2045(19)30569-8
 
-**STATUS.md の未解決事項「PACE-B [11] の引用情報の最終確認」はこれで解消する。**
+**未解決事項「PACE-B [11] の引用情報の最終確認」はこれで解消する。**
 
-#### 3. `bibliography.md` [16] の著者名が誤り
+#### 3. 参考文献台帳 [16] の著者名が誤り
 
 同エントリは JCOG0702 の著者を「Hamamoto Y, Kataoka M, Nogami N, Yamamoto N, Doi Y, Saito M, et al.」としているが、**PubMed の PMID 30277519 の著者は Onimaru R, Onishi H, Ogawa G, Hiraoka M, Ishikura S, Karasawa K, Matsuo Y, Kokubo M, Shioyama Y, Matsushita H, Ito Y, Shirato H** である。
 
 また同エントリの注釈は「recommending 55 Gy / 4 fractions」とするが、**抄録に推奨線量の記載はない**（40/45/50/55/60 Gy の各群の患者数と生存を報告するのみ）。
 
-**論文側（`academic/papers/draft01.md`、`bibliography.md`）の修正も必要。**STATUS.md の未解決事項「JCOG0702 [16] の引用情報の最終確認」はこれで解消する。
+**準備中の原稿と参考文献台帳の側の修正も必要。**未解決事項「JCOG0702 [16] の引用情報の最終確認」はこれで解消する。
 
 #### 4. 「脳転移 SRS 単発・標準 20 Gy/1 Fr」の出典は RTOG 90-05 ではない（2026-09-05）
 
 **誤り**: `Core/Presets.swift` は 20 Gy/1 Fr と 24 Gy/1 Fr の両方を `Citations.rtog9005` に紐付けていた（2026-08-03 の Phase 2b 実装以来）。
+
+**発見**: 2026-09-05、出典の再点検で見つかった。PubMed の抄録（PMID 10802351）と突き合わせて確認している。
 
 **事実**（PubMed の抄録で確認。PMID 10802351）: RTOG 90-05 の開始線量は最大径 ≤20 mm に 18 Gy、21-30 mm に 15 Gy、31-40 mm に 12 Gy であり、**3 Gy 刻み**で増量した。すなわち同試験が用いた線量段階は 12 / 15 / 18 / 21 / 24 / 27 Gy であって、**20 Gy という段階は存在しない**。最大耐容線量は径ごとに 24 / 18 / 15 Gy と報告されている。
 
