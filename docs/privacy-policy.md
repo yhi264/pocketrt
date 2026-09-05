@@ -36,6 +36,39 @@ PocketRT は、放射線治療に従事する医療従事者向けの教育お�
 
 ---
 
+## English (published wording)
+
+> 公開ページ（`https://yhi264.github.io/pocketrt/privacy/?lang=en`）に載っている
+> 英文をここに写す。**アプリ内の英語（`Localizable.xcstrings` の en）もこの文言に
+> 揃えてある**（2026-09-05）。同じ文書がアプリと Web で別の英語になっていると、
+> どちらが本文なのか決められなくなる。文言を変えるときは 3 か所すべてを直すこと。
+
+### Information collected
+
+PocketRT collects no personal information of any kind.
+
+Doses, numbers of fractions, treatment start dates and any other values entered into the app are processed solely on the user's own device. They are never transmitted to any third party, the developer included.
+
+### Network communication
+
+The app performs no network communication. Every calculation is completed on the device.
+
+### Disclosure to third parties
+
+Since no information is collected, none is disclosed to third parties. The app embeds no analytics tools, no advertising SDKs and no crash reporting tools.
+
+### What this app is
+
+PocketRT is an educational and reference tool for healthcare professionals working in radiation therapy. It does not make diagnostic or treatment decisions.
+
+Clinical decisions must be made in accordance with each institution's protocols and under the responsibility of the attending physician.
+
+### Contact
+
+For inquiries about this policy, please use the developer contact details registered with App Store Connect.
+
+---
+
 ## 公開リポジトリの運用メモ
 
 ### 公開する範囲（2026-07-31 決定）

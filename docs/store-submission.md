@@ -426,6 +426,135 @@ App 内課金の追加はアプリ本体の再審査を伴わず、課金アイ�
 
 初回は履歴が無いので、これで審査を通る。
 
+### 英語ロケール（English (U.S.)）の記入内容
+
+**1.1.0 で追加する。** App Store Connect では言語ごとに「ローカリゼーションを
+追加」して、下記を入れる。日本語ロケールの記入内容は変更しない。
+
+英語は **English (U.S.)** を選ぶ。綴りはアプリ内の文言と揃えて米国式にしてある
+（tumor / esophageal / judgment）。引用している文献（IJROBP, JCO, NEJM）も
+米国式で書かれており、ここだけ英国式にする理由がない。
+
+#### App 名（30 字）
+
+```
+PocketRT
+```
+
+日本語ロケールと同じ。**ロケールごとに変えられるが、変えない。**学会や論文で
+名前を口に出すのは同じ 1 つのアプリで、言語で別名になると検索も紹介も割れる。
+
+#### サブタイトル（30 字）
+
+```
+BED & EQD2 for radiotherapy
+```
+
+27 字。日本語版（「放射線治療の BED・EQD2 計算」）と同じ役割を持たせてある。
+検索対象なので、専門家が実際に打つ語（BED, EQD2）を先頭に置いた。
+
+#### プロモーションテキスト（170 字）
+
+```
+BED/EQD2, multi-course sums, treatment schedules and plan-quality deviation checks in one app for radiation oncology. No network access. Every preset cites its source.
+```
+
+167 字。日本語版と同じく、審査を通さずいつでも差し替えられる欄。
+
+#### 説明（4000 字）
+
+```
+PocketRT is a calculator for the physicians, medical physicists and radiation
+therapists who work in radiation oncology. It brings the calculations you repeat
+every day in treatment planning into one app, in a form where you can check the
+source of every number.
+
+■ Biologically effective dose
+Computes BED and EQD2 from the dose and the number of fractions. The α/β ratio
+can be changed per tissue.
+
+■ Fractionation conversion
+Specify either the number of fractions or the dose per fraction, and the app
+derives the dose for the alternative schedule.
+
+■ Multi-course summation
+Sums BED and EQD2 across several courses. You choose one α/β for the tissue being
+evaluated, and every course is evaluated with it. This is a simple sum with no
+recovery factor, so it must not be used for re-irradiation planning.
+
+■ Treatment schedule
+Derives the expected end date from the start date and the number of fractions,
+and shows a calendar that accounts for Japanese public holidays, weekends and
+individual break days.
+
+■ Plan-quality deviation assessment
+For lung SBRT, assesses R100%, R50% and D2cm against PTV volume. For intracranial
+stereotactic irradiation (SRS/SRT), assesses the homogeneity index and the
+conformity index. You can also register and use your own institutional criteria.
+
+■ Fractionation presets
+Includes the fractionation schedules stated in the JASTRO Radiotherapy Planning
+Guidelines 2024. Your own institutional protocols can be registered and recalled
+from the calculation, schedule and summation screens.
+
+■ Sources are stated
+Every number the app uses can be traced from a single list, with each entry marked
+as either a primary publication or a guideline. When the basis of an assessment is
+not in a published protocol, the assessment screen says so at all times.
+
+■ No network access
+Neither what you enter nor what the app computes ever leaves the device. No account
+is required, and no information identifying the user is collected.
+
+―――――――――――――――――――
+
+[Before you use this app]
+
+This app is a calculation aid for healthcare professionals with specialist knowledge
+of radiation oncology. It is not a medical device, and it does not make diagnoses or
+determine treatment.
+
+Every result and every assessment must be verified by your own professional judgment.
+The output of this app is not intended to serve, on its own, as the basis of a
+clinical decision.
+
+The linear-quadratic model has a range of validity, and it is known to diverge from
+the observed biological effect particularly at large doses per fraction. Please use
+the app with its assumptions in mind.
+```
+
+日本語版と同じ構成にしてある。**末尾の [Before you use this app] は削らない。**
+医療系アプリの審査では「何をするものでないか」が明示されているかを見られる。
+医療機器ではないこと、判定を利用者が検証する前提であることを書いてある。
+
+#### キーワード（100 字 / 半角カンマ区切り・スペースを入れない）
+
+```
+BED,EQD2,radiotherapy,radiation,oncology,dose,fractionation,SBRT,SRS,IMRT,hypofraction,physics
+```
+
+94 字。名前とサブタイトルに入っている語（PocketRT, BED, EQD2, radiotherapy）は
+Apple が両方を検索対象に含めるので重複させなくてよいが、BED / EQD2 は打鍵される
+語なので残した。
+
+#### サポート URL / プライバシーポリシー URL / カテゴリ / 著作権表記 / 価格
+
+日本語ロケールと同じものを使う。案内ページ（`https://yhi264.github.io/pocketrt/`）と
+プライバシーポリシー（`https://yhi264.github.io/pocketrt/privacy/`）は
+どちらも日英二言語で、`?lang=en` で英語の紙面をそのまま渡せる。
+
+#### このバージョンの新機能
+
+```
+PocketRT is now available in English. The interface, the source list and the
+disclaimers are all localized. Quotations from Japanese guidelines are kept in
+the original Japanese with an English rendering alongside, so that what the
+guideline actually says can still be checked.
+
+Fixed: the source for single-fraction SRS 20 Gy for brain metastasis was RTOG
+90-05, which never used a 20 Gy dose level. It now cites JLGK0901.
+```
+
 ### スクリーンショット
 
 **撮影済み・並び順確定（2026-08-19）。** `app/screenshots/` に 10 枚、いずれも
@@ -456,15 +585,33 @@ App 内課金の追加はアプリ本体の再審査を伴わず、課金アイ�
 プレビューに出るのは先頭 1〜3 枚（01 計算 / 02 合算 / 03 換算）。**サブタイトル
 「放射線治療の BED・EQD2 計算」と 1 枚目が一致する。**
 
+#### 英語ロケールのスクリーンショット
+
+**撮影済み（2026-09-05・1.1.0）。** `app/screenshots-en/` に 10 枚、
+いずれも 1320 × 2868。**ファイル名も並び順も日本語版と同じ。**撮る画面を
+言語で変えると、ストアの並びが言語で食い違い、入れる人が毎回対応を取り直す
+ことになる。
+
+自施設の基準（08 / 10 に写る）は英語の fixture
+（`tools/screenshot-fixtures/custom-protocols-en.json`）を使う。利用者が
+登録するデータなので翻訳の対象ではないが、英語の紙面に
+「当院 肺SBRT 50Gy/5」が写っていると、アプリが日本語だけのものに見える。
+
 #### 撮り直し方
 
 ```
-cd app && ./tools/screenshots.sh
+cd app && ./tools/screenshots.sh            # 日本語 → screenshots/
+cd app && LOCALE=en ./tools/screenshots.sh  # 英語   → screenshots-en/
 ```
 
 画面遷移・入力値・ファイル名は `PocketRTUITests/ScreenshotTests.swift` に
 固定してある。手で撮ると機種・OS・入力値・言語が撮影のたびに変わり、次の
 リリースで 1 枚だけ撮り直したときに他と揃わなくなる。
+
+要素の特定に使う文言は同ファイルの `Labels` に言語ごとにまとめてある。
+**`Labels.en` は `Localizable.xcstrings` の en と一致していなければならない。**
+片方だけ直すと撮影は「見つからない」で失敗する。黙って別の絵を撮るよりよい
+（提出物に混ざってから気づくことになるため）。
 
 旧 7 枚（1206 × 2622）は `screenshots/_archive-1206x2622/` に退避した。
 サイズが要件と違ううえ、品質タブを 1 枚も含んでいなかった。

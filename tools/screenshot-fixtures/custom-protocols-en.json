@@ -1,0 +1,45 @@
+{
+  "protocols": [
+    {
+      "createdAt": 771000000,
+      "id": "inst-lung-sbrt",
+      "name": "Our institution — Lung SBRT 50 Gy/5",
+      "note": "Revised 2024",
+      "thresholds": [
+        "r100",
+        {
+          "tolerated": 1.5,
+          "within": 1.25
+        },
+        "r50",
+        {
+          "tolerated": 5.0,
+          "within": 4.4
+        },
+        "d2cm",
+        {
+          "tolerated": 55.0,
+          "within": 45.0
+        }
+      ]
+    },
+    {
+      "createdAt": 771000000,
+      "id": "inst-spine-sbrt",
+      "name": "Our institution — Spine SBRT 24 Gy/3",
+      "thresholds": [
+        "r100",
+        {
+          "tolerated": null,
+          "within": 1.3
+        },
+        "r50",
+        {
+          "tolerated": 6.0,
+          "within": 5.0
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

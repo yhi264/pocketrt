@@ -77,7 +77,7 @@ struct LocalizationModelTests {
     @Test("すべての出典が一次文献かガイドラインに基づく")
     func everyCitationHasAKnownSource() {
         for c in Citations.all {
-            #expect(c.kind != .unsourced, "根拠が同定できていない: \(c.shortLabel)")
+            #expect(c.kind != .unsourced, "根拠が同定できていない: \(String(localized: c.shortLabel))")
         }
     }
 

@@ -12,8 +12,31 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DEVICE_NAME="${DEVICE_NAME:-iPhone 17 Pro Max}"
-OUT_DIR="${OUT_DIR:-screenshots}"
 BUNDLE_ID="jp.yoshiki.PocketRT"
+
+# 撮影する言語。App Store のロケールごとに 1 組ずつ要る。
+#   LOCALE=ja  → screenshots/          （既定。従来の出力先を変えない）
+#   LOCALE=en  → screenshots-en/
+# 出力先を言語で分けるのは、同じファイル名で撮るため。名前を言語で変えると、
+# ストアに入れる人が「どれがどの言語の何枚目か」を毎回読み解くことになる。
+LOCALE="${LOCALE:-ja}"
+case "$LOCALE" in
+  ja)
+    OUT_DIR="${OUT_DIR:-screenshots}"
+    TEST_METHOD="testCaptureAppStoreScreenshots"
+    FIXTURE="tools/screenshot-fixtures/custom-protocols.json"
+    ;;
+  en)
+    OUT_DIR="${OUT_DIR:-screenshots-en}"
+    TEST_METHOD="testCaptureAppStoreScreenshotsInEnglish"
+    FIXTURE="tools/screenshot-fixtures/custom-protocols-en.json"
+    ;;
+  *)
+    echo "error: LOCALE は ja か en（指定値: $LOCALE）" >&2
+    exit 1
+    ;;
+esac
+echo "==> 言語: ${LOCALE}（出力先 ${OUT_DIR}）"
 DERIVED="build"
 RESULT="$DERIVED/screenshots.xcresult"
 
@@ -63,15 +86,14 @@ mkdir -p "$CONTAINER/Library/Application Support"
 # 自施設の判定基準（D2）。アプリ側にテスト用の注入口は作らない——判定基準を
 # 起動引数から差し込める口を製品バイナリに残すと、臨床判断の根拠を外から
 # 書き換えられることになる。保存ファイルを直接置く方が製品に痕跡を残さない。
-cp tools/screenshot-fixtures/custom-protocols.json \
-   "$CONTAINER/Library/Application Support/custom-protocols.json"
+cp "$FIXTURE" "$CONTAINER/Library/Application Support/custom-protocols.json"
 
 echo "==> 撮影"
 rm -rf "$RESULT"
 xcodebuild test-without-building \
   -project PocketRT.xcodeproj -scheme PocketRT-Screenshots \
   -destination "id=$DEV" -derivedDataPath "$DERIVED" \
-  -only-testing:PocketRTUITests \
+  -only-testing:"PocketRTUITests/ScreenshotTests/$TEST_METHOD" \
   -resultBundlePath "$RESULT" \
   -quiet
 

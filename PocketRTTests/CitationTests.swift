@@ -10,7 +10,7 @@ struct CitationDataTests {
         for p in FractionationPresets.all {
             #expect(!p.citations.isEmpty, "citations 未設定: \(p.regimenLabel)")
             for c in p.citations {
-                #expect(!c.shortLabel.isEmpty, "shortLabel 未設定: \(p.regimenLabel)")
+                #expect(!String(localized: c.shortLabel).isEmpty, "shortLabel 未設定: \(p.regimenLabel)")
             }
         }
     }
@@ -20,7 +20,7 @@ struct CitationDataTests {
         for c in Citations.all {
             let hasPrimary = (c.pmid != nil) || (c.doi != nil)
             let hasNote = (c.guidelineNote != nil) || (c.unsourcedNote != nil)
-            #expect(hasPrimary || hasNote, "根拠なし: \(c.shortLabel)")
+            #expect(hasPrimary || hasNote, "根拠なし: \(String(localized: c.shortLabel))")
         }
     }
 
@@ -82,7 +82,7 @@ struct CitationDataTests {
     @Test("unsourcedNote を持つ citation は pmid / doi を持たない")
     func unsourcedHasNoPrimary() {
         for c in Citations.all where c.unsourcedNote != nil {
-            #expect(c.pmid == nil && c.doi == nil, "慣用扱いなのに一次文献がある: \(c.shortLabel)")
+            #expect(c.pmid == nil && c.doi == nil, "慣用扱いなのに一次文献がある: \(String(localized: c.shortLabel))")
         }
     }
 
@@ -95,7 +95,7 @@ struct CitationDataTests {
         #expect(p?.citations.count == 2)
         #expect(p?.citations.map(\.id) == ["jcog0303", "jcog0909"])
         for c in p?.citations ?? [] {
-            #expect(c.pmid != nil, "PMID 未設定: \(c.shortLabel)")
+            #expect(c.pmid != nil, "PMID 未設定: \(String(localized: c.shortLabel))")
         }
     }
 }
