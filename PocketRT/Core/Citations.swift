@@ -176,7 +176,7 @@ enum Citations {
     /// **`conformity`（肺 SBRT）とは別に持つ。** 判定基準の由来が違う（この論文の
     /// 本文そのものに判定基準がある。0813 / 0915 はプロトコル文書にあり論文には
     /// 無い）ため、出典一覧の注記も別にする必要があり、混ぜると食い違って見える
-    /// （app/docs/superpowers/plans/2026-08-15-pocketrt-cranial-srs-protocol.md）。
+    /// （頭部定位照射の設計文書に記録）。
     static let shaw1993 = Citation(
         id: "shaw1993", shortLabel: "Shaw 1993（RTOG SRS QA guidelines）",
         authors: "Shaw E, Kline R, Gillin M, Souhami L, Hirschfeld A, Dinapoli R, Martin L.",
@@ -195,8 +195,7 @@ enum Citations {
     /// 持たず、本アプリはこの文献を判定に使っていない。`shaw1993`（判定基準）
     /// とは役割が違うので、`cranialConformity` には含めず別に持つ。混ぜると
     /// 「頭部定位照射の判定基準の出典」に見えてしまい、Shaw 1993 と混同される
-    /// （app/docs/superpowers/plans/2026-08-15-pocketrt-cranial-srs-protocol.md、
-    /// data-sources.md §B6）。
+    /// （頭部定位照射の設計文書、data-sources.md §B6）。
     ///
     /// data-sources.md §B6 の逐字転記には論文の正式なタイトルが記録されておらず
     /// （著者・誌名・巻号・DOI のみ）、**推測でタイトルを補わない**
