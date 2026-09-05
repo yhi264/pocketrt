@@ -77,14 +77,27 @@ For inquiries about this policy, please use the developer contact details regist
 
 **公開:**
 
+**このリポジトリから同期するもの**（`app/tools/sync-public.sh` の対象）
+
 | 対象 | 理由 |
 |---|---|
 | `PocketRT/` | ビルドに必要 |
 | `PocketRTTests/` | 計算の妥当性が文献値と照合済みであることを示す唯一の手段。論文の test-first discipline の主張を支える |
-| `project.yml` | ビルドに必要 |
-| `README.md` | 免責・目的・ビルド手順・無関係性の明示 |
+| `PocketRTUITests/` | `project.yml` がターゲットとして参照しているため、無いと xcodegen が失敗する。中身はスクリーンショット撮影の手順で、機微は無い |
+| `project.yml` | ビルドに必要。`DEVELOPMENT_TEAM` は空にする |
+| `CHANGELOG.md` | 何がいつ入ったかの記録。公開版の版番号と対応が取れる必要がある |
+| `docs/data-sources.md` | 収録した線量分割と判定表の出典の台帳。再現性の主張を支える |
+| `tools/sync-strings.sh` | 公開リポジトリの CI が実行する |
+
+**公開リポジトリ側にしか無いもの**（同期で上書きしてはならない）
+
+| 対象 | 備考 |
+|---|---|
+| `README.md` | 免責・目的・ビルド手順・無関係性の明示。あちらが正本 |
 | `LICENSE` | MIT |
-| `docs/index.html` | プライバシーポリシー（App Store Connect が要求） |
+| `docs/index.html`・`docs/privacy/` | 紹介ページとプライバシーポリシー。あちらが正本 |
+| `tools/make-icon.swift` | 公開側にのみ置いてある |
+| `.github/workflows/ci.yml` | 公開版が単体でビルド・テストできることの検証 |
 
 **非公開:**
 
@@ -101,26 +114,33 @@ For inquiries about this policy, please use the developer contact details regist
 既存リポジトリを push すると `academic/` が履歴に載るため、**絶対に行わない**。
 公開用リポジトリへは、対象ファイルのみをコピーして commit する。
 
+**この工程は `app/tools/sync-public.sh` に落としてある。手でやらない。**
+
 ```bash
-# 公開リポジトリを clone した先で
-cp -R <rtcalc-ios>/app/PocketRT       ./PocketRT
-cp -R <rtcalc-ios>/app/PocketRTTests  ./PocketRTTests
-cp    <rtcalc-ios>/app/project.yml    ./project.yml
-
-# 【必須】Team ID を空にする（下記参照）
-# project.yml の DEVELOPMENT_TEAM を "" に書き換える
-
-# 混入チェック（すべて 0 件であること）
-grep -ril "draft01\|integrity-check\|submission-record\|抄録\|superpowers\|ROADMAP\|dev-log" . --exclude-dir=.git
-grep -rniE "api[_-]?key|secret|password|token|Bearer " . --exclude-dir=.git
-grep -n "DEVELOPMENT_TEAM" project.yml   # "" であること
-
-# 公開版が単体でビルド・テストできることを確認してから commit
-xcodegen generate
-xcodebuild -project PocketRT.xcodeproj -scheme PocketRT \
-           -destination 'platform=iOS Simulator,name=iPhone-17-test' \
-           CODE_SIGNING_ALLOWED=NO test
+cd app
+./tools/sync-public.sh --check <公開リポジトリのパス>   # ずれているかを見る
+./tools/sync-public.sh         <公開リポジトリのパス>   # 同期して検証する
 ```
+
+スクリプトが行うこと。コピー、`DEVELOPMENT_TEAM` の空文字化、Team ID と
+認証情報の混入チェック、非公開資料への言及が増えていないかの確認、
+`project.yml` と `CHANGELOG.md` の版番号の整合、公開版単体でのビルドとテスト。
+**commit も push もしない。**内容を見てから人が commit する。
+
+#### なぜ自動化したか（2026-09-06）
+
+手順が手作業だったため、実際にずれた。この日の時点で公開側は 0.10.0
+(build 3) / テスト 386 件、ローカルは 1.1.0 (build 11) / 417 件で、
+**App Store で公開中の 1.0.0 すら公開リポジトリに載っていなかった。**
+直近の commit は紹介ページ（`docs/`）ばかりで、リポジトリが更新されている
+ように見えていたことが発覚を遅らせた。
+
+論文は公開リポジトリの `PocketRTTests/` を test-first discipline の根拠として
+引く。引き先が公開中のアプリより古いままでは主張が成り立たない。ずれを
+`--check` で検出できるようにし、リリース前に必ず実行する。
+
+公開側の CI にも版番号の整合検査を入れてある。非公開リポジトリは CI からは
+見えないので「本当に最新か」は判定できないが、雑な同期はここで落ちる。
 
 ### Team ID の扱い（2026-08-01 決定）
 
