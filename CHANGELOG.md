@@ -4,6 +4,8 @@ PocketRT の変更を記録します。バージョンは [セマンティック
 
 各バージョンの見出しには、TestFlight に配布したビルド番号を併記します。配布していない変更は「未リリース」に置きます。
 
+**番号の正本は `app/project.yml`**（`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`）です。`project.pbxproj` はそこから生成され、このファイルは人が読む記録として同じ番号を持ちます。未リリース節は「バージョンは X.Y.Z（build N）を予定している。」の 1 行でこれから付ける番号を宣言し、配布した時点でその番号を見出しに写します。3 か所が食い違っていないことは `app/tools/check-version.sh` が確かめます（build 番号が前回より増えていることも見ます。App Store Connect は同じ `CFBundleVersion` を二度受け取りません）。
+
 ---
 
 ## 未リリース

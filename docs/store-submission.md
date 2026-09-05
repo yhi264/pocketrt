@@ -597,6 +597,21 @@ Fixed: the source for single-fraction SRS 20 Gy for brain metastasis was RTOG
 登録するデータなので翻訳の対象ではないが、英語の紙面に
 「当院 肺SBRT 50Gy/5」が写っていると、アプリが日本語だけのものに見える。
 
+#### 提出前のバージョン番号の確認
+
+```
+cd app && ./tools/check-version.sh
+```
+
+`project.yml`（正本）・`project.pbxproj`（生成物）・`CHANGELOG.md`（記録）の
+3 か所が同じ番号を指していること、build 番号が前回リリースより増えている
+ことを確かめる。**手で直す場所が複数あるため、片方だけ上がった状態で提出物が
+できる。** App Store Connect は同じ `CFBundleVersion` を二度受け取らないので、
+build 番号のずれは提出の場で初めて露見することになる。
+
+`xcodegen generate` をかけ忘れたまま commit すると `project.pbxproj` だけが
+古い番号のまま残るが、これもここで落ちる。
+
 #### 撮り直し方
 
 ```
