@@ -660,6 +660,104 @@ cd app && LOCALE=en ./tools/screenshots.sh  # 英語   → screenshots-en/
 
 ---
 
+## 1.1.0（build 11）の提出（2026-09-06）
+
+**build 11 は既に TestFlight に上がっている。**この節は、それを App Store の
+審査に出すための記入内容と手順である。
+
+提出前に必ず通すこと。通らなければ archive を上げてはならない（前節参照）。
+
+```
+cd app && ./tools/check-release-ready.sh <公開リポジトリのパス>
+```
+
+### このバージョンの新機能（日本語 / 4000 字）
+
+```
+■ 英語に対応しました
+
+端末の言語が英語の場合、画面の表示が英語になります。日本語の表示は変わりません。
+
+出典一覧では、日本語のガイドラインからの引用句は原文のまま残し、英語の説明と訳を
+添えています。公式の英訳が無いガイドラインの引用を英訳に差し替えると、原典に無い
+文字列を引用として示すことになるためです。
+
+■ 脳転移 SRS 単発・標準（20 Gy/1 回）の出典を修正しました
+
+従来 RTOG 90-05 を出典としていましたが、同試験の線量段階（最大径ごとの開始線量
+18 / 15 / 12 Gy から 3 Gy 刻みで増量）に 20 Gy は存在しません。20 Gy/1 回の
+前向き研究上の根拠は JLGK0901（腫瘍体積 4〜10 mL の辺縁線量 20 Gy）にあるため、
+出典を付け替えました。
+
+あわせて、脳転移 SRS 単発の 2 件に適用条件の注記を加えました。20 Gy は腫瘍体積
+4〜10 mL（4 mL 未満は 22 Gy）、24 Gy は最大径 20 mm 以下かつ再発・既照射例が
+対象です。線量だけを示すと、条件の付かない推奨線量に読めるためです。
+```
+
+### What's New（英語ロケール）
+
+§「英語ロケール（English (U.S.)）の記入内容」の「このバージョンの新機能」を使う。
+
+### 審査に関する情報に足す段落
+
+既存のメモ（§第 3 段階 3）はそのまま使い、末尾に次を足す。**1.0.0 は
+Guideline 1.4.2 で一度リジェクトされている**（2026-08-27、`docs/appeal-1.4.2.md`）。
+別の審査官が同じ判定を繰り返す可能性があるため、変更点の説明でも「薬剤ではなく
+放射線の線量である」ことを再度明示しておく。
+
+```
+WHAT CHANGED IN THIS VERSION (1.1.0)
+
+1. English localization. The entire interface is now available in English. No
+   calculation, threshold, or source was changed by this work.
+
+   Quotations from Japanese guidelines (JASTRO Radiotherapy Planning Guidelines
+   2024) are kept in the original Japanese with an English rendering alongside,
+   because no official English edition exists and replacing the quotation with a
+   translation would present a string that does not appear in the source.
+
+2. Citation correction. The source for single-fraction stereotactic radiosurgery
+   at 20 Gy for brain metastasis was RTOG 90-05. That trial escalated in 3 Gy
+   steps from starting doses of 18 / 15 / 12 Gy by tumour diameter and never used
+   a 20 Gy level, so it cannot be the source for that dose. The preset now cites
+   JLGK0901, which prescribed 20 Gy to the lesion periphery for tumour volumes of
+   4-10 mL. Conditions of applicability are now shown with both single-fraction
+   presets.
+
+As in previous versions, every dose in this app is a RADIATION dose in radiation
+oncology. No medication is involved anywhere in the app.
+```
+
+### 手順（App Store Connect）
+
+```
+ 1. PocketRT → 「+ バージョンまたはプラットフォーム」→ iOS → 1.1.0
+ 2. 「このバージョンの新機能」に上記の日本語テキスト
+ 3. 「ビルド」で TestFlight の build 11 を選ぶ
+ 4. 英語ロケールを追加（このバージョンのローカリゼーション → English (U.S.)）
+      サブタイトル / プロモーションテキスト / 説明 / キーワード / What's New
+      → すべて §「英語ロケール（English (U.S.)）の記入内容」から
+      スクリーンショット → app/screenshots-en/ の 01〜09（10 は予備）
+ 5. 日本語のスクリーンショットは 1.0.0 のものを流用する（下記）
+ 6. 輸出コンプライアンス: 暗号化を使用していない
+ 7. 「App 審査に関する情報」: 連絡先は 1.0.0 のまま。メモに上記の段落を足す
+ 8. 年齢制限・App のプライバシー: 1.0.0 から変更なし
+ 9. 「審査へ提出」
+```
+
+**日本語のスクリーンショットを撮り直す必要はない。**日本語の表示は 1.1.0 で
+変わっていない。20 Gy の注記が増えたのはプリセット選択シートだが、提出する
+01〜09 にその画面は含まれない（計算 / 合算 / 換算 / 予定 / カレンダー / 品質 3 枚 /
+免責）。撮り直すと機種・時刻・入力値が変わり、他の絵と揃わなくなる。
+
+### 1.4.2 を再度指摘された場合
+
+`docs/appeal-1.4.2.md` の「返信文（Resolution Center にそのまま貼る）」を使う。
+1.0.0 のときはこれで通っている。争点は分類の誤り（薬剤ではなく放射線）であって、
+資格の有無ではない。
+
+---
+
 ## 第 3 段階: 一般公開の提出（TestFlight では要らなかったもの）
 
 掲載情報（§第 2 段階）とスクリーンショットのほかに、**審査に出す前に必ず
