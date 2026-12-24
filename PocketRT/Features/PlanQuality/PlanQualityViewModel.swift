@@ -100,6 +100,11 @@ final class PlanQualityViewModel {
         guard let d2, let d98, let d50 else { return nil }
         return PlanQualityIndices.homogeneityIndexICRU83(d2: d2, d98: d98, d50: d50)
     }
+    /// D2% < D98% のため HI (ICRU-83) を出さない状態。「入力待ち」と区別する。
+    var isHIICRU83Contradictory: Bool {
+        guard let d2, let d98 else { return false }
+        return d2 < d98
+    }
     var r50Value: Double? {
         guard let v50, let tv else { return nil }
         return PlanQualityIndices.r50(v50: v50, tv: tv)
@@ -171,6 +176,12 @@ final class PlanQualityViewModel {
     /// （`View` 側の if/else の組み方に依存させない。`attributionNote` と同じ考え方）。
     var isCranialSRSSelected: Bool {
         if case .builtIn(.cranialSRS) = selectedProtocol { true } else { false }
+    }
+
+    /// 頭部の基準を選び、分割数が 2 以上か。原典の対象は 1 回照射なので注意を出す。
+    /// 判定は止めない。
+    var showsCranialFractionatedNote: Bool {
+        isCranialSRSSelected && (fractions ?? 1) > 1
     }
 
     /// 肺 SBRT（RTOG 0915 / 0813）を選んでいるか。

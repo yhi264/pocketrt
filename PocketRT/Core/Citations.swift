@@ -56,13 +56,6 @@ enum Citations {
         journal: "Cancer Sci", year: 2015,
         pmid: "25640628", doi: "10.1111/cas.12622")
 
-    static let jcog0909 = Citation(
-        id: "jcog0909", shortLabel: "JCOG0909",
-        authors: "Ito Y, Takeuchi H, Ogawa G, et al.",
-        title: "A single-arm confirmatory study of definitive chemoradiation therapy including salvage treatment for clinical stage II/III esophageal squamous cell carcinoma (JCOG0909).",
-        journal: "Int J Radiat Oncol Biol Phys", year: 2022,
-        pmid: "35932949", doi: "10.1016/j.ijrobp.2022.05.054")
-
     /// 脳転移 SRS 単回 20 Gy の出典。
     ///
     /// **RTOG 90-05 を出典にしてはならない。** 同試験の線量段階は開始線量
@@ -109,7 +102,7 @@ enum Citations {
 
     static let jastroProstate = Citation(
         id: "jastro_prostate", shortLabel: "JASTRO 計画GL 2024 泌尿器",
-        guidelineNote: "放射線治療計画ガイドライン 2024 年版 泌尿器「IMRT の場合には 74〜78 Gy が用いられることが多い」。分割数は同記載からは確認できない（1 回 2 Gy とすれば 39 回）")
+        guidelineNote: "放射線治療計画ガイドライン 2024 年版 泌尿器「1 回線量 2 Gy の通常分割照射法での総線量は，IMRT の場合に 74～78 Gy，3D-CRT の場合 70～72 Gy が用いられることが多い」")
 
     static let jastroBreast = Citation(
         id: "jastro_breast", shortLabel: "JASTRO 計画GL 2024 胸部",
@@ -145,10 +138,10 @@ enum Citations {
     // 逸脱判定表（ConformityCriteria）の背景にある試験である。
     //
     // **重要**: 判定に使う Table 1 は、下記の公表論文ではなく各試験の
-    // プロトコル文書に載っている。論文は試験の設計と結果を報告するもので、
-    // 適合性の表そのものは含まない。したがって「この論文を見れば表を
-    // 確認できる」と読めてはならない。表の出所は ConformityCriteria の
-    // 帰属表示と出典一覧の注記で別に示す（app/docs/data-sources.md §B2）。
+    // プロトコル文書から転記した。論文では本文ではなく付録・補遺に同じ表がある
+    // （Bezjak 2019 の Table A1、Videtic 2015 の Table S1）。表の出所は
+    // ConformityCriteria の帰属表示と出典一覧の注記で別に示す
+    // （app/docs/data-sources.md §B2）。
 
     static let rtog0915 = Citation(
         id: "rtog0915", shortLabel: "RTOG 0915",
@@ -174,8 +167,7 @@ enum Citations {
     /// Int J Radiat Oncol Biol Phys. 1993;27(5):1231-1239. PMID 8262852 / DOI 10.1016/0360-3016(93)90548-a
     ///
     /// **`conformity`（肺 SBRT）とは別に持つ。** 判定基準の由来が違う（この論文の
-    /// 本文そのものに判定基準がある。0813 / 0915 はプロトコル文書にあり論文には
-    /// 無い）ため、出典一覧の注記も別にする必要があり、混ぜると食い違って見える
+    /// 本文そのものに判定基準がある。0813 / 0915 はプロトコル文書から転記した）ため、出典一覧の注記も別にする必要があり、混ぜると食い違って見える
     /// （頭部定位照射の設計文書に記録）。
     static let shaw1993 = Citation(
         id: "shaw1993", shortLabel: "Shaw 1993（RTOG SRS QA guidelines）",
@@ -197,12 +189,11 @@ enum Citations {
     /// 「頭部定位照射の判定基準の出典」に見えてしまい、Shaw 1993 と混同される
     /// （頭部定位照射の設計文書、data-sources.md §B6）。
     ///
-    /// data-sources.md §B6 の逐字転記には論文の正式なタイトルが記録されておらず
-    /// （著者・誌名・巻号・DOI のみ）、**推測でタイトルを補わない**
-    /// （このファイル冒頭の原則）。`title` は空のまま残す。
+    /// 題は 2026-12-24 に論文の 1 頁目から転記した。
     static let trog2026SRSWorkingGroup = Citation(
         id: "trog2026_srs_working_group", shortLabel: "TROG SRS Technical Working Group (2026)",
         authors: "Shakeshaft J, et al.",
+        title: "Clinical Trial Credentialing for Stereotactic Radiosurgery and Radiotherapy of Brain Metastases: Recommendations From the TROG SRS Technical Working Group.",
         journal: "J Med Imaging Radiat Oncol", year: 2026,
         doi: "10.1111/1754-9485.70064")
 
@@ -211,7 +202,7 @@ enum Citations {
     static let cranialLimitations: [Citation] = [trog2026SRSWorkingGroup]
 
     static let all: [Citation] = [
-        chhip, startB, fastForward, whelan, jcog0403, jrosg10_1, jcog0303, jcog0909, jlgk0901, rtog9005, boneMetsMeta,
+        chhip, startB, fastForward, whelan, jcog0403, jrosg10_1, jcog0303, jlgk0901, rtog9005, boneMetsMeta,
         jastroHeadNeck, jastroProstate, jastroBreast, jastroWholeBrain, jastroAcoustic,
         stupp, bonePainTrial
     ]

@@ -12,6 +12,9 @@ struct PocketRTApp: App {
     // 失敗は CustomProtocolStoreModel 側で loadFailure として扱う。
     @State private var customProtocolStore = CustomProtocolStoreModel(store: try? CustomProtocolStore.default())
 
+    // 予定タブの強制照射日・強制休止日の保存先
+    private let scheduleOverridesStore = try? ScheduleOverridesStore.default()
+
     var body: some Scene {
         WindowGroup {
             TabView {
@@ -24,7 +27,7 @@ struct PocketRTApp: App {
                 FractionationConversionView()
                     .tabItem { Label("換算", systemImage: "arrow.left.arrow.right") }
 
-                ScheduleView()
+                ScheduleView(store: scheduleOverridesStore)
                     .tabItem { Label("予定", systemImage: "calendar") }
 
                 PlanQualityView()

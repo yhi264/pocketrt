@@ -18,7 +18,7 @@ struct PresetSelectionTests {
         vm.apply(.builtIn(p))
         #expect(vm.totalDoseText == "60")
         #expect(vm.fractionsText == "20")
-        #expect(vm.alphaBetaText == "1.5")
+        #expect(vm.alphaBetaText == "2.7")
     }
 
     @Test("α/β を持つ自施設プリセットは α/β も入る")

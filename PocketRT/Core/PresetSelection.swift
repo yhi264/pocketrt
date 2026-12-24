@@ -45,6 +45,14 @@ enum PresetSelection: Identifiable, Sendable {
         }
     }
 
+    /// 内蔵プリセットの α/β の出典。自施設プリセットは出典を持ちえない。
+    var alphaBetaSource: LocalizedStringResource? {
+        switch self {
+        case .builtIn(let p): p.alphaBetaSource
+        case .institutional: nil
+        }
+    }
+
     /// 自施設プリセットの名前。内蔵は nil。
     var institutionalName: String? {
         switch self {

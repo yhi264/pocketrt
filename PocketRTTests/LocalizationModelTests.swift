@@ -26,12 +26,12 @@ struct LocalizationModelTests {
         #expect(p.flatMap { $0.note.map { String(localized: $0) } } == "デフォルト")
     }
 
-    // 注記の 4 件は、肺 SBRT の 2 件（処方点）と脳転移 SRS 単発の 2 件
-    // （腫瘍の大きさによる適用条件。2026-09-05 追加）。
-    @Test("線量分割プリセットは 18 件で、うち 4 件が注記を持つ")
+    // 注記の 8 件は、肺 SBRT 2 件（処方点と対象）、脳転移 SRS 単発 2 件（腫瘍の大きさ）、
+    // 食道癌根治・聴神経腫瘍・骨転移の多分割 2 件（対象。2026-12-24 追加）。
+    @Test("線量分割プリセットは 18 件で、うち 8 件が注記を持つ")
     func fractionationPresetCounts() {
         #expect(FractionationPresets.all.count == 18)
-        #expect(FractionationPresets.all.filter { $0.note != nil }.count == 4)
+        #expect(FractionationPresets.all.filter { $0.note != nil }.count == 8)
     }
 
     @Test("線量分割プリセットの部位名は空でない")

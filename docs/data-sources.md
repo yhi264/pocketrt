@@ -19,6 +19,8 @@
 | RTOG 0915（末梢型・Arm 1: 34 Gy/1 Fr、Arm 2: 48 Gy/4 Fr） | `filecache.mediaroom.com/mr5mr_varianmedicalaffairs/179735/download/RTOG0915.pdf` | §6.4.2.1 の直後、p.16「Table 1: Conformality of Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in Heterogeneous Tissue」 |
 | RTOG 0813（中心型・5 分割、8〜12 Gy/Fr） | `pps4rt.com/wp-content/uploads/2019/07/RTOG-0813-1.pdf` | 同名の Table 1、p.16 |
 
+**訂正（2026-12-24）**: 0915 の頁は版で違い、2010-08-19 版では p.17。同じ表は Bezjak 2019 の付録 Table A1 と Videtic 2015 の補遺 Table S1 にもある。
+
 **PTV 体積・R100%・R50%・D2cm・V20 の全数値が一致し、表内の誤植（下記）まで一致する。**
 したがって**アプリに実装する判定表は 1 つでよい。**0813 と 0915 の違いは処方線量・分割数と OAR 制約であり、適合性の表ではない。
 
@@ -172,6 +174,7 @@ Shaw 1993 が per protocol / minor / major の閾値を持つ唯一の文書で�
 
 #### Shakeshaft J, et al. TROG SRS Technical Working Group
 
+"Clinical Trial Credentialing for Stereotactic Radiosurgery and Radiotherapy of Brain Metastases: Recommendations From the TROG SRS Technical Working Group."
 *J Med Imaging Radiat Oncol.* 2026;70(2):226-236. DOI 10.1111/1754-9485.70064
 
 **判定基準は無い。** Table 1〜5 はすべて手順・文書化の勧告（"Document…" "Confirm…"）、
@@ -214,10 +217,36 @@ ICRU 91 は本アプリで未参照。
 | 乳癌 FAST-Forward 26/5 | Murray Brunt A, et al. *Lancet.* 2020;395(10237):1613-26. PMID 32580883 | bibliography [13] |
 | 乳癌 Whelan 42.56/16 | Whelan TJ, et al. *N Engl J Med.* 2010;362(6):513-20. PMID 20147717 | bibliography [14] |
 | 早期肺癌 末梢 48/4 | JCOG0403: Nagata Y, et al. *Int J Radiat Oncol Biol Phys.* 2015;93(5):989-96. PMID 26581137 | bibliography [15] |
-| 食道癌 60/30 | JCOG0303 (PMID 25640628) / JCOG0909 (PMID 35932949) | bibliography [17][18]。**2 試験に依拠するため、アプリでは 2 件の `Citation` として保持する**（下記） |
+| 食道癌 60/30 | JCOG0303 (PMID 25640628) / JCOG0909 (PMID 35932949、DOI 10.1016/j.ijrobp.2022.07.007) | bibliography [17][18]。**2 試験に依拠するため、アプリでは 2 件の `Citation` として保持する**（下記） |
 | 脳転移 分割SRT 27/3 | JLGK0901: Yamamoto M, et al. *Lancet Oncol.* 2014;15(4):387-95. PMID 24621620 | bibliography [19] |
 | 脳転移 SRS 24/1 | RTOG 90-05: Shaw E, et al. *Int J Radiat Oncol Biol Phys.* 2000;47(2):291-8. PMID 10802351 | bibliography [20]。**最大径 20 mm 以下**に対する最大耐容線量。対象は再発・既照射例 |
 | 脳転移 SRS 20/1 | JLGK0901: Yamamoto M, et al. *Lancet Oncol.* 2014;15(4):387-95. PMID 24621620 | bibliography [19]。**腫瘍体積 4〜10 mL** の辺縁線量（4 mL 未満は 22 Gy）。**2026-09-05 に RTOG 90-05 から付け替えた**（下記「訂正した誤り」4） |
+
+#### 5. 「食道癌根治 60 Gy/30 Fr」の出典から JCOG0909 を外した（2026-12-24）
+
+**誤り**: JCOG0303 と JCOG0909 の 2 件を出典にしていた。
+
+**事実**（全文で確認）: JCOG0909 の照射線量は 50.4 Gy/28 回で、60 Gy/30 回は試験の治療ではない。JCOG0303 は両群とも 60 Gy/30 回で、対象は切除不能の局所進行例（T4 など）、化学療法を同時併用。
+
+**処置**（著者の決定）: 出典を JCOG0303 だけにし、対象を `note` に書いた。参照するプリセットが無くなったため、`jcog0909` の定義も削除した。アプリの書誌には誤りもあったので、使うときは次を引く: Takeuchi H, Ito Y, Machida R, et al. *Int J Radiat Oncol Biol Phys.* 2022;114(3):454-462. PMID 35932949 / DOI 10.1016/j.ijrobp.2022.07.007
+
+上の表と下の「データモデル上の決定」は 2026-08-03 時点の記録で、複数の出典を持てる構造は残している。
+
+### 食道癌根治の α/β（2026-12-24、著者の決定）
+
+10 から **4.9 Gy** に変えた。Joiner MC, van der Kogel AJ 編 *Basic Clinical Radiobiology* 第 5 版（2018）Table 10.1（印字 114 頁）の点推定で、95% CL は [1.5; 17]（Geh 2006）。組織型や照射の条件は表に書かれていない。線量分割の試験は α/β を保証しないため、`citations` ではなく `alphaBetaSource` に持つ。
+
+### 前立腺癌の α/β（2026-12-24、著者の決定）
+
+1.5 から **2.7 Gy** に変えた（プリセット 2 件、α/β の一覧、解説画面）。同じ Table 10.1（印字 114 頁）の点推定で、95% CL は [1.6; 3.8]（Vogelius and Bentzen 2018。外照射の無作為化比較試験のメタ解析、総治療期間の補正を含む）。1.5 は教科書に無い。CHHiP は 1.5 を先行研究の示唆として挙げ、自らの推定は 1.8 とする。
+
+### 早期肺癌の α/β（2026-12-24、著者の決定）
+
+**10 を残す。** 同じ Table 10.1 の推定は 8.2 Gy、95% CL [7.0; 9.4]（Stuschke and Pöttgen 2010）で、10 は区間の外にある。残した理由は、肺 SBRT の線量の目安が α/β 10 の BED で語られることと、1 回 6 Gy を超える線量への LQ の外挿を教科書が慎重にと書いていること。画面では慣用値であることと教科書の推定を示す。
+
+### 部位別の推定値がない α/β（2026-12-24、著者の決定）
+
+値は変えず、根拠を示す。Glioblastoma・脳転移 2 件・骨転移 3 件・全脳は「腫瘍の一般的な値 10 Gy」、聴神経腫瘍と脳幹は「慣用値 2 Gy」。Basic Clinical Radiobiology 第 5 版に部位別の推定値はない。
 
 ### データモデル上の決定: 1 プリセット = 複数出典（2026-08-03）
 

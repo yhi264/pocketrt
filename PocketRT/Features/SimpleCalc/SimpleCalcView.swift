@@ -66,6 +66,11 @@ struct SimpleCalcView: View {
                                 }
                                 .foregroundStyle(.secondary)
                             }
+                            if let source = vm.activeAlphaBetaSource {
+                                Text("α/β の根拠: \(String(localized: source))")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let name = vm.activeInstitutionalName {
                                 Text("自施設のプロトコル: \(name)")
                                     .font(.caption2)

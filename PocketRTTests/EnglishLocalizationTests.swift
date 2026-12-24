@@ -30,7 +30,7 @@ struct EnglishLocalizationTests {
     func presetSitesAreEnglish() {
         let brainMets = FractionationPresets.all.first { $0.id == "srt_brain_mets_srs_standard" }
         #expect(brainMets != nil)
-        #expect(english(brainMets!.site) == "Brain metastasis, single-fraction SRS, standard")
+        #expect(english(brainMets!.site) == "Brain metastasis SRS (4–10 mL)")
     }
 
     // 出典の短縮ラベルは 2026-09-05 まで String だったため、英語環境でも

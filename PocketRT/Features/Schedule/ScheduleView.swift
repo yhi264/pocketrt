@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ScheduleView: View {
-    @State private var vm = ScheduleViewModel()
+    @State private var vm: ScheduleViewModel
     @State private var showPresetSheet = false
     @Environment(PresetStoreModel.self) private var presetStore
     @State private var showOverrideOnPicker = false
@@ -9,16 +9,14 @@ struct ScheduleView: View {
     @State private var newOverrideOnDate: Date = Date()
     @State private var newOverrideOffDate: Date = Date()
 
-    private let dayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.setLocalizedDateFormatFromTemplate("Md E")
-        return f
-    }()
-    private let fullDateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.setLocalizedDateFormatFromTemplate("yMMMd E")
-        return f
-    }()
+    @State private var pendingDiscard = false
+
+    private let dayFormatter = DateFormatter.schedule(template: "Md E")
+    private let fullDateFormatter = DateFormatter.schedule(template: "yMMMd E")
+
+    init(store: ScheduleOverridesStore?) {
+        _vm = State(initialValue: ScheduleViewModel(store: store))
+    }
 
     var body: some View {
         NavigationStack {
@@ -75,6 +73,21 @@ struct ScheduleView: View {
                         onAdd: { vm.addOverrideOff($0) },
                         onRemove: { vm.removeOverrideOff($0) }
                     )
+
+                    // 日付は次の患者の予定にも残る。気づかずに終了予定日が
+                    // ずれないよう、保存されることをここで示す。
+                    Text("強制照射日と強制休止日は端末に保存され、次に開いたときの予定にも使われます。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let message = vm.overridesLoadFailure ?? vm.overridesSaveError {
+                        Label(message, systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                    if vm.canDiscardOverrides {
+                        Button("保存データを破棄", role: .destructive) { pendingDiscard = true }
+                            .font(.caption)
+                    }
 
                     // --- 結果 ---
                     if let warning = vm.holidayDataWarning {
@@ -168,10 +181,10 @@ struct ScheduleView: View {
                         }
                     }
 
-                    // --- 直近のスケジュール ---
+                    // --- 今後の予定 ---
                     if !vm.upcomingEntries().isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("直近 14 日").font(.headline)
+                            Text("今後の予定（最長 14 日）").font(.headline)
                             ForEach(vm.upcomingEntries()) { entry in
                                 HStack {
                                     Text(dayFormatter.string(from: entry.date))
@@ -207,7 +220,18 @@ struct ScheduleView: View {
                 }, model: presetStore)
             }
             .infoToolbarButton()
+            .confirmationDialog(
+                "保存データを破棄しますか",
+                isPresented: $pendingDiscard, titleVisibility: .visible
+            ) {
+                Button("破棄", role: .destructive) { vm.discardCorruptedOverrides() }
+            } message: {
+                Text("読めなくなった保存データを破棄し、空の状態から登録し直します。取り消せません。")
+            }
         }
+        // DatePicker も日本時間で日付を選ぶ。選んだ日付は日本時間の年月日として
+        // 保存するため、端末の時間帯のままだと 1 日ずれる。
+        .environment(\.timeZone, Calendar.jstGregorian.timeZone)
     }
 
     @ViewBuilder
@@ -271,6 +295,7 @@ struct ScheduleView: View {
                         }
                     }
             }
+            .environment(\.timeZone, Calendar.jstGregorian.timeZone)
         }
     }
 }

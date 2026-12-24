@@ -6,6 +6,8 @@ struct PresetSheet: View {
     @State private var showEditor = false
     let model: PresetStoreModel
 
+    // 出典と注記は Color.secondary で書く。Button の中では .secondary / .tertiary が
+    // アクセント色の薄い色になり、読みにくい。
     var body: some View {
         NavigationStack {
             List {
@@ -41,7 +43,7 @@ struct PresetSheet: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     if let note = p.note, !note.isEmpty {
-                                        Text(note).font(.caption2).foregroundStyle(.tertiary)
+                                        Text(note).font(.caption2).foregroundStyle(Color.secondary)
                                     }
                                 }
                             }
@@ -64,6 +66,8 @@ struct PresetSheet: View {
                                         HStack {
                                             Text(p.site)
                                                 .foregroundStyle(.primary)
+                                                // 長い英語名が 1 行で切れるのを防ぎ、折り返す
+                                                .fixedSize(horizontal: false, vertical: true)
                                             Spacer()
                                             Text(p.regimenLabel)
                                                 .font(.callout.monospacedDigit())
@@ -71,11 +75,16 @@ struct PresetSheet: View {
                                         }
                                         Text("出典: \(p.citations.map { String(localized: $0.shortLabel) }.joined(separator: " / ")) / α/β \(String(format: "%.1f", p.recommendedAlphaBeta))")
                                             .font(.caption2)
-                                            .foregroundStyle(.tertiary)
+                                            .foregroundStyle(Color.secondary)
+                                        if let source = p.alphaBetaSource {
+                                            Text("α/β の根拠: \(String(localized: source))")
+                                                .font(.caption2)
+                                                .foregroundStyle(Color.secondary)
+                                        }
                                         if let note = p.note {
                                             Text(note)
                                                 .font(.caption2)
-                                                .foregroundStyle(.tertiary)
+                                                .foregroundStyle(Color.secondary)
                                         }
                                     }
                                 }

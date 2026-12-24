@@ -85,13 +85,13 @@ struct ConformityCitationTests {
         #expect(Citations.byID("rtog0915")?.pmid == "26530743")
     }
 
-    @Test("表の由来の説明が、論文そのものではないことを述べている")
-    func provenanceDistinguishesTableFromPapers() {
-        // 判定表はプロトコル文書にあり、公表論文には載っていない。
-        // 「PMID を開けば表を確認できる」と読めてはならない。
+    @Test("表の由来の説明が、転記元はプロトコル文書であることを述べている")
+    func provenanceStatesProtocolDocument() {
+        // 転記元はプロトコル文書。論文では付録・補遺に同じ表がある
+        // （2026-12-24 に訂正。以前は「論文は表を含まない」としていた）。
         let note = String(localized: ConformityCriteria.provenanceNote)
         #expect(note.contains("プロトコル文書"))
-        #expect(note.contains("この表そのものは含みません"))
+        #expect(note.contains("付録"))
     }
 
     @Test("選択肢に部位と線量分割が併記される")
@@ -150,7 +150,7 @@ struct ConformityCitationTests {
     @Test("判定表が線量分割によらないことが示されている")
     func scopeIsStatedAsFractionationIndependent() {
         // RTOG 0915 は 34 Gy/1 Fr と 48 Gy/4 Fr の 2 群を持つ。群が併記されていると
-        // 「どちらの群に対する基準か」が読み取れない。表の量は比と処方線量比だけで、
+        // 「どちらの群に対する基準か」が読み取れない。判定に使う量は比と処方線量比だけで、
         // 絶対線量を含まないので群によらず共通である。それを述べていること。
         let note = String(localized: ConformityCriteria.scopeNote)
         #expect(note.contains("絶対線量を含みません"))
@@ -216,9 +216,9 @@ struct ConformityCitationTests {
 
     @Test("頭部定位照射の出典が肺 SBRT の出典（Citations.conformity）に混入していない")
     func shaw1993IsNotMixedWithLungSBRTCitations() {
-        // 0813 / 0915 の provenanceNote は「論文はこの表そのものを含まない」と
-        // 述べるが、Shaw 1993 は逆（論文本文に判定基準がある）。混ぜると
-        // provenanceNote の主張が Shaw 1993 について誤りになる。
+        // 0813 / 0915 の判定表はプロトコル文書から転記し、Shaw 1993 の判定基準は
+        // 論文の本文から転記した。混ぜると provenanceNote の主張が Shaw 1993 に
+        // ついて誤りになる。
         let lungIDs = Set(Citations.conformity.map(\.id))
         #expect(!lungIDs.contains("shaw1993"))
     }
@@ -249,7 +249,7 @@ struct ConformityCitationTests {
 
     @Test("頭部定位照射の由来説明は、判定基準が論文本文そのものにあることを述べている")
     func cranialProvenanceNoteStatesTableIsInThePaper() {
-        // 0813 / 0915（provenanceNote）とは逆に、Shaw 1993 は論文本文に基準がある。
+        // 0813 / 0915（転記元はプロトコル文書）と違い、Shaw 1993 は論文本文に基準がある。
         let note = String(localized: ConformityCriteria.cranialProvenanceNote)
         #expect(note.contains("本文そのものに"))
     }

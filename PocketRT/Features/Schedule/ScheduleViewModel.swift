@@ -5,9 +5,23 @@ final class ScheduleViewModel {
     /// 「今日」を返すクロージャ。テストで固定日を注入するために外から差し替えられる。
     @ObservationIgnored private let clock: () -> Date
 
-    init(clock: @escaping () -> Date = { Date() }) {
+    @ObservationIgnored private let store: ScheduleOverridesStore?
+
+    /// 保存した強制照射日・強制休止日を読めなかったときの説明。
+    /// 立っている間は保存しない（読めなかっただけの登録を上書きしないため）。
+    private(set) var overridesLoadFailure: String?
+    /// 直近の保存に失敗したときの説明
+    private(set) var overridesSaveError: String?
+    /// 破棄を許すのは、内容が壊れていて二度と読めないときだけ。
+    /// 新しい形式や、開けなかっただけの場合は、データが無事でありうる。
+    private(set) var canDiscardOverrides = false
+
+    /// `store` が `nil` のときは、日付を保存しない。
+    init(store: ScheduleOverridesStore? = nil, clock: @escaping () -> Date = { Date() }) {
+        self.store = store
         self.clock = clock
         self.startDate = Calendar.jstGregorian.startOfDay(for: clock())
+        loadOverrides()
     }
 
     var totalDoseText: String = "60"
@@ -80,7 +94,7 @@ final class ScheduleViewModel {
         return Double(todayCompletedFractions) / Double(n)
     }
 
-    /// 今日を含む直近 14 日のスケジュールエントリ
+    /// 今日（開始日が先なら開始日）から先の、最長 14 日のスケジュールエントリ
     func upcomingEntries(maxCount: Int = 14) -> [ScheduleEntry] {
         guard maxCount > 0 else { return [] }
         guard let schedule else { return [] }
@@ -166,15 +180,55 @@ final class ScheduleViewModel {
 
     func addOverrideOn(_ date: Date) {
         overrideOn.insert(DateKey(from: date))
+        persistOverrides()
     }
     func addOverrideOff(_ date: Date) {
         overrideOff.insert(DateKey(from: date))
+        persistOverrides()
     }
     func removeOverrideOn(_ key: DateKey) {
         overrideOn.remove(key)
+        persistOverrides()
     }
     func removeOverrideOff(_ key: DateKey) {
         overrideOff.remove(key)
+        persistOverrides()
+    }
+
+    /// 壊れた保存データを、いま画面にある日付で置き換える。
+    func discardCorruptedOverrides() {
+        guard canDiscardOverrides else { return }
+        canDiscardOverrides = false
+        overridesLoadFailure = nil
+        persistOverrides()
+    }
+
+    private func loadOverrides() {
+        guard let store else { return }
+        do {
+            let data = try store.load()
+            overrideOn = Set(data.overrideOn)
+            overrideOff = Set(data.overrideOff)
+        } catch ScheduleOverridesStoreError.unsupportedSchemaVersion(let v) {
+            overridesLoadFailure = String(localized: "保存データが新しい形式です（version \(v)）。アプリを更新してください。誤って上書きしないよう、変更は保存されません。")
+        } catch ScheduleOverridesStoreError.unreadableFile {
+            overridesLoadFailure = String(localized: "保存データを開けませんでした。端末のロックを解除してからアプリを再起動すると読めることがあります。誤って上書きしないよう、変更は保存されません。")
+        } catch {
+            overridesLoadFailure = String(localized: "保存データを読めませんでした。誤って上書きしないよう、変更は保存されません。")
+            canDiscardOverrides = true
+        }
+    }
+
+    private func persistOverrides() {
+        guard overridesLoadFailure == nil, let store else { return }
+        do {
+            try store.save(ScheduleOverridesData(
+                schemaVersion: ScheduleOverridesStore.currentSchemaVersion,
+                overrideOn: overrideOn.sorted(), overrideOff: overrideOff.sorted()))
+            overridesSaveError = nil
+        } catch {
+            overridesSaveError = String(localized: "保存に失敗しました")
+        }
     }
 }
 

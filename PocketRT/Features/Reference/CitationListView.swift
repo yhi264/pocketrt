@@ -57,11 +57,15 @@ struct CitationListView: View {
                                         .font(.callout.monospacedDigit())
                                         .foregroundStyle(.secondary)
                                 }
-                                // 1 つのレジメンが複数の試験に依拠することがある
-                                // （例: 食道癌 60/30 は JCOG0303 と JCOG0909）。
+                                // 1 つのレジメンが複数の試験に依拠することがある。
                                 // それぞれに書誌情報とリンクを出す。
                                 ForEach(p.citations) { c in
                                     CitationRow(citation: c)
+                                }
+                                if let source = p.alphaBetaSource {
+                                    Text("α/β の根拠: \(String(localized: source))")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
                                 }
                             }
                             .padding(.vertical, 2)
@@ -125,6 +129,10 @@ struct CitationListView: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
 
+                Text(ConformityCriteria.smallTumorNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+
                 // 原典の一方の記述と計算方法が異なる。0915 の本文どおりに
                 // R50% を求めた人はアプリと違う数値を得るので、必ず伝える。
                 Text(ConformityCriteria.r50DefinitionNote)
@@ -143,8 +151,8 @@ struct CitationListView: View {
             }
 
             // 頭部定位照射（Shaw 1993）は肺 SBRT（RTOG 0813 / 0915、上の節）とは
-            // 判定基準の由来が違う。上の節の provenanceNote は「論文はこの表そのものを
-            // 含まない」と述べており、Shaw 1993（論文本文に判定基準がある）に
+            // 判定基準の由来が違う。上の節の provenanceNote はプロトコル文書からの転記で
+            // あると述べており、Shaw 1993（論文本文に判定基準がある）に
             // そのまま当てはめると誤りになる。節を分けて注記も別にする
             // （頭部定位照射の設計文書に記録）。
             Section {
@@ -172,6 +180,9 @@ struct CitationListView: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
 
+                Text(ConformityCriteria.cranialLevelNamesNote)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
                 Text(ConformityCriteria.cranialEraNote)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)

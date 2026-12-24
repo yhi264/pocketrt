@@ -68,7 +68,8 @@ struct PlanQualityView: View {
                             indexRow("CI (RTOG)", vm.ciRTOG, format: "%.3f")
                             indexRow("CI (Paddick)", vm.ciPaddick, format: "%.3f")
                             indexRow("HI (RTOG)", vm.hiRTOG, format: "%.3f")
-                            indexRow("HI (ICRU-83)", vm.hiICRU83, format: "%.3f")
+                            indexRow("HI (ICRU-83)", vm.hiICRU83, format: "%.3f",
+                                     contradictory: vm.isHIICRU83Contradictory)
                             indexRow("R50%", vm.r50Value, format: "%.2f")
                             indexRow("GI (Paddick)", vm.giPaddick, format: "%.2f")
                             // 頭部定位照射を選んでいる間だけ添える（仕様 §2.5）。多発脳転移
@@ -269,6 +270,11 @@ struct PlanQualityView: View {
                                 Text(ConformityCriteria.cranialJudgesTwoOfThreeNote)
                                     .font(.caption2)
                                     .foregroundStyle(.orange)
+                                if vm.showsCranialFractionatedNote {
+                                    Text(ConformityCriteria.cranialFractionatedNote)
+                                        .font(.caption2)
+                                        .foregroundStyle(.orange)
+                                }
                             }
                             // 背景・方法論の注記の折りたたみ。判定結果の読み方そのものを
                             // 変える情報（上の常時表示の各注記）とは別に格納する
@@ -285,8 +291,14 @@ struct PlanQualityView: View {
                                             Text(ConformityCriteria.cranialBoundarySafetyNote)
                                                 .font(.caption2)
                                                 .foregroundStyle(.secondary)
+                                            Text(ConformityCriteria.cranialLevelNamesNote)
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
                                         } else if vm.isLungSBRTSelected {
                                             Text(ConformityCriteria.scopeNote)
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                            Text(ConformityCriteria.smallTumorNote)
                                                 .font(.caption2)
                                                 .foregroundStyle(.secondary)
                                             Text(ConformityCriteria.r50DefinitionNote)
@@ -311,7 +323,8 @@ struct PlanQualityView: View {
     }
 
     @ViewBuilder
-    private func indexRow(_ label: String, _ value: Double?, format: String, suffix: String = "") -> some View {
+    private func indexRow(_ label: String, _ value: Double?, format: String, suffix: String = "",
+                          contradictory: Bool = false) -> some View {
         HStack {
             Text(label).font(.callout)
             Spacer()
@@ -319,6 +332,10 @@ struct PlanQualityView: View {
                 Text(String(format: format, value) + suffix)
                     .font(.body.monospacedDigit())
                     .bold()
+            } else if contradictory {
+                // 入力は揃っているので「入力待ち」とは書かない。理由は上の警告が示す
+                Text(verbatim: "—")
+                    .foregroundStyle(.tertiary)
             } else {
                 Text("入力待ち")
                     .font(.caption)

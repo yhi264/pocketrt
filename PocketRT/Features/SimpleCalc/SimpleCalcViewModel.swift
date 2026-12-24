@@ -67,6 +67,14 @@ final class SimpleCalcViewModel {
         return appliedPreset?.citations ?? []
     }
 
+    /// α/β がプリセットの値のままのときだけ、α/β の出典を返す。
+    /// α/β の出典は線量分割によらないので、線量や分割数の編集では消さない。
+    var activeAlphaBetaSource: LocalizedStringResource? {
+        guard let p = appliedPreset, let applied = p.alphaBeta,
+              let ab = alphaBeta, abs(ab - applied) < 0.01 else { return nil }
+        return p.alphaBetaSource
+    }
+
     /// 自施設プリセット由来のときだけ名前を返す。出典ではないので別の欄に出す。
     var activeInstitutionalName: String? {
         guard matchesAppliedPreset else { return nil }

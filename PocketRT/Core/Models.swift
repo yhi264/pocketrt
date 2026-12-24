@@ -100,7 +100,10 @@ struct FractionationPreset: Identifiable {
     let totalDose: Double
     let fractions: Int
     let recommendedAlphaBeta: Double
+    /// 線量分割の出典。α/β の出典ではない。
     let citations: [Citation]
+    /// α/β の根拠（出典、または慣用値であること）。線量分割の試験は α/β を保証しないので、`citations` と混ぜない。
+    let alphaBetaSource: LocalizedStringResource?
     let note: LocalizedStringResource?
 
     init(
@@ -111,6 +114,7 @@ struct FractionationPreset: Identifiable {
         fractions: Int,
         recommendedAlphaBeta: Double,
         citations: [Citation],
+        alphaBetaSource: LocalizedStringResource? = nil,
         note: LocalizedStringResource? = nil
     ) {
         self.id = id
@@ -120,6 +124,7 @@ struct FractionationPreset: Identifiable {
         self.fractions = fractions
         self.recommendedAlphaBeta = recommendedAlphaBeta
         self.citations = citations
+        self.alphaBetaSource = alphaBetaSource
         self.note = note
     }
 

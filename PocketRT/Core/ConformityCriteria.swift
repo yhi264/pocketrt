@@ -67,24 +67,25 @@ enum ConformityCriteria {
 
     /// 判定表がどこから来たのかの説明。
     ///
-    /// **この表は公表論文には載っていない。**論文（RTOG 0813 は J Clin Oncol 2019、
-    /// RTOG 0915 は Int J Radiat Oncol Biol Phys 2015）が報告するのは試験の設計と
-    /// 結果であり、適合性の表そのものは各試験のプロトコル文書にある。
-    /// 「PMID を開けば表を確認できる」と読めてはならないので、由来を明示する。
+    /// 転記元は各試験のプロトコル文書。論文では、本文ではなく付録・補遺に同じ表が
+    /// ある（Bezjak 2019 の Table A1、Videtic 2015 の Table S1）。
+    /// 以前は「論文は表を含まない」「いずれも p.16」としていたが、原典との照合で
+    /// 誤りと分かり、2026-12-24 に訂正した。
     static let provenanceNote: LocalizedStringResource = """
-        判定表は RTOG 0813 / 0915 のプロトコル文書 Table 1（いずれも p.16「Conformality of \
+        判定表は RTOG 0813 / 0915 のプロトコル文書 Table 1「Conformality of \
         Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in \
-        Heterogeneous Tissue」）から転記しています。両プロトコルの表は逐字照合の結果、\
-        誤植を含めて完全に同一でした。下に挙げた論文は各試験の設計と結果を報告するもので、\
-        この表そのものは含みません。
+        Heterogeneous Tissue」（0813 は p.16、0915 は 2010 年 8 月 19 日版で p.17）\
+        から転記しています。両プロトコルの表は逐字照合の結果、\
+        誤植を含めて完全に同一でした。下に挙げた論文では、本文ではなく付録に同じ表が\
+        あります（RTOG 0813 は Table A1、RTOG 0915 は Supplementary Table S1）。
         """
 
     /// 判定表が線量分割によらないことの説明。
     ///
-    /// 表に載っている量は R100%・R50%（いずれも体積の比）、D2cm・V20（いずれも
-    /// 処方線量に対する %）だけで、**絶対線量を一切含まない**。したがって
-    /// 34 Gy/1 Fr でも 48 Gy/4 Fr でも同じ表が使える。0813（5 分割 10〜12 Gy/Fr）
-    /// と 0915 の表が逐字同一であることの理由でもある。
+    /// 判定に使う量は R100%・R50%（体積の比）と D2cm（処方線量に対する %）で、
+    /// 絶対線量を含まない。したがって 34 Gy/1 Fr でも 48 Gy/4 Fr でも同じ表が使える。
+    /// 原典の表には V20 もあるが、これは 20 Gy という絶対線量で定義されており、
+    /// 本アプリは判定しない（以前は V20 も処方線量比としていた。2026-12-24 に訂正）。
     ///
     /// 群が併記されていると「どちらの群に対する基準か」が読み取れないので明示する。
     ///
@@ -98,9 +99,15 @@ enum ConformityCriteria {
     /// 照射にも漏れていた）。判定パネルの「この判定基準について」折りたたみに
     /// 格納する（判定結果の読み方そのものは変えない背景説明のため）。
     static let scopeNote: LocalizedStringResource = """
-        判定表は体積の比（R100%、R50%）と処方線量に対する割合（D2cm、V20）だけで定義されており、\
-        絶対線量を含みません。このため群や線量レベルによらず共通で、上記のいずれの線量分割にも\
-        同じ表を用います。
+        判定に使う R100% と R50% は体積の比、D2cm は処方線量に対する割合で、絶対線量を含みません。\
+        このため群や線量レベルによらず共通で、上記のいずれの線量分割にも同じ表を用います。\
+        原典の表には V20（20 Gy 以上を受ける肺の割合）もありますが、本アプリは判定しません。
+        """
+
+    /// 原典が R100% の基準を求めない場合（両プロトコル §6.4.2 の適合性の項）。
+    static let smallTumorNote: LocalizedStringResource = """
+        ごく小さい腫瘍（GTV の横断面の径 2.5 cm 未満、または頭尾方向 1.5 cm 未満）で、\
+        最小照射野のために R100% を満たせない場合、原典はこの基準を求めていません。
         """
 
     /// R50% の定義が原典間で食い違っていることと、その解決。
@@ -117,9 +124,9 @@ enum ConformityCriteria {
 
     /// 転記にあたって加えた補正。黙って直すと、原典と突き合わせた人が食い違いに戸惑う。
     static let correctionNote: LocalizedStringResource = """
-        原典の 3 箇所（PTV 3.8 cc の R100% Minor、PTV 126.0 / 163.0 cc の D2cm Minor）は \
-        不等号の向きが他の全行と逆に記されています。値が単調増加していることから誤植と判断し、\
-        他の行に揃えて転記しています。
+        原典の表の 3 箇所を誤植と判断し、他の行に揃えて転記しています。\
+        PTV 3.8 cc の R100% Minor は「.<1.5」と余分な点が付いています。\
+        PTV 126.0 / 163.0 cc の D2cm Minor は不等号の向きが他の行と逆です。
         """
 
     /// 体積に依存しない許容値
@@ -137,13 +144,13 @@ enum ConformityCriteria {
     ///
     /// **0813 / 0915 と違い、この基準は公表論文の本文そのものに載っている**
     /// （p.1235「Quality assurance review」節）。プロトコル文書ではなく論文が
-    /// 一次情報源であり、`provenanceNote`（0813 / 0915 は「論文はこの表そのものを
-    /// 含まない」）と混同されないよう、別に持つ（app/docs/data-sources.md §B6）。
+    /// 一次情報源であり、`provenanceNote`（0813 / 0915 はプロトコル文書から転記）と
+    /// 混同されないよう、別に持つ（app/docs/data-sources.md §B6）。
     static let cranialProvenanceNote: LocalizedStringResource = """
         判定基準は Shaw E, et al. Radiation Therapy Oncology Group: radiosurgery quality \
         assurance guidelines. Int J Radiat Oncol Biol Phys. 1993 の本文 p.1235「Quality \
-        assurance review」節から逐字転記しています。RTOG 0813 / 0915 の判定表がプロトコル\
-        文書にあり論文には載っていないのとは異なり、この判定基準は公表論文の本文そのものに\
+        assurance review」節から逐字転記しています。RTOG 0813 / 0915 の判定表は\
+        プロトコル文書から転記しましたが、この判定基準は公表論文の本文そのものに\
         記載されています。
         """
 
@@ -178,9 +185,19 @@ enum ConformityCriteria {
     /// 0813 / 0915 の誤植の補正を明示したのと同じ理由（`correctionNote`）。
     /// 原典と突き合わせた利用者が、境界ちょうどの値で食い違いに戸惑わないようにする。
     static let cranialBoundarySafetyNote: LocalizedStringResource = """
-        原典が明示的に定めていない境界（MDPD がちょうど 2.5、PITV がちょうど 0.9 および \
-        2.5）は、安全側（重い方の判定段階）に倒しています。原典が明示している境界\
-        （MDPD ≦ 2.0、PITV が 1.0 以上 2.0 未満）はそのまま用いています。
+        原典の文からは段階が決まらない境界（MDPD がちょうど 2.5、PITV がちょうど 0.9、2.0 \
+        および 2.5）は、安全側（重い方の判定段階）に倒しています。
+        """
+
+    /// 段階の表示名と原典の呼び方の違い（data-sources.md §B6 の逐字転記）。
+    static let cranialLevelNamesNote: LocalizedStringResource = """
+        原典は、本アプリが Major deviation と表示する段階の多くを major acceptable deviation と\
+        呼びます。major deviation と呼ぶのは PITV が 0.9 未満のときだけです。
+        """
+
+    /// 分割照射に頭部の基準を当てたときの注意。原典の対象は 1 回照射（radiosurgery）。
+    static let cranialFractionatedNote: LocalizedStringResource = """
+        入力は分割照射です。この基準の原典が対象とするのは 1 回照射（radiosurgery）です。
         """
 
     /// 1993 年発表の文書であることの明示（仕様 §2.3 / §4.3）。

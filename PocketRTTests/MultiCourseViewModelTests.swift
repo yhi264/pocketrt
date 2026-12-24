@@ -69,7 +69,7 @@ struct MultiCourseViewModelTests {
     func applyDoesNotTouchSharedAlphaBeta() {
         let vm = MultiCourseViewModel()
         vm.alphaBetaText = "10"
-        // α/β 1.5 を持つ内蔵プリセット（前立腺）を当てる
+        // α/β 2.7 を持つ内蔵プリセット（前立腺）を当てる
         let p = FractionationPresets.all.first { $0.id == "hypo_prostate_moderate" }!
         vm.apply(.builtIn(p), to: vm.courses[0])
         #expect(vm.alphaBetaText == "10",

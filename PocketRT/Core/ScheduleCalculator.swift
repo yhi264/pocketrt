@@ -57,6 +57,19 @@ extension Calendar {
     }
 }
 
+extension DateFormatter {
+    /// 予定タブの日付の表示に使う。
+    ///
+    /// 予定の日付は日本時間の 0 時で計算している。端末の時間帯のまま表示すると、
+    /// 日本より西の端末で前日の日付になる。
+    static func schedule(template: String) -> DateFormatter {
+        let f = DateFormatter()
+        f.timeZone = Calendar.jstGregorian.timeZone
+        f.setLocalizedDateFormatFromTemplate(template)
+        return f
+    }
+}
+
 /// スケジュール生成結果
 struct ScheduleResult: Hashable {
     let treatmentDays: [Date]        // 照射日（n 件、昇順）

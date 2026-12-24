@@ -1,12 +1,8 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
-    "" : {
-
-    },
-    " " : {
-
-    },
+    "" : {},
+    " " : {},
     " (%lld)" : {
       "localizations" : {
         "en" : {
@@ -39,31 +35,31 @@
     },
     "%@ < %@（基準内）" : {
       "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ < %2$@（基準内）"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ < %2$@ (within criteria)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ < %2$@（基準内）"
           }
         }
       }
     },
     "%@ Gy/%lld Fr" : {
       "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ Gy/%2$lld Fr"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%1$@ Gy/%2$lld Fr"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "%1$@ Gy/%2$lld Fr"
           }
         }
@@ -71,16 +67,16 @@
     },
     "%@ Gy（%@ Gy/回）" : {
       "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ Gy（%2$@ Gy/回）"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ Gy (%2$@ Gy/fraction)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ Gy（%2$@ Gy/回）"
           }
         }
       }
@@ -229,32 +225,32 @@
     },
     "%@〜%@ Gy/%lld Fr" : {
       "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@〜%2$@ Gy/%3$lld Fr"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@–%2$@ Gy/%3$lld Fr"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@〜%2$@ Gy/%3$lld Fr"
           }
         }
       }
     },
     "%@〜%@ Gy（%@〜%@ Gy/回）" : {
       "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@〜%2$@ Gy（%3$@〜%4$@ Gy/回）"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@–%2$@ Gy (%3$@–%4$@ Gy/fraction)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@〜%2$@ Gy（%3$@〜%4$@ Gy/回）"
           }
         }
       }
@@ -743,22 +739,22 @@
         }
       }
     },
+    "JCOG0303 の対象は切除不能の局所進行例（T4 など）。化学療法を同時併用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JCOG0303 enrolled patients with unresectable, locally advanced disease (such as T4), treated with concurrent chemotherapy"
+          }
+        }
+      }
+    },
     "JCOG0403" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "JCOG0403"
-          }
-        }
-      }
-    },
-    "JCOG0909" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "JCOG0909"
           }
         }
       }
@@ -1099,6 +1095,16 @@
         }
       }
     },
+    "SRS の辺縁線量。腫瘍径 3 cm 未満が対象" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marginal dose for SRS. For tumors less than 3 cm in diameter"
+          }
+        }
+      }
+    },
     "SRT（頭蓋内）" : {
       "localizations" : {
         "en" : {
@@ -1265,6 +1271,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "α/β"
+          }
+        }
+      }
+    },
+    "α/β の根拠: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis for α/β: %@"
           }
         }
       }
@@ -1492,6 +1508,16 @@
         }
       }
     },
+    "ごく小さい腫瘍（GTV の横断面の径 2.5 cm 未満、または頭尾方向 1.5 cm 未満）で、最小照射野のために R100% を満たせない場合、原典はこの基準を求めていません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For very small tumors (axial GTV dimension less than 2.5 cm or craniocaudal GTV dimension less than 1.5 cm), the original does not require the R100% criterion to be met when the minimum field size makes it unachievable."
+          }
+        }
+      }
+    },
     "ご利用にあたって" : {
       "localizations" : {
         "en" : {
@@ -1532,22 +1558,22 @@
         }
       }
     },
-    "アイソセンタ処方" : {
+    "アイソセンタ処方。JCOG0403 の対象は T1N0M0。末梢であることは適格条件に無く、リスク臓器の線量制約を満たすことが条件" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prescribed to the isocenter"
+            "value" : "Prescribed to the isocenter. JCOG0403 enrolled T1N0M0 disease; a peripheral location was not an eligibility criterion, but dose constraints for organs at risk had to be met"
           }
         }
       }
     },
-    "アイソセンタ処方。JROSG10-1 の推奨線量" : {
+    "アイソセンタ処方。JROSG10-1 の推奨線量。対象は中枢型 IA 期で、手術不能または手術拒否の例" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prescribed to the isocenter. The recommended dose of JROSG10-1."
+            "value" : "Prescribed to the isocenter. The recommended dose of JROSG10-1. Enrolled centrally located stage IA disease that was inoperable or for which surgery was refused"
           }
         }
       }
@@ -2163,6 +2189,16 @@
         }
       }
     },
+    "入力は分割照射です。この基準の原典が対象とするのは 1 回照射（radiosurgery）です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The entered schedule is fractionated. The source of these criteria covers single-fraction irradiation (radiosurgery)."
+          }
+        }
+      }
+    },
     "入力を確認してください" : {
       "localizations" : {
         "en" : {
@@ -2359,32 +2395,32 @@
         }
       }
     },
-    "判定基準は Shaw E, et al. Radiation Therapy Oncology Group: radiosurgery quality assurance guidelines. Int J Radiat Oncol Biol Phys. 1993 の本文 p.1235「Quality assurance review」節から逐字転記しています。RTOG 0813 / 0915 の判定表がプロトコル文書にあり論文には載っていないのとは異なり、この判定基準は公表論文の本文そのものに記載されています。" : {
+    "判定に使う R100% と R50% は体積の比、D2cm は処方線量に対する割合で、絶対線量を含みません。このため群や線量レベルによらず共通で、上記のいずれの線量分割にも同じ表を用います。原典の表には V20（20 Gy 以上を受ける肺の割合）もありますが、本アプリは判定しません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The criteria are transcribed verbatim from the “Quality assurance review” section on p. 1235 of Shaw E, et al. Radiation Therapy Oncology Group: radiosurgery quality assurance guidelines. Int J Radiat Oncol Biol Phys. 1993. Unlike the RTOG 0813 / 0915 tables, which appear in the protocol documents and not in the published papers, these criteria are stated in the body of the published paper itself."
+            "value" : "R100% and R50%, used for the assessment, are volume ratios, and D2cm is a percentage of the prescription dose; none of them is an absolute dose. The table is therefore common to all arms and dose levels, and the same table is used for every fractionation listed above. The original table also includes V20 (the percentage of lung receiving 20 Gy or more), which this app does not assess."
           }
         }
       }
     },
-    "判定表は RTOG 0813 / 0915 のプロトコル文書 Table 1（いずれも p.16「Conformality of Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in Heterogeneous Tissue」）から転記しています。両プロトコルの表は逐字照合の結果、誤植を含めて完全に同一でした。下に挙げた論文は各試験の設計と結果を報告するもので、この表そのものは含みません。" : {
+    "判定基準は Shaw E, et al. Radiation Therapy Oncology Group: radiosurgery quality assurance guidelines. Int J Radiat Oncol Biol Phys. 1993 の本文 p.1235「Quality assurance review」節から逐字転記しています。RTOG 0813 / 0915 の判定表はプロトコル文書から転記しましたが、この判定基準は公表論文の本文そのものに記載されています。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The assessment table is transcribed from Table 1 of the RTOG 0813 / 0915 protocol documents (in both cases p. 16, “Conformality of Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in Heterogeneous Tissue”). Verbatim comparison showed the two protocols’ tables to be completely identical, typographical errors included. The papers listed below report the design and results of each trial; they do not contain the table itself."
+            "value" : "The criteria are transcribed verbatim from the “Quality assurance review” section on p. 1235 of Shaw E, et al. Radiation Therapy Oncology Group: radiosurgery quality assurance guidelines. Int J Radiat Oncol Biol Phys. 1993. The RTOG 0813 / 0915 tables were transcribed from the protocol documents, whereas these criteria are stated in the body of the published paper itself."
           }
         }
       }
     },
-    "判定表は体積の比（R100%、R50%）と処方線量に対する割合（D2cm、V20）だけで定義されており、絶対線量を含みません。このため群や線量レベルによらず共通で、上記のいずれの線量分割にも同じ表を用います。" : {
+    "判定表は RTOG 0813 / 0915 のプロトコル文書 Table 1「Conformality of Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in Heterogeneous Tissue」（0813 は p.16、0915 は 2010 年 8 月 19 日版で p.17）から転記しています。両プロトコルの表は逐字照合の結果、誤植を含めて完全に同一でした。下に挙げた論文では、本文ではなく付録に同じ表があります（RTOG 0813 は Table A1、RTOG 0915 は Supplementary Table S1）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The table is defined solely in terms of volume ratios (R100%, R50%) and percentages of the prescription dose (D2cm, V20); it contains no absolute doses. It is therefore common to all arms and dose levels, and the same table is used for every fractionation listed above."
+            "value" : "The assessment table is transcribed from Table 1 of the RTOG 0813 / 0915 protocol documents, “Conformality of Prescribed Dose for Calculations Based on Deposition of Photon Beam Energy in Heterogeneous Tissue” (0813: p. 16; 0915: p. 17 in the version dated August 19, 2010). Verbatim comparison showed the two protocols’ tables to be completely identical, typographical errors included. In the papers listed below, the same table appears in the appendix rather than in the main text (RTOG 0813: Table A1; RTOG 0915: Supplementary Table S1)."
           }
         }
       }
@@ -2415,6 +2451,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prostate cancer"
+          }
+        }
+      }
+    },
+    "前立腺癌 2.7 Gy（95% CL 1.6〜3.8）。Vogelius 2018、Basic Clinical Radiobiology 第 5 版（2018）Table 10.1 による" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prostate cancer 2.7 Gy (95% CL 1.6–3.8). Vogelius 2018, as listed in Basic Clinical Radiobiology, 5th ed. (2018), Table 10.1"
           }
         }
       }
@@ -2459,22 +2505,22 @@
         }
       }
     },
-    "原典が明示的に定めていない境界（MDPD がちょうど 2.5、PITV がちょうど 0.9 および 2.5）は、安全側（重い方の判定段階）に倒しています。原典が明示している境界（MDPD ≦ 2.0、PITV が 1.0 以上 2.0 未満）はそのまま用いています。" : {
+    "原典の文からは段階が決まらない境界（MDPD がちょうど 2.5、PITV がちょうど 0.9、2.0 および 2.5）は、安全側（重い方の判定段階）に倒しています。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boundaries that the original does not state explicitly (MDPD exactly 2.5; PITV exactly 0.9 and exactly 2.5) are resolved on the safe side, toward the more severe category. Boundaries the original does state (MDPD ≤ 2.0; PITV from 1.0 up to but not including 2.0) are used as written."
+            "value" : "Boundaries that the wording of the original leaves undetermined (MDPD exactly 2.5; PITV exactly 0.9, 2.0, and 2.5) are resolved on the safe side, toward the more severe category."
           }
         }
       }
     },
-    "原典の 3 箇所（PTV 3.8 cc の R100% Minor、PTV 126.0 / 163.0 cc の D2cm Minor）は 不等号の向きが他の全行と逆に記されています。値が単調増加していることから誤植と判断し、他の行に揃えて転記しています。" : {
+    "原典の表の 3 箇所を誤植と判断し、他の行に揃えて転記しています。PTV 3.8 cc の R100% Minor は「.<1.5」と余分な点が付いています。PTV 126.0 / 163.0 cc の D2cm Minor は不等号の向きが他の行と逆です。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In three places in the original (R100% Minor at PTV 3.8 cc, and D2cm Minor at PTV 126.0 and 163.0 cc) the inequality signs are written in the opposite direction from every other row. Since the values increase monotonically, these were judged to be typographical errors and transcribed in line with the other rows."
+            "value" : "Three places in the original table were judged to be typographical errors and transcribed in line with the other rows. R100% Minor at PTV 3.8 cc has an extra period (“.<1.5”). D2cm Minor at PTV 126.0 and 163.0 cc has its inequality sign in the opposite direction from the other rows."
           }
         }
       }
@@ -2485,6 +2531,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The original defines three criteria — Coverage, Homogeneity index (MDPD) and Conformity index (PITV) — but this app assesses only MDPD and PITV."
+          }
+        }
+      }
+    },
+    "原典は、本アプリが Major deviation と表示する段階の多くを major acceptable deviation と呼びます。major deviation と呼ぶのは PITV が 0.9 未満のときだけです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The original calls most of what this app shows as “Major deviation” a “major acceptable deviation”. It uses “major deviation” only for a PITV below 0.9."
           }
         }
       }
@@ -2525,6 +2581,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import"
+          }
+        }
+      }
+    },
+    "合併症のない有痛性骨転移が対象。単回照射と比べた試験の多分割群の線量" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For uncomplicated painful bone metastases. A dose from the multiple-fraction arms of trials comparing it with single-fraction treatment"
           }
         }
       }
@@ -2799,6 +2865,16 @@
         }
       }
     },
+    "対象は、医学的に手術不能、または手術を拒否した、末梢型（近位気管支樹から 2 cm を超えて離れた）の T1 または T2（5 cm 以下）N0M0 非小細胞肺癌。34 Gy/1 Fr（第 1 群）と 48 Gy/4 Fr（第 2 群）を比較した第 2 相ランダム化試験。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Population: peripherally located (more than 2 cm from the proximal bronchial tree) T1 or T2 (≤ 5 cm) N0M0 non-small-cell lung cancer in patients who were medically inoperable or declined surgery. A randomized phase 2 trial comparing 34 Gy in 1 fraction (arm 1) with 48 Gy in 4 fractions (arm 2)."
+          }
+        }
+      }
+    },
     "対象は手術不能の中心型 T1-2（5 cm 以下）N0M0 非小細胞肺癌。10〜12 Gy/Fr の 5 分割で線量漸増した第 1/2 相試験。最大耐容線量は 12.0 Gy/Fr。" : {
       "localizations" : {
         "en" : {
@@ -2809,22 +2885,12 @@
         }
       }
     },
-    "対象は手術不能の末梢型（中枢気管支から 2 cm 以上）T1-2 N0M0 非小細胞肺癌。34 Gy/1 Fr（第 1 群）と 48 Gy/4 Fr（第 2 群）を比較した第 2 相ランダム化試験。" : {
+    "対象は頭蓋内の小さい標的（最大径 50 mm まで）への 1 回照射（radiosurgery）。分割照射は対象に含まない。特定の線量分割や臨床試験に紐づかない RTOG の QA の枠組みで、1993 年発表。IMRT/VMAT や多発病変への単一アイソセンター照射が普及する前の文書であり、現在の実務との関係は利用者が判断する。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Population: medically inoperable peripherally located (≥ 2 cm from the central bronchial tree) T1–2 N0M0 non-small-cell lung cancer. A randomized phase 2 trial comparing 34 Gy in 1 fraction (arm 1) with 48 Gy in 4 fractions (arm 2)."
-          }
-        }
-      }
-    },
-    "対象は頭部への定位放射線照射（SRS/SRT）全般。特定の線量分割や臨床試験に紐づかない RTOG の QA の枠組みで、1993 年発表。IMRT/VMAT や多発病変への単一アイソセンター照射が普及する前の文書であり、現在の実務との関係は利用者が判断する。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scope: intracranial stereotactic irradiation (SRS/SRT) in general. An RTOG quality-assurance framework not tied to any particular fractionation or clinical trial, published in 1993. It predates the spread of IMRT/VMAT and single-isocenter treatment of multiple lesions, so users must judge for themselves how it relates to current practice."
+            "value" : "Scope: single-fraction irradiation (radiosurgery) of small intracranial targets (up to 50 mm in maximum diameter). Fractionated treatment is not included. An RTOG quality-assurance framework not tied to any particular fractionation or clinical trial, published in 1993. It predates the spread of IMRT/VMAT and single-isocenter treatment of multiple lesions, so users must judge for themselves how it relates to current practice."
           }
         }
       }
@@ -2879,12 +2945,42 @@
         }
       }
     },
+    "強制照射日と強制休止日は端末に保存され、次に開いたときの予定にも使われます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forced treatment days and forced break days are saved on this device and are also used the next time you open the schedule."
+          }
+        }
+      }
+    },
     "情報" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Info"
+          }
+        }
+      }
+    },
+    "慣用値 2 Gy。Basic Clinical Radiobiology 第 5 版（2018）に推定値はない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conventional value of 2 Gy. Basic Clinical Radiobiology, 5th ed. (2018) gives no estimate"
+          }
+        }
+      }
+    },
+    "慣用値の 10 Gy。教科書の推定は 8.2 Gy（95% CL 7.0〜9.4）。Stuschke 2010、Basic Clinical Radiobiology 第 5 版（2018）Table 10.1 による" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conventional value of 10 Gy. The textbook estimate is 8.2 Gy (95% CL 7.0–9.4). Stuschke 2010, as listed in Basic Clinical Radiobiology, 5th ed. (2018), Table 10.1"
           }
         }
       }
@@ -2979,12 +3075,12 @@
         }
       }
     },
-    "放射線治療計画ガイドライン 2024 年版 泌尿器「IMRT の場合には 74〜78 Gy が用いられることが多い」。分割数は同記載からは確認できない（1 回 2 Gy とすれば 39 回）" : {
+    "放射線治療計画ガイドライン 2024 年版 泌尿器「1 回線量 2 Gy の通常分割照射法での総線量は，IMRT の場合に 74～78 Gy，3D-CRT の場合 70～72 Gy が用いられることが多い」" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JASTRO Radiotherapy Planning Guidelines 2024, Genitourinary. Quoted in the original Japanese (no official English edition; the rendering below is editorial): 「IMRT の場合には 74〜78 Gy が用いられることが多い」— “With IMRT, 74–78 Gy is most often used.” The number of fractions cannot be confirmed from this statement (39 fractions if 2 Gy per fraction is assumed)."
+            "value" : "JASTRO Radiotherapy Planning Guidelines 2024, Genitourinary. Quoted in the original Japanese (no official English edition; the rendering below is editorial): 「1 回線量 2 Gy の通常分割照射法での総線量は，IMRT の場合に 74～78 Gy，3D-CRT の場合 70～72 Gy が用いられることが多い」— “For the total dose in conventional fractionation at 2 Gy per fraction, 74–78 Gy with IMRT and 70–72 Gy with 3D-CRT are often used.”"
           }
         }
       }
@@ -3179,12 +3275,12 @@
         }
       }
     },
-    "本アプリが収録する α/β は代表的な参考値です。同じ組織でも文献によって報告値は一致しません。\n施設のプロトコルと照合してください。\n\n腫瘍（一般）10 Gy / 前立腺癌 1.5 Gy / 乳癌 4 Gy /\n晩期反応組織（一般）3 Gy / 脊髄 2 Gy / 脳幹 2 Gy /\n皮膚（急性）10 Gy / 皮膚（晩期）3 Gy" : {
+    "本アプリが収録する α/β は代表的な参考値です。同じ組織でも文献によって報告値は一致しません。\n施設のプロトコルと照合してください。\n\n腫瘍（一般）10 Gy / 前立腺癌 2.7 Gy / 乳癌 4 Gy /\n晩期反応組織（一般）3 Gy / 脊髄 2 Gy / 脳幹 2 Gy /\n皮膚（急性）10 Gy / 皮膚（晩期）3 Gy\n\n前立腺癌の値は Basic Clinical Radiobiology 第 5 版（2018）Table 10.1（95% CL 1.6〜3.8、Vogelius 2018）によります。\n脳幹の 2 Gy は慣用値で、同書に推定値はありません。\n文献の BED と比べるときは、その文献が用いた α/β（1.5 など）に揃えてください。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The α/β values included in this app are representative reference values. Reported values differ between publications even for the same tissue.\nPlease check them against your institution’s protocol.\n\nTumor (general) 10 Gy / Prostate cancer 1.5 Gy / Breast cancer 4 Gy /\nLate-responding tissue (general) 3 Gy / Spinal cord 2 Gy / Brainstem 2 Gy /\nSkin (acute) 10 Gy / Skin (late) 3 Gy"
+            "value" : "The α/β values included in this app are representative reference values. Reported values differ between publications even for the same tissue.\nPlease check them against your institution’s protocol.\n\nTumor (general) 10 Gy / Prostate cancer 2.7 Gy / Breast cancer 4 Gy /\nLate-responding tissue (general) 3 Gy / Spinal cord 2 Gy / Brainstem 2 Gy /\nSkin (acute) 10 Gy / Skin (late) 3 Gy\n\nThe prostate cancer value is from Basic Clinical Radiobiology, 5th ed. (2018), Table 10.1 (95% CL 1.6–3.8, Vogelius 2018).\nThe brainstem value of 2 Gy is conventional; the same book gives no estimate.\nWhen comparing with a published BED, use the same α/β as that publication (for example, 1.5)."
           }
         }
       }
@@ -3385,16 +3481,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skin (late)"
-          }
-        }
-      }
-    },
-    "直近 14 日" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last 14 days"
           }
         }
       }
@@ -3649,22 +3735,32 @@
         }
       }
     },
-    "脳転移 SRS 単発・標準" : {
+    "脳転移 SRS（4〜10 mL）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brain metastasis, single-fraction SRS, standard"
+            "value" : "Brain metastasis SRS (4–10 mL)"
           }
         }
       }
     },
-    "脳転移 SRS 単発・高線量" : {
+    "脳転移 SRS（径 20 mm 以下・既照射の再発）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brain metastasis, single-fraction SRS, high dose"
+            "value" : "Brain metastasis SRS (≤ 20 mm, previously irradiated recurrence)"
+          }
+        }
+      }
+    },
+    "腫瘍の一般的な値 10 Gy。Basic Clinical Radiobiology 第 5 版（2018）に部位別の推定値はない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generic tumor value of 10 Gy. Basic Clinical Radiobiology, 5th ed. (2018) gives no site-specific estimate"
           }
         }
       }
@@ -4027,6 +4123,16 @@
         }
       }
     },
+    "食道癌 4.9 Gy（95% CL 1.5〜17）。Geh 2006、Basic Clinical Radiobiology 第 5 版（2018）Table 10.1 による" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esophageal cancer 4.9 Gy (95% CL 1.5–17). Geh 2006, as listed in Basic Clinical Radiobiology, 5th ed. (2018), Table 10.1"
+          }
+        }
+      }
+    },
     "食道癌根治" : {
       "localizations" : {
         "en" : {
@@ -4053,6 +4159,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(No name)"
+          }
+        }
+      }
+    },
+    "今後の予定（最長 14 日）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcoming days (up to 14)"
           }
         }
       }

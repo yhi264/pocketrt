@@ -86,17 +86,15 @@ struct CitationDataTests {
         }
     }
 
-    @Test("食道癌根治 60Gy/30Fr は JCOG0303 と JCOG0909 の両方を出典に持つ")
-    func esophagealHasBothJCOGCitations() {
-        let p = FractionationPresets.all.first {
-            $0.category == .conventional && $0.totalDose == 60.0 && $0.fractions == 30
-        }
-        #expect(p != nil)
-        #expect(p?.citations.count == 2)
-        #expect(p?.citations.map(\.id) == ["jcog0303", "jcog0909"])
-        for c in p?.citations ?? [] {
-            #expect(c.pmid != nil, "PMID 未設定: \(String(localized: c.shortLabel))")
-        }
+    // JCOG0909 の照射線量は 50.4 Gy/28 回で、60 Gy/30 回を支持しない（2026-12-24 に外した）。
+    @Test("食道癌根治 60Gy/30Fr の出典は JCOG0303 だけで、対象の注記を持つ")
+    func esophagealCitesOnlyJCOG0303() {
+        let p = FractionationPresets.all.first { $0.id == "conventional_esophagus" }
+        #expect(p?.citations.map(\.id) == ["jcog0303"])
+        #expect(p?.citations.first?.pmid == "25640628")
+        let note = p?.note.map { String(localized: $0) } ?? ""
+        #expect(note.contains("切除不能"))
+        #expect(note.contains("化学療法"))
     }
 }
 
@@ -158,11 +156,13 @@ struct ActiveCitationTests {
 
     @Test("複数出典のプリセットは両方の出典を返す")
     func multipleCitationsSurviveApply() {
-        let esophagealPreset = FractionationPresets.all.first {
-            $0.category == .conventional && $0.totalDose == 60.0 && $0.fractions == 30
-        }!
+        // 内蔵プリセットに複数出典のものは今は無いので、試験用に作る
+        let preset = FractionationPreset(
+            id: "test_two_citations", category: .conventional, site: "test",
+            totalDose: 60, fractions: 30, recommendedAlphaBeta: 10,
+            citations: [Citations.jcog0303, Citations.stupp])
         let vm = SimpleCalcViewModel()
-        vm.apply(.builtIn(esophagealPreset))
-        #expect(vm.activeCitations.map(\.id) == ["jcog0303", "jcog0909"])
+        vm.apply(.builtIn(preset))
+        #expect(vm.activeCitations.map(\.id) == ["jcog0303", "stupp"])
     }
 }

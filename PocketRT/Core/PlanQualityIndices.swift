@@ -55,8 +55,9 @@ enum PlanQualityIndices {
     }
 
     /// HI(ICRU-83) = (D2% − D98%) / D50%
+    /// D2% < D98% は入力の矛盾なので値を出さない（矛盾は `issues` が別に警告する）。
     static func homogeneityIndexICRU83(d2: Double, d98: Double, d50: Double) -> Double? {
-        guard d50 > 0 else { return nil }
+        guard d50 > 0, d2 >= d98 else { return nil }
         return finite((d2 - d98) / d50)
     }
 
